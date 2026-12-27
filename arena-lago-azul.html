@@ -39,8 +39,8 @@
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.3.0";
-var ALA_BUILD=4;
+var ALA_VERSAO="1.4.0";
+var ALA_BUILD=5;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -949,6 +949,64 @@ body:not(.touch) .touchOnly{display:none!important}
  .introHint{display:none}
 }
 
+/* ============ PERSONALIZAR PERSONAGEM ============ */
+#btnCustomize{background:linear-gradient(180deg,#b388ff,#6a4c93);box-shadow:0 6px 0 #452a63,0 12px 24px rgba(0,0,0,.4)}
+#btnCustomize:active{box-shadow:0 2px 0 #452a63}
+.menuBtns .bigBtn{padding:13px 36px}
+#stage.rot .menuBtns{flex-wrap:wrap;gap:8px}
+#stage.rot .menuBtns .bigBtn{font-size:18px;padding:8px 20px;min-height:46px}
+#stage #customScreen:not(.hidden){display:flex;flex-direction:row}
+#stage #customScreen{background:radial-gradient(ellipse at 21% 55%,transparent 28%,rgba(5,18,34,.38) 88%);padding:0;overflow:hidden;align-items:stretch;justify-content:stretch}
+#customPreview{flex:1 1 auto;position:relative;touch-action:none;cursor:grab;min-width:0}
+#customPreview:active{cursor:grabbing}
+#customName{position:absolute;top:14px;left:0;right:0;text-align:center;font-size:clamp(18px,3.4vmin,26px);font-weight:900;font-style:italic;color:#ffd60a;text-shadow:2.5px 2.5px 0 rgba(0,0,0,.6);letter-spacing:1px;pointer-events:none}
+#customHint{position:absolute;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:0;right:0;text-align:center;font-size:13.5px;font-weight:900;color:#fff;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.7);pointer-events:none}
+#customPanel{flex:0 0 58%;max-width:780px;display:flex;flex-direction:column;background:rgba(7,20,38,.92);border-left:3px solid rgba(255,255,255,.28);padding:12px 16px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));min-height:0}
+.customTitle{font-size:clamp(21px,4.4vmin,33px);font-weight:900;font-style:italic;color:#ffd60a;text-shadow:3px 3px 0 #c1272d,5px 5px 0 rgba(0,0,0,.35);letter-spacing:.5px;text-align:center;line-height:1.05}
+#customRows{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:12px 2px 4px;min-height:0}
+.lookRow{margin-bottom:13px}
+.lookRow.dim{opacity:.3;pointer-events:none}
+.lookLabel{font-size:13px;font-weight:900;letter-spacing:1.6px;color:#7fd4ff;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.6);margin-bottom:6px}
+.lookLabel .val{color:#ffd60a;letter-spacing:.4px}
+.lookOpts{display:flex;flex-wrap:wrap;gap:8px}
+.lookChip{pointer-events:auto;cursor:pointer;border:2.5px solid rgba(255,255,255,.55);background:rgba(16,38,64,.85);color:#fff;border-radius:13px;padding:9px 15px;font-family:inherit;font-weight:900;font-size:14.5px;min-height:46px}
+.lookChip:active{background:rgba(255,214,10,.45)}
+.lookChip.sel{background:#ffd60a;color:#7a1f1f;border-color:#fff}
+.lookSwatch{pointer-events:auto;cursor:pointer;width:46px;height:46px;border-radius:50%;border:3px solid rgba(255,255,255,.65);padding:0;position:relative;flex:none}
+.lookSwatch.sel{border-color:#ffd60a;box-shadow:0 0 0 3px #fff,0 0 14px rgba(255,214,10,.85)}
+.lookSwatch.sel:after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.75)}
+#customBtns{display:flex;gap:10px;align-items:stretch;padding-top:10px;border-top:2px solid rgba(255,255,255,.22)}
+#customBtns .backBtn{flex:1;font-size:16px;min-height:56px}
+#btnCustomRandom{background:linear-gradient(180deg,#b388ff,#6a4c93);border-color:#fff;color:#fff}
+#customBtns .bigBtn{flex:1.35;font-size:clamp(20px,4vmin,27px);padding:10px 16px;min-height:56px}
+#customStatus{min-height:20px;text-align:center;font-weight:900;font-size:14.5px;color:#7bf1a8;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.65);padding-top:6px}
+@media (orientation:portrait){
+ #stage #customScreen:not(.hidden){flex-direction:column}
+ #customPreview{flex:0 0 32%}
+ #customPanel{flex:1 1 auto;max-width:none;border-left:none;border-top:3px solid rgba(255,255,255,.28)}
+}
+#stage.rot #customScreen:not(.hidden){flex-direction:row}
+#stage.rot #customPreview{flex:1 1 auto}
+#stage.rot #customPanel{flex:0 0 58%;border-top:none;border-left:3px solid rgba(255,255,255,.28)}
+@media (max-height:430px){
+ .customTitle{font-size:20px}
+ #customPanel{padding-top:8px}
+ #customRows{padding-top:8px}
+ .lookRow{margin-bottom:9px}
+ .lookChip{min-height:42px;padding:7px 12px;font-size:13.5px}
+ .lookSwatch{width:42px;height:42px}
+ #customBtns .bigBtn,#customBtns .backBtn{min-height:50px}
+ #customStatus{min-height:17px;padding-top:4px}
+}
+#stage.rot .customTitle{font-size:20px}
+#stage.rot #customPanel{padding-top:8px}
+#stage.rot #customRows{padding-top:8px}
+#stage.rot .lookRow{margin-bottom:9px}
+#stage.rot .lookChip{min-height:42px;padding:7px 12px;font-size:13.5px}
+#stage.rot .lookSwatch{width:42px;height:42px}
+#stage.rot #customBtns .bigBtn,#stage.rot #customBtns .backBtn{min-height:50px}
+#stage.rot #customStatus{min-height:17px;padding-top:4px}
+
 /* HUD e controles somem nos menus */
 body.inMenu .hud,body.inMenu .ctl,body.inMenu #tags{display:none!important}
 body.paused .ctl{display:none!important}
@@ -1043,6 +1101,7 @@ body.paused .ctl{display:none!important}
     <button class="bigBtn" id="btnPlay">▶ JOGAR</button>
     <button class="bigBtn" id="btnOnline">🌐 ONLINE</button>
     <button class="bigBtn" id="btnFriends">👥 AMIGOS</button>
+    <button class="bigBtn" id="btnCustomize">🎨 PERSONALIZAR</button>
    </div>
    <div class="howto" id="howto"></div>
    <div id="versionLine"></div>
@@ -1090,6 +1149,23 @@ body.paused .ctl{display:none!important}
     <button class="backBtn" id="btnFriendsBack">← VOLTAR</button>
     <button class="backBtn" id="btnLogout2">TROCAR DE CONTA</button>
    </div>
+  </div>
+ </div>
+
+ <div class="screen hidden" id="customScreen">
+  <div id="customPreview">
+   <div id="customName">SEU PERSONAGEM</div>
+   <div id="customHint">↔ arraste pra girar o personagem</div>
+  </div>
+  <div id="customPanel">
+   <div class="customTitle">🎨 PERSONALIZAR PERSONAGEM</div>
+   <div id="customRows"></div>
+   <div id="customBtns">
+    <button class="backBtn" id="btnCustomBack">← VOLTAR</button>
+    <button class="backBtn" id="btnCustomRandom">🎲 ALEATÓRIO</button>
+    <button class="bigBtn" id="btnCustomSave">💾 SALVAR</button>
+   </div>
+   <div id="customStatus"></div>
   </div>
  </div>
 
@@ -1211,14 +1287,14 @@ body.paused .ctl{display:none!important}
    A versão/build moram no script de atualização automática no
    <head> (ALA_VERSAO / ALA_BUILD); aqui só lemos de lá. Ao abrir, o
    jogo confere o versao.json fixo no GitHub neste formato:
-   {"versao":"1.3.0","build":4,"apk":"https://.../arena.apk",
+   {"versao":"1.4.0","build":5,"apk":"https://.../arena.apk",
     "html":"https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
     "novidades":"texto curto"}
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.3.0";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||4;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.4.0";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||5;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 window.addEventListener("error",function(e){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Erro: "+(e.message||e.type);}});
@@ -2141,8 +2217,133 @@ function applyMap(id){
 }
 function validMapId(id){return id==="vila"||id==="selva";}
 
+/* ============ PERSONALIZAR PERSONAGEM: opções do visual ============
+   O visual é só uma lista de índices destas tabelas fechadas. É assim
+   que ele fica salvo na conta e viaja na sala online: número fora da
+   tabela é cortado na validação, nunca vira código nem cor livre. */
+function lookOpt(n,c){return c===undefined?{n:n}:{n:n,c:c};}
+var LOOK_CATS=[
+ {key:"skin",label:"🧑 TOM DE PELE",type:"color",opts:[
+  lookOpt("Clara",0xffd9b3),lookOpt("Média",0xf2b98a),lookOpt("Bronzeada",0xe0a878),
+  lookOpt("Morena",0xc68642),lookOpt("Escura",0x8d5524),lookOpt("Negra",0x5c3a21)]},
+ {key:"hair",label:"💇 CABELO",type:"chip",opts:[
+  lookOpt("Careca"),lookOpt("Curto"),lookOpt("Moicano"),
+  lookOpt("Longo"),lookOpt("Coque"),lookOpt("Espetado")]},
+ {key:"hairC",label:"🎨 COR DO CABELO",type:"color",opts:[
+  lookOpt("Preto",0x1a1a1a),lookOpt("Castanho",0x5a3a22),lookOpt("Loiro",0xf2c14e),
+  lookOpt("Ruivo",0xc1440e),lookOpt("Branco",0xf5f5f5),lookOpt("Azul",0x2ea6ff),
+  lookOpt("Rosa",0xf48fb1),lookOpt("Verde",0x51e07a)]},
+ {key:"shirt",label:"👕 CAMISA",type:"chip",opts:[
+  lookOpt("Lisa"),lookOpt("Brasil 🇧🇷"),lookOpt("Camuflada"),
+  lookOpt("Listrada"),lookOpt("Faixa")]},
+ {key:"shirtC",label:"🎨 COR DA CAMISA",type:"color",opts:[
+  lookOpt("Vermelha",0xe63946),lookOpt("Azul",0x2ea6ff),lookOpt("Verde",0x1e9e57),
+  lookOpt("Amarela",0xffc400),lookOpt("Roxa",0x6a4c93),lookOpt("Laranja",0xf4842c),
+  lookOpt("Rosa",0xf48fb1),lookOpt("Preta",0x22292e),lookOpt("Branca",0xf5f5f5),
+  lookOpt("Turquesa",0x2a9d8f)]},
+ {key:"pants",label:"👖 CALÇA",type:"chip",opts:[lookOpt("Longa"),lookOpt("Bermuda")]},
+ {key:"pantsC",label:"🎨 COR DA CALÇA",type:"color",opts:[
+  lookOpt("Jeans",0x2f5d8a),lookOpt("Preta",0x22292e),lookOpt("Cinza",0x6b7a89),
+  lookOpt("Verde militar",0x4a6741),lookOpt("Marrom",0x7a5c3a),lookOpt("Branca",0xf5f5f5),
+  lookOpt("Vermelha",0xe63946),lookOpt("Azul claro",0x7fd4ff)]},
+ {key:"shoes",label:"👟 TÊNIS",type:"color",opts:[
+  lookOpt("Branco",0xf5f5f5),lookOpt("Preto",0x22292e),lookOpt("Vermelho",0xe63946),
+  lookOpt("Azul",0x2ea6ff),lookOpt("Verde",0x51e07a),lookOpt("Amarelo",0xffc400),
+  lookOpt("Rosa",0xf48fb1),lookOpt("Roxo",0x6a4c93),lookOpt("Laranja",0xf4842c),
+  lookOpt("Dourado",0xd9a441)]},
+ {key:"hat",label:"🧢 CHAPÉU",type:"chip",opts:[
+  lookOpt("Nenhum"),lookOpt("Boné"),lookOpt("Boné pra trás"),
+  lookOpt("Chapéu de palha"),lookOpt("Capacete"),lookOpt("Bandana")]},
+ {key:"hatC",label:"🎨 COR DO CHAPÉU",type:"color",opts:[
+  lookOpt("Azul",0x2ea6ff),lookOpt("Vermelho",0xe63946),lookOpt("Preto",0x22292e),
+  lookOpt("Branco",0xf5f5f5),lookOpt("Verde",0x1e9e57),lookOpt("Amarelo",0xffc400),
+  lookOpt("Rosa",0xf48fb1),lookOpt("Roxo",0x6a4c93),lookOpt("Laranja",0xf4842c)]},
+ {key:"glasses",label:"🕶️ ÓCULOS",type:"chip",opts:[
+  lookOpt("Nenhum"),lookOpt("Escuros"),lookOpt("Espelhados"),lookOpt("Coloridos")]},
+ {key:"pack",label:"🎒 MOCHILA",type:"chip",opts:[
+  lookOpt("Nenhuma"),lookOpt("Pequena"),lookOpt("Grande")]},
+ {key:"packC",label:"🎨 COR DA MOCHILA",type:"color",opts:[
+  lookOpt("Verde militar",0x4a6741),lookOpt("Azul",0x2ea6ff),lookOpt("Vermelha",0xe63946),
+  lookOpt("Preta",0x22292e),lookOpt("Laranja",0xf4842c),lookOpt("Roxa",0x6a4c93),
+  lookOpt("Rosa",0xf48fb1),lookOpt("Amarela",0xffc400)]},
+ {key:"gun",label:"🔫 COR DA ARMA",type:"color",opts:[
+  lookOpt("Padrão",0x2b343c),lookOpt("Dourada",0xd9a441),lookOpt("Vermelha",0xe63946),
+  lookOpt("Azul",0x2ea6ff),lookOpt("Verde neon",0x51e07a),lookOpt("Rosa",0xf48fb1),
+  lookOpt("Roxa",0x6a4c93),lookOpt("Laranja",0xf4842c),lookOpt("Branca",0xf5f5f5),
+  lookOpt("Turquesa",0x2a9d8f)]}
+];
+var LOOK_BY_KEY={};
+LOOK_CATS.forEach(function(cat){LOOK_BY_KEY[cat.key]=cat;});
+var LOOK_DEFAULT={skin:1,hair:1,hairC:0,shirt:1,shirtC:2,pants:0,pantsC:0,
+ shoes:0,hat:1,hatC:0,glasses:0,pack:1,packC:0,gun:0};
+function normalizeLook(raw){
+ var look={};
+ LOOK_CATS.forEach(function(cat){
+  var v=raw?Math.floor(+raw[cat.key]):NaN;
+  look[cat.key]=(isFinite(v)&&v>=0&&v<cat.opts.length)?v:LOOK_DEFAULT[cat.key];
+ });
+ return look;
+}
+function lookToWire(look){
+ look=normalizeLook(look);
+ return LOOK_CATS.map(function(cat){return look[cat.key];});
+}
+function lookFromWire(wire){
+ if(!wire||typeof wire!=="object")return normalizeLook(null);
+ var raw={};
+ if(Array.isArray(wire))LOOK_CATS.forEach(function(cat,i){raw[cat.key]=wire[i];});
+ else raw=wire;
+ return normalizeLook(raw);
+}
+function lookColor(key,idx){return LOOK_BY_KEY[key].opts[idx].c;}
+function lookCss(key,idx){
+ return "#"+lookColor(key,idx).toString(16).padStart(6,"0");
+}
+function shirtBaseColor(look){
+ if(look.shirt===1)return 0x1e9e57; /* Brasil: verde */
+ if(look.shirt===2)return 0x4a6741; /* camuflada */
+ return lookColor("shirtC",look.shirtC);
+}
+function randomLook(){
+ var look={};
+ LOOK_CATS.forEach(function(cat){
+  look[cat.key]=Math.floor(Math.random()*cat.opts.length);
+ });
+ if(Math.random()<.25)look.hat=0;
+ if(Math.random()<.35)look.glasses=0;
+ if(Math.random()<.2)look.pack=0;
+ return look;
+}
+/* visual atual: o da conta logada, ou o guardado sem conta */
+var LOOK_GUEST_KEY="ala_look_v1",cachedLook=null;
+function currentLook(){
+ if(cachedLook)return cachedLook;
+ var wire=null;
+ if(typeof accounts!=="undefined"&&typeof currentNick!=="undefined"&&currentNick&&accounts[currentNick])
+  wire=accounts[currentNick].look;
+ if(!wire){try{wire=JSON.parse(localStorage.getItem(LOOK_GUEST_KEY)||"null");}catch(e){}}
+ cachedLook=lookFromWire(wire);
+ return cachedLook;
+}
+function refreshLookCache(){cachedLook=null;return currentLook();}
+function saveLook(look){
+ cachedLook=normalizeLook(look);
+ var wire=lookToWire(cachedLook);
+ try{localStorage.setItem(LOOK_GUEST_KEY,JSON.stringify(wire));}catch(e){}
+ var acc=(typeof myAccount==="function")?myAccount():null;
+ if(acc){acc.look=wire;saveAccounts();}
+ applyViewmodelLook(cachedLook);
+}
+/* estado da tela de personalizar (prévia 3D no cenário do menu) */
+var customizing=false,draftLook=null,previewMesh=null,previewPodium=null;
+var previewYaw=.5,lastPreviewDrag=0,customRowsBuilt=false;
+
 /* ============ ARMA NA TELA (viewmodel grande) ============ */
-function gunMetal(color){return new THREE.MeshStandardMaterial({color:color,roughness:.5,metalness:.12});}
+var GMATS={};
+function gunMetal(color){
+ if(!GMATS[color])GMATS[color]=new THREE.MeshStandardMaterial({color:color,roughness:.5,metalness:.12});
+ return GMATS[color];
+}
 function gbox(parent,w,h,d,color,x,y,z,rx,ry,rz){
  var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),gunMetal(color));
  m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);parent.add(m);return m;
@@ -2274,6 +2475,32 @@ gunGroup.position.copy(GUN_HIP);
 var muzzleFlash=new THREE.Mesh(new THREE.ConeGeometry(.09,.3,8),
  new THREE.MeshBasicMaterial({color:0xffd60a,transparent:true,opacity:.95}));
 muzzleFlash.rotation.x=-Math.PI/2;muzzleFlash.visible=false;muzzleFlash.position.set(0,.035,-1.06);gunGroup.add(muzzleFlash);
+/* em primeira pessoa: mãos com o tom de pele, manga com a cor da camisa
+   e corpo/detalhes das armas com a cor escolhida (Padrão = original) */
+var vmParts=[];
+(function tagViewmodel(){
+ var gunPaint={};
+ [0x7d94a8,0x3d5a45,0xffc400,0xe63946,0xb07a3f,0xd9a05b].forEach(function(c){gunPaint[c]=1;});
+ weaponMeshes.forEach(function(wm){
+  wm.traverse(function(o){
+   if(!o.isMesh||!o.material||!o.material.isMeshStandardMaterial)return;
+   var c=o.material.color.getHex();
+   if(c===0xf2b98a)vmParts.push({mesh:o,kind:"skin"});
+   else if(c===0x2a9d8f)vmParts.push({mesh:o,kind:"sleeve"});
+   else if(gunPaint[c])vmParts.push({mesh:o,kind:"gun",orig:c});
+  });
+ });
+})();
+function applyViewmodelLook(look){
+ look=normalizeLook(look);
+ var skin=lookColor("skin",look.skin),sleeve=shirtBaseColor(look);
+ var gun=look.gun===0?0:lookColor("gun",look.gun);
+ vmParts.forEach(function(p){
+  if(p.kind==="skin")p.mesh.material=mat(skin,.7);
+  else if(p.kind==="sleeve")p.mesh.material=mat(sleeve,.8);
+  else p.mesh.material=gunMetal(gun||p.orig);
+ });
+}
 var flashLight=new THREE.PointLight(0xffc266,0,9);scene.add(flashLight);
 
 /* ============ PARTÍCULAS (pool com teto) ============ */
@@ -2345,52 +2572,224 @@ var BOT_DEFS=[
  {name:"COBRA",color:0x7bc950,css:"#a5e075"}
 ];
 /* SPAWNS e WAYPOINTS por mapa ficam junto dos grupos dos mapas, lá em cima */
-function buildBotMesh(color){
+/* monta o personagem a partir do visual (índices validados).
+   Mesmas proporções e pivôs de sempre: pernas/braços animam igual,
+   a cabeça continua no mesmo lugar pra mira e etiqueta. */
+var GLASS_MIRROR=new THREE.MeshStandardMaterial({color:0x66d9ff,emissive:0x1a6a8a,roughness:.15,metalness:.6});
+function shadeOf(color,f){return new THREE.Color(color).multiplyScalar(f).getHex();}
+function buildFighterMesh(rawLook){
+ var look=normalizeLook(rawLook);
+ var skin=lookColor("skin",look.skin),skinDark=shadeOf(skin,.82);
+ var hairC=lookColor("hairC",look.hairC);
+ var shirtC=shirtBaseColor(look),shirtDark=shadeOf(shirtC,.72);
+ var pantsC=lookColor("pantsC",look.pantsC);
+ var shoesC=lookColor("shoes",look.shoes);
+ var hatC=lookColor("hatC",look.hatC);
+ var packC=lookColor("packC",look.packC);
+ var gunC=look.gun===0?0x2b343c:lookColor("gun",look.gun);
  var g=new THREE.Group();
- var dark=new THREE.Color(color).multiplyScalar(.55).getHex();
- function part(w,h,d,c,x,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,.8));
-   m.position.set(x,y,z);m.castShadow=true;g.add(m);return m;}
+ function part(parent,w,h,d,c,x,y,z,rz){
+  var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,.8));
+  m.position.set(x,y,z);if(rz)m.rotation.z=rz;
+  m.castShadow=true;parent.add(m);return m;
+ }
+ function cylPart(parent,rt,rb,h,c,x,y,z,seg){
+  var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||14),mat(c,.8));
+  m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
+ }
+ /* pernas: calça longa ou bermuda, tênis com sola branca */
  var legL=new THREE.Group();legL.position.set(-.16,.95,0);g.add(legL);
  var legR=new THREE.Group();legR.position.set(.16,.95,0);g.add(legR);
- [[legL,-1],[legR,1]].forEach(function(pair){
-   var lg=new THREE.Mesh(new THREE.BoxGeometry(.24,.85,.28),mat(dark,.85));
-   lg.position.y=-.45;lg.castShadow=true;pair[0].add(lg);
-   var boot=new THREE.Mesh(new THREE.BoxGeometry(.26,.16,.4),mat(0x2b2b2b,.8));
-   boot.position.set(0,-.9,.05);boot.castShadow=true;pair[0].add(boot);
+ [legL,legR].forEach(function(leg){
+  if(look.pants===1){ /* bermuda: canela aparece */
+   part(leg,.27,.44,.31,pantsC,0,-.24,0);
+   part(leg,.21,.44,.25,skin,0,-.64,0);
+  }else{
+   part(leg,.24,.82,.28,pantsC,0,-.43,0);
+   part(leg,.25,.1,.29,shadeOf(pantsC,.8),0,-.8,0);
+  }
+  part(leg,.26,.13,.42,shoesC,0,-.865,.06);          /* tênis */
+  part(leg,.27,.05,.44,0xf5f5f5,0,-.925,.06);        /* sola */
+  part(leg,.27,.05,.12,0xf5f5f5,0,-.83,.2);          /* biqueira */
  });
- part(.62,.72,.36,color,0,1.32,0);                    /* torso */
- part(.5,.3,.4,0x37474f,0,1.42,-.02);                 /* colete */
- part(.64,.14,.38,0x22292e,0,.98,0);                  /* cinto */
+ /* torso: camisa pelo modelo escolhido */
+ part(g,.62,.72,.36,shirtC,0,1.32,0);
+ part(g,.64,.12,.38,0x2b2118,0,.99,0);                /* cinto */
+ part(g,.16,.09,.03,0xd9a441,0,.99,.2);               /* fivela */
+ if(look.shirt===1){ /* Brasil: verde com gola e faixa amarelas, círculo azul */
+  part(g,.64,.1,.38,0xffc400,0,1.64,0);
+  part(g,.63,.09,.37,0xffc400,0,1.06,0);
+  var disc=cylPart(g,.13,.13,.03,0x1450a0,0,1.38,.19,18);disc.rotation.x=Math.PI/2;
+  var discB=cylPart(g,.13,.13,.03,0x1450a0,0,1.38,-.19,18);discB.rotation.x=Math.PI/2;
+  var star=cylPart(g,.05,.05,.035,0xffffff,0,1.38,.2,10);star.rotation.x=Math.PI/2;
+ }else if(look.shirt===2){ /* camuflada: manchas na frente e nas costas */
+  var camoCols=[0x2e4a2a,0x6b7f4a,0x7a5c3a,0x3d5a35];
+  var spots=[[-.18,1.52],[.12,1.58],[.2,1.3],[-.08,1.34],[-.22,1.14],[.16,1.12],[0,1.44]];
+  spots.forEach(function(s,i){
+   part(g,.2,.13,.02,camoCols[i%4],s[0],s[1],.185,(i%3-1)*.5);
+   part(g,.2,.13,.02,camoCols[(i+2)%4],-s[0],s[1],-.185,(1-i%3)*.5);
+  });
+ }else if(look.shirt===3){ /* listrada: faixas brancas */
+  [1.54,1.34,1.14].forEach(function(y){part(g,.63,.1,.37,0xf5f5f5,0,y,0);});
+ }else if(look.shirt===4){ /* faixa diagonal branca */
+  part(g,.78,.17,.02,0xf5f5f5,0,1.34,.185,.62);
+  part(g,.78,.17,.02,0xf5f5f5,0,1.34,-.185,-.62);
+ }else{ /* lisa: gola mais escura */
+  part(g,.64,.09,.38,shirtDark,0,1.65,0);
+ }
+ /* mochila nas costas + alças na frente */
+ if(look.pack>0){
+  var big=look.pack===2,pw=big?.54:.44,ph=big?.72:.54,pd=big?.26:.2;
+  part(g,pw,ph,pd,packC,0,1.34,-.18-pd/2);
+  part(g,pw*.82,ph*.34,.05,shadeOf(packC,.75),0,1.34+ph*.2,-.2-pd);
+  part(g,pw*.6,ph*.4,.06,shadeOf(packC,1.18),0,1.22,-.2-pd);
+  if(big){
+   part(g,.12,.34,.2,shadeOf(packC,.8),-.34,1.2,-.3);
+   part(g,.12,.34,.2,shadeOf(packC,.8),.34,1.2,-.3);
+   var roll=cylPart(g,.11,.11,.5,0x7a5c3a,0,1.78,-.3,10);roll.rotation.z=Math.PI/2;
+  }
+  [-.18,.18].forEach(function(x){
+   part(g,.1,.52,.03,shadeOf(packC,.8),x,1.38,.19);
+  });
+ }
+ /* braços: manga da camisa, antebraço e mão no tom de pele */
  var armL=new THREE.Group();armL.position.set(-.4,1.6,0);g.add(armL);
  var armR=new THREE.Group();armR.position.set(.4,1.6,0);g.add(armR);
  [armL,armR].forEach(function(arm){
-   var a=new THREE.Mesh(new THREE.BoxGeometry(.2,.62,.22),mat(color,.8));
-   a.position.y=-.28;a.castShadow=true;arm.add(a);
-   var hand=new THREE.Mesh(new THREE.BoxGeometry(.18,.18,.18),mat(0xf2b98a,.7));
-   hand.position.y=-.62;arm.add(hand);
+  part(arm,.22,.3,.24,shirtC,0,-.13,0);              /* manga */
+  if(look.shirt===1)part(arm,.23,.07,.25,0xffc400,0,-.27,0);
+  part(arm,.19,.36,.21,skin,0,-.45,0);
+  part(arm,.18,.18,.18,skin,0,-.68,0);               /* mão */
  });
  armL.rotation.x=-1.25;armR.rotation.x=-1.35;         /* braços segurando a arma */
+ /* arma nas mãos, na cor escolhida */
  var gun=new THREE.Group();gun.position.set(.12,1.48,.42);g.add(gun);
- var gb=new THREE.Mesh(new THREE.BoxGeometry(.09,.14,.78),gunMetal(0x2b343c));gb.castShadow=true;gun.add(gb);
+ var gb=new THREE.Mesh(new THREE.BoxGeometry(.09,.14,.78),gunMetal(gunC));
+ gb.castShadow=true;gun.add(gb);
  var gm=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.22,8),gunMetal(0x11181f));
  gm.rotation.x=Math.PI/2;gm.position.set(0,.03,.48);gun.add(gm);
- var gmag=new THREE.Mesh(new THREE.BoxGeometry(.07,.2,.09),gunMetal(color));
+ var gmag=new THREE.Mesh(new THREE.BoxGeometry(.07,.2,.09),gunMetal(shirtC));
  gmag.position.set(0,-.15,.08);gmag.rotation.x=.3;gun.add(gmag);
- var head=part(.42,.44,.42,0xf2b98a,0,1.94,0);
- part(.46,.16,.46,color,0,2.2,0);                     /* boné */
- part(.4,.07,.3,color,0,2.12,.34);                    /* aba */
- [-.1,.1].forEach(function(x){var eye=part(.07,.09,.03,0x1a1a1a,x,1.98,.22);eye.castShadow=false;});
- part(.44,.1,.44,0x22292e,0,2.06,0);                  /* faixa/óculos */
+ var gsight=new THREE.Mesh(new THREE.BoxGeometry(.04,.08,.12),gunMetal(0x11181f));
+ gsight.position.set(0,.11,-.05);gun.add(gsight);
+ /* cabeça */
+ var head=part(g,.42,.44,.42,skin,0,1.94,0);
+ part(g,.06,.1,.1,skinDark,-.24,1.94,0);              /* orelhas */
+ part(g,.06,.1,.1,skinDark,.24,1.94,0);
+ part(g,.07,.09,.05,skinDark,0,1.9,.22);              /* nariz */
+ [-.1,.1].forEach(function(x){
+  var eye=part(g,.07,.09,.03,0x1a1a1a,x,1.98,.215);eye.castShadow=false;
+ });
+ part(g,.13,.035,.02,0x8a4a3a,0,1.8,.215);            /* boca */
+ /* cabelo (chapéu cobre o topo; o longo continua aparecendo) */
+ var hatCovers=look.hat>0;
+ if(look.hair===1&&!hatCovers){ /* curto */
+  part(g,.46,.15,.46,hairC,0,2.18,0);
+  part(g,.46,.3,.1,hairC,0,2.04,-.19);
+ }else if(look.hair===2&&!hatCovers){ /* moicano */
+  part(g,.46,.08,.46,shadeOf(hairC,.85),0,2.15,0);
+  part(g,.1,.3,.46,hairC,0,2.3,0);
+ }else if(look.hair===3){ /* longo */
+  if(!hatCovers)part(g,.46,.15,.46,hairC,0,2.18,0);
+  part(g,.47,.78,.12,hairC,0,1.84,-.2);
+  part(g,.1,.56,.4,hairC,-.25,1.92,0);
+  part(g,.1,.56,.4,hairC,.25,1.92,0);
+ }else if(look.hair===4&&!hatCovers){ /* coque */
+  part(g,.46,.13,.46,hairC,0,2.17,0);
+  var bun=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),mat(hairC,.85));
+  bun.position.set(0,2.32,-.1);bun.castShadow=true;g.add(bun);
+ }else if(look.hair===5&&!hatCovers){ /* espetado */
+  part(g,.46,.09,.46,hairC,0,2.15,0);
+  [-.16,-.08,0,.08,.16].forEach(function(x,i){
+   var spike=new THREE.Mesh(new THREE.ConeGeometry(.07,.26,7),mat(hairC,.85));
+   spike.position.set(x,2.3,(i%2?.07:-.07));
+   spike.rotation.z=(i-2)*.16;spike.castShadow=true;g.add(spike);
+  });
+ }
+ /* chapéu */
+ if(look.hat===1||look.hat===2){ /* boné (1 pra frente, 2 pra trás) */
+  part(g,.48,.17,.48,hatC,0,2.21,0);
+  part(g,.4,.05,.32,shadeOf(hatC,.85),0,2.14,look.hat===1?.37:-.37);
+  part(g,.12,.06,.12,shadeOf(hatC,.7),0,2.31,0);
+ }else if(look.hat===3){ /* chapéu de palha */
+  cylPart(g,.44,.46,.045,0xe3c07c,0,2.16,0,18);
+  cylPart(g,.23,.26,.17,0xd9b26a,0,2.25,0,14);
+  cylPart(g,.27,.27,.06,0x8a5a2b,0,2.19,0,14);
+ }else if(look.hat===4){ /* capacete */
+  var dome=new THREE.Mesh(
+   new THREE.SphereGeometry(.31,16,10,0,Math.PI*2,0,Math.PI*.55),mat(hatC,.6));
+  dome.position.set(0,2.08,0);dome.castShadow=true;g.add(dome);
+  cylPart(g,.34,.36,.05,shadeOf(hatC,.85),0,2.1,0,18);
+  part(g,.1,.05,.5,shadeOf(hatC,.7),0,2.36,0);
+ }else if(look.hat===5){ /* bandana */
+  part(g,.46,.15,.46,hatC,0,2.13,0);
+  part(g,.12,.3,.04,shadeOf(hatC,.85),-.1,1.92,-.24,.25);
+  part(g,.12,.24,.04,shadeOf(hatC,.75),.08,1.95,-.24,-.3);
+ }
+ /* óculos */
+ if(look.glasses>0){
+  var lensC=look.glasses===3?0x1a1a1a:0x11181f;
+  [-.11,.11].forEach(function(x){
+   if(look.glasses===3)part(g,.19,.15,.02,0xe63946,x,1.99,.218);
+   var lens;
+   if(look.glasses===2){
+    lens=new THREE.Mesh(new THREE.BoxGeometry(.17,.12,.03),GLASS_MIRROR);
+    lens.position.set(x,1.99,.225);g.add(lens);
+   }else{
+    lens=part(g,.17,.12,.03,lensC,x,1.99,.225);
+   }
+   lens.castShadow=false;
+  });
+  part(g,.08,.04,.03,0x11181f,0,2.02,.22);           /* ponte */
+  part(g,.03,.04,.3,0x11181f,-.23,2.02,.06);         /* hastes */
+  part(g,.03,.04,.3,0x11181f,.23,2.02,.06);
+ }
  return {group:g,legL:legL,legR:legR,armL:armL,armR:armR,head:head};
 }
+function disposeFighter(built){
+ if(!built)return;
+ scene.remove(built.group);
+ built.group.traverse(function(o){
+  if(o.geometry)o.geometry.dispose();
+  /* materiais são do cache compartilhado (mat/gunMetal): não descartar */
+ });
+}
+/* troca o visual de um lutador (bot, amigo online ou prévia) no lugar */
+function applyLookToEnt(ent,rawLook){
+ var look=normalizeLook(rawLook);
+ var key=lookToWire(look).join(",");
+ if(ent._lookKey===key&&ent.mesh){ent.look=look;return;}
+ var old=ent.mesh,wasVisible=old?old.group.visible:true;
+ var built=buildFighterMesh(look);
+ if(old){
+  built.group.position.copy(old.group.position);
+  built.group.rotation.copy(old.group.rotation);
+  disposeFighter(old);
+ }
+ built.group.visible=wasVisible;
+ scene.add(built.group);
+ ent.mesh=built;ent.look=look;ent._lookKey=key;ent._flashOn=false;
+}
+/* visuais variados dos bots, cada um com a cor da sua camisa */
+var BOT_LOOKS=[
+ {skin:3,hair:5,hairC:0,shirt:0,shirtC:0,pants:0,pantsC:1,shoes:1,hat:5,hatC:1,glasses:1,pack:1,packC:3,gun:2}, /* FALCÃO */
+ {skin:0,hair:1,hairC:1,shirt:3,shirtC:1,pants:1,pantsC:0,shoes:0,hat:1,hatC:0,glasses:2,pack:0,packC:1,gun:3}, /* TUBARÃO */
+ {skin:4,hair:3,hairC:0,shirt:0,shirtC:4,pants:0,pantsC:1,shoes:7,hat:0,hatC:7,glasses:1,pack:2,packC:5,gun:6}, /* LOBO */
+ {skin:1,hair:4,hairC:3,shirt:4,shirtC:5,pants:1,pantsC:4,shoes:8,hat:2,hatC:8,glasses:0,pack:1,packC:4,gun:7}, /* RAPOSA */
+ {skin:5,hair:0,hairC:0,shirt:2,shirtC:2,pants:0,pantsC:3,shoes:4,hat:4,hatC:4,glasses:1,pack:2,packC:0,gun:4}, /* PANTERA */
+ {skin:1,hair:2,hairC:2,shirt:1,shirtC:3,pants:1,pantsC:5,shoes:5,hat:1,hatC:5,glasses:3,pack:0,packC:7,gun:1}, /* ÁGUIA */
+ {skin:2,hair:1,hairC:7,shirt:0,shirtC:2,pants:0,pantsC:2,shoes:4,hat:3,hatC:4,glasses:0,pack:1,packC:0,gun:0}  /* COBRA */
+];
 var bots=[];
 BOT_DEFS.forEach(function(def,i){
- var built=buildBotMesh(def.color);scene.add(built.group);
+ var look=normalizeLook(BOT_LOOKS[i%BOT_LOOKS.length]);
+ var built=buildFighterMesh(look);scene.add(built.group);
  var tag=document.createElement("div");tag.className="botTag";
  tag.innerHTML='<div class="nm" style="color:'+def.css+'">'+def.name+'</div><div class="bar"><i></i></div>';
  $("tags").appendChild(tag);
  bots.push({
-  name:def.name,css:def.css,color:def.color,mesh:built,tag:tag,tagBar:tag.querySelector("i"),
+  name:def.name,css:def.css,color:def.color,mesh:built,look:look,
+  _lookKey:lookToWire(look).join(","),tag:tag,tagBar:tag.querySelector("i"),
   pos:new THREE.Vector3(),yaw:rand(0,6.28),hp:100,alive:true,respawnT:0,kills:0,
   target:new THREE.Vector3(),thinkT:rand(0,.4),shootT:rand(.6,1.6),burstLeft:0,strafeDir:1,strafeT:0,
   walkPhase:rand(0,6),speed:rand(3.4,4.3),flashT:0,vy:0,y:0,lastHurtBy:null
@@ -2416,15 +2815,16 @@ var PLAYER_COLORS=[
 var remotes={}; /* id -> jogador remoto (amigo na sala) */
 function remoteList(){return Object.keys(remotes).map(function(k){return remotes[k];});}
 function cleanName(n){return String(n||"").replace(/[<>&"']/g,"").trim().toUpperCase().slice(0,14);}
-function makeRemote(id,name,colorIdx){
+function makeRemote(id,name,colorIdx,rawLook){
  var col=PLAYER_COLORS[colorIdx%PLAYER_COLORS.length];
- var built=buildBotMesh(col.color);scene.add(built.group);
+ var look=normalizeLook(rawLook);
+ var built=buildFighterMesh(look);scene.add(built.group);
  var tag=document.createElement("div");tag.className="botTag";
  tag.innerHTML='<div class="nm" style="color:'+col.css+'"></div><div class="bar"><i></i></div>';
  tag.querySelector(".nm").textContent=name;
  $("tags").appendChild(tag);
  var r={id:id,name:name,css:col.css,color:col.color,colorIdx:colorIdx,isRemote:true,
-  mesh:built,tag:tag,tagBar:tag.querySelector("i"),
+  mesh:built,look:look,_lookKey:lookToWire(look).join(","),tag:tag,tagBar:tag.querySelector("i"),
   pos:new THREE.Vector3(0,0,-34),targetPos:new THREE.Vector3(0,0,-34),y:0,
   yaw:0,targetYaw:0,pitch:0,weapon:0,hp:100,alive:true,kills:0,deaths:0,respawnT:0,
   walkPhase:rand(0,6),flashT:0,lastSeen:Date.now(),injectionUsed:false,lastHitAt:0,_tagPct:-1};
@@ -2432,7 +2832,7 @@ function makeRemote(id,name,colorIdx){
 }
 function removeRemote(id){
  var r=remotes[id];if(!r)return;
- scene.remove(r.mesh.group);
+ disposeFighter(r.mesh);
  if(r.tag.parentNode)r.tag.parentNode.removeChild(r.tag);
  delete remotes[id];
 }
@@ -3441,6 +3841,13 @@ function authSubmit(){
   }
  }
  currentNick=nick;saveSession();updateProfileUI();startPresence();
+ /* conta sem visual ainda adota o que foi personalizado sem conta */
+ if(!accounts[nick].look){
+  var guestWire=null;
+  try{guestWire=JSON.parse(localStorage.getItem(LOOK_GUEST_KEY)||"null");}catch(e){}
+  if(guestWire){accounts[nick].look=lookToWire(lookFromWire(guestWire));saveAccounts();}
+ }
+ applyViewmodelLook(refreshLookCache());
  $("authPass").value="";$("authPass2").value="";
  SFX.ui();
  if(pendingAfterAuth==="friends"){renderFriends();showOnlyScreen("friendsScreen");}
@@ -3450,6 +3857,7 @@ function logout(){
  if(isOnline())leaveOnline(false);
  stopPresence(true);
  currentNick=null;saveSession();updateProfileUI();
+ applyViewmodelLook(refreshLookCache());
  showOnlyScreen("menuScreen");
 }
 function renderFriends(){
@@ -3527,13 +3935,14 @@ function inviteFriend(f){
 }
 
 /* ============ ONLINE: telas ============ */
-var ONLINE_SCREENS=["menuScreen","authScreen","roomScreen","lobbyScreen","friendsScreen"];
+var ONLINE_SCREENS=["menuScreen","authScreen","roomScreen","lobbyScreen","friendsScreen","customScreen"];
 function showOnlyScreen(id){
+ if(customizing&&id!=="customScreen")closeCustomizeCleanup();
  ONLINE_SCREENS.forEach(function(s){$(s).classList.toggle("hidden",s!==id);});
  if(id==="menuScreen"){G.state="menu";document.body.classList.add("inMenu");}
 }
 function hideOnlineScreens(){
- ["authScreen","roomScreen","lobbyScreen","friendsScreen"].forEach(function(s){
+ ["authScreen","roomScreen","lobbyScreen","friendsScreen","customScreen"].forEach(function(s){
   $(s).classList.add("hidden");});
 }
 function genRoomCode(){
@@ -3545,8 +3954,9 @@ function genPlayerId(){
  return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 }
 function rosterArray(){
- var arr=[{id:NET.myId,name:NET.myName,ci:0,host:true}];
- remoteList().forEach(function(r){arr.push({id:r.id,name:r.name,ci:r.colorIdx});});
+ var arr=[{id:NET.myId,name:NET.myName,ci:0,host:true,look:lookToWire(currentLook())}];
+ remoteList().forEach(function(r){
+  arr.push({id:r.id,name:r.name,ci:r.colorIdx,look:lookToWire(r.look)});});
  return arr;
 }
 function renderRoster(players){
@@ -3555,7 +3965,10 @@ function renderRoster(players){
  players.forEach(function(pl){
   var item=document.createElement("div");item.className="rosterItem";
   var dot=document.createElement("span");dot.className="dot";
-  dot.style.background=PLAYER_COLORS[(pl.ci||0)%PLAYER_COLORS.length].css;
+  /* bolinha com a cor da camisa do visual da pessoa */
+  dot.style.background=pl.look?
+   "#"+shirtBaseColor(lookFromWire(pl.look)).toString(16).padStart(6,"0"):
+   PLAYER_COLORS[(pl.ci||0)%PLAYER_COLORS.length].css;
   var nm=document.createElement("span");nm.textContent=pl.name;
   var role=document.createElement("span");role.className="role";
   role.textContent=pl.host?"ANFITRIÃO":(pl.id===NET.myId?"VOCÊ":"AMIGO");
@@ -3810,7 +4223,7 @@ function connectGuest(brokerIdx,attempt){
   "ala-convidado-"+NET.myId,[topicAll()],{
   onReady:function(){
    if(gen!==NET.gen||!isGuest())return;
-   var hello=function(){toHost({t:"hello",name:NET.myName});};
+   var hello=function(){toHost({t:"hello",name:NET.myName,look:lookToWire(currentLook())});};
    hello();
    if(NET.helloTimer)clearInterval(NET.helloTimer);
    NET.helloTimer=setInterval(function(){
@@ -4436,10 +4849,12 @@ function hostMessage(topic,msg){
   var isNew=!r;
   if(!r){
    if(1+remoteList().length>=8){sendTo(id,{t:"full"});return;}
-   r=makeRemote(id,name,freeColorIdx());
+   r=makeRemote(id,name,freeColorIdx(),lookFromWire(msg.look));
    var sp=pickSpawnFar();
    r.pos.set(sp[0],0,sp[1]);r.targetPos.copy(r.pos);
    if(NET.started){r.hp=100;r.alive=true;r.kills=0;}
+  }else if(msg.look){
+   applyLookToEnt(r,lookFromWire(msg.look)); /* visual validado por índices */
   }
   r.name=name;r.lastSeen=Date.now();
   r.tag.querySelector(".nm").textContent=name;
@@ -4523,13 +4938,13 @@ function hostMessage(topic,msg){
  /* ping: lastSeen já atualizado */
 }
 function snapshotMsg(){
- var players=[{id:NET.myId,name:NET.myName,ci:0,
+ var players=[{id:NET.myId,name:NET.myName,ci:0,look:lookToWire(currentLook()),
    x:+G.player.pos.x.toFixed(2),y:+G.player.y.toFixed(2),z:+G.player.pos.z.toFixed(2),
    yaw:+G.player.yaw.toFixed(3),hp:Math.max(0,Math.round(G.player.hp)),
    alive:G.player.alive,kills:G.player.kills,deaths:G.player.deaths,
    rt:+Math.max(0,G.player.respawnT).toFixed(1),w:G.weapon}];
  remoteList().forEach(function(r){
-  players.push({id:r.id,name:r.name,ci:r.colorIdx,
+  players.push({id:r.id,name:r.name,ci:r.colorIdx,look:lookToWire(r.look),
    x:+r.pos.x.toFixed(2),y:+r.y.toFixed(2),z:+r.pos.z.toFixed(2),
    yaw:+r.yaw.toFixed(3),hp:Math.max(0,Math.round(r.hp)),
    alive:r.alive,kills:r.kills,deaths:r.deaths,
@@ -4671,7 +5086,8 @@ function applySnapshot(msg){
   }
   seen[pl.id]=true;
   var r=remotes[pl.id];
-  if(!r)r=makeRemote(pl.id,cleanName(pl.name)||"AMIGO",pl.ci||1);
+  if(!r)r=makeRemote(pl.id,cleanName(pl.name)||"AMIGO",pl.ci||1,lookFromWire(pl.look));
+  else if(pl.look)applyLookToEnt(r,lookFromWire(pl.look));
   if(pl.hp<r.hp)r.flashT=.12;
   r.name=cleanName(pl.name)||r.name;
   r.targetPos.set(pl.x,pl.y||0,pl.z);
@@ -4793,6 +5209,7 @@ function netTick(dt){
 
 /* ============ ONLINE: botões das telas ============ */
 loadAccounts();updateProfileUI();
+applyViewmodelLook(refreshLookCache());
 /* se uma versão guardada está abrindo por cima, a embutida não liga a presença */
 if(!(window.__ALA_BOOT__&&window.__ALA_BOOT__.pending))startPresence();
 $("versionLine").textContent="Versão "+VERSAO_JOGO+" (build "+BUILD_JOGO+") · Andrade Games · atualização automática";
@@ -4870,6 +5287,149 @@ $("btnStartOnline").addEventListener("click",function(){
  if(isHost())startMatch();
 });
 
+/* ============ PERSONALIZAR: tela com prévia 3D ============
+   A prévia é o personagem de verdade, em pé no cenário do menu,
+   girando devagar; arrastar gira na mão. SALVAR guarda na conta
+   (e sem conta, no aparelho) e já vale pra arma em primeira pessoa
+   e pros amigos verem na sala online. */
+function buildCustomRows(){
+ var wrap=$("customRows");wrap.innerHTML="";
+ LOOK_CATS.forEach(function(cat){
+  var row=document.createElement("div");row.className="lookRow";
+  row.setAttribute("data-look-row",cat.key);
+  var label=document.createElement("div");label.className="lookLabel";
+  label.innerHTML=cat.label+' · <span class="val"></span>';
+  row.appendChild(label);
+  var opts=document.createElement("div");opts.className="lookOpts";
+  cat.opts.forEach(function(opt,i){
+   var b=document.createElement("button");
+   b.setAttribute("data-look-key",cat.key);
+   b.setAttribute("data-look-idx",i);
+   b.setAttribute("aria-label",cat.label.replace(/^\S+\s/,"")+": "+opt.n);
+   if(cat.type==="color"){
+    b.className="lookSwatch";
+    b.style.background="#"+opt.c.toString(16).padStart(6,"0");
+    b.title=opt.n;
+   }else{
+    b.className="lookChip";b.textContent=opt.n;
+   }
+   opts.appendChild(b);
+  });
+  row.appendChild(opts);
+  wrap.appendChild(row);
+ });
+ customRowsBuilt=true;
+}
+function refreshCustomUI(){
+ if(!draftLook)return;
+ LOOK_CATS.forEach(function(cat){
+  var row=document.querySelector('[data-look-row="'+cat.key+'"]');
+  if(!row)return;
+  row.querySelector(".val").textContent=cat.opts[draftLook[cat.key]].n;
+  Array.prototype.forEach.call(row.querySelectorAll("[data-look-idx]"),function(b){
+   b.classList.toggle("sel",+b.getAttribute("data-look-idx")===draftLook[cat.key]);
+  });
+ });
+ /* cor que não aparece no modelo escolhido fica apagada */
+ function dim(key,on){
+  var row=document.querySelector('[data-look-row="'+key+'"]');
+  if(row)row.classList.toggle("dim",!!on);
+ }
+ dim("hairC",draftLook.hair===0);
+ dim("shirtC",draftLook.shirt===1||draftLook.shirt===2);
+ dim("hatC",draftLook.hat===0||draftLook.hat===3);
+ dim("packC",draftLook.pack===0);
+}
+function rebuildPreview(){
+ if(previewMesh)disposeFighter(previewMesh);
+ previewMesh=buildFighterMesh(draftLook);
+ previewMesh.group.position.set(0,0,29);
+ previewMesh.group.rotation.y=previewYaw;
+ scene.add(previewMesh.group);
+}
+function applyCustomViewOffset(){
+ var w=stage.clientWidth,h=stage.clientHeight;
+ if(!w||!h)return;
+ if(w>=h)camera.setViewOffset(w,h,Math.round(w*.29),0,w,h);
+ else camera.setViewOffset(w,h,0,Math.round(h*.33),w,h);
+}
+function openCustomize(){
+ audio();
+ draftLook=normalizeLook(currentLook());
+ customizing=true;previewYaw=.5;lastPreviewDrag=0;
+ if(!customRowsBuilt)buildCustomRows();
+ refreshCustomUI();
+ var acc=myAccount();
+ $("customName").textContent=acc?acc.nick:"SEU PERSONAGEM";
+ $("customStatus").textContent="";
+ if(!previewPodium){
+  previewPodium=new THREE.Group();
+  var base=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.3,.14,24),mat(0x1450a0,.7));
+  base.position.y=.07;base.receiveShadow=true;previewPodium.add(base);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(1.15,.035,8,36),
+   new THREE.MeshStandardMaterial({color:0xffd60a,emissive:0x8a6a00,roughness:.4}));
+  ring.rotation.x=Math.PI/2;ring.position.y=.15;previewPodium.add(ring);
+  previewPodium.position.set(0,0,29);
+  scene.add(previewPodium);
+ }
+ previewPodium.visible=true;
+ bots.forEach(function(b){b.mesh.group.visible=false;b.tag.style.display="none";});
+ remoteList().forEach(function(r){r.mesh.group.visible=false;r.tag.style.display="none";});
+ rebuildPreview();
+ showOnlyScreen("customScreen");
+ applyCustomViewOffset();
+ SFX.ui();
+}
+function closeCustomizeCleanup(){
+ customizing=false;
+ if(previewMesh){disposeFighter(previewMesh);previewMesh=null;}
+ if(previewPodium)previewPodium.visible=false;
+ bots.forEach(function(b){b.mesh.group.visible=b.active&&b.alive;});
+ remoteList().forEach(function(r){r.mesh.group.visible=r.alive;});
+ camera.clearViewOffset();
+ if(camera.fov!==75){camera.fov=75;camera.updateProjectionMatrix();}
+}
+$("btnCustomize").addEventListener("click",openCustomize);
+$("customRows").addEventListener("click",function(e){
+ var b=e.target.closest("[data-look-key]");if(!b||!draftLook)return;
+ audio();
+ draftLook[b.getAttribute("data-look-key")]=+b.getAttribute("data-look-idx");
+ refreshCustomUI();rebuildPreview();SFX.ui();
+});
+$("btnCustomRandom").addEventListener("click",function(){
+ audio();draftLook=randomLook();
+ refreshCustomUI();rebuildPreview();SFX.ui();
+});
+$("btnCustomBack").addEventListener("click",function(){
+ audio();showOnlyScreen("menuScreen");
+});
+$("btnCustomSave").addEventListener("click",function(){
+ audio();
+ saveLook(draftLook);
+ $("customStatus").textContent="✅ Visual salvo! Os amigos já veem você assim na sala.";
+ SFX.kill();
+ setTimeout(function(){if(customizing)showOnlyScreen("menuScreen");},800);
+});
+/* arrastar na prévia gira o personagem */
+var previewDrag={id:null,x:0};
+$("customPreview").addEventListener("pointerdown",function(e){
+ previewDrag.id=e.pointerId;previewDrag.x=e.clientX;
+ lastPreviewDrag=performance.now();
+ try{this.setPointerCapture(e.pointerId);}catch(err){}
+});
+$("customPreview").addEventListener("pointermove",function(e){
+ if(previewDrag.id!==e.pointerId)return;
+ var dx=e.clientX-previewDrag.x;previewDrag.x=e.clientX;
+ previewYaw+=screenDeltaToLocal(dx,0).x*.012;
+ lastPreviewDrag=performance.now();
+});
+["pointerup","pointercancel"].forEach(function(ev){
+ $("customPreview").addEventListener(ev,function(e){
+  if(previewDrag.id===e.pointerId)previewDrag.id=null;
+  lastPreviewDrag=performance.now();
+ });
+});
+
 /* menus */
 $("diffRow").addEventListener("click",function(e){
  var chip=e.target.closest(".chip");if(!chip)return;
@@ -4924,6 +5484,7 @@ function layout(){
  renderer.setPixelRatio(pr*renderScale);
  renderer.setSize(w,h);
  camera.aspect=w/h;camera.updateProjectionMatrix();
+ if(customizing)applyCustomViewOffset();
 }
 window.addEventListener("resize",layout);
 window.addEventListener("orientationchange",function(){setTimeout(layout,60);});
@@ -4985,6 +5546,22 @@ function step(dt){
 
  if(G.state==="menu"||G.state==="ended"||G.state==="intro"){
   G.elapsed+=dt;
+  if(customizing){
+   /* prévia do personalizar: câmera fixa no personagem, girando */
+   if(performance.now()-lastPreviewDrag>2600)previewYaw+=dt*.55;
+   if(previewMesh){
+    previewMesh.group.rotation.y=previewYaw;
+    previewMesh.group.position.y=Math.abs(Math.sin(G.elapsed*2.2))*.035;
+    previewMesh.armL.rotation.x=-1.25+Math.sin(G.elapsed*2.2)*.05;
+    previewMesh.armR.rotation.x=-1.35-Math.sin(G.elapsed*2.2)*.05;
+   }
+   camera.position.set(0,1.85,34.7);
+   camera.lookAt(0,1.12,29);
+   if(Math.abs(camera.fov-40)>.1){camera.fov=40;camera.updateProjectionMatrix();}
+   gunGroup.visible=false;
+   updateTags(stage.clientWidth,stage.clientHeight);
+   return;
+  }
   if(G.state==="intro"){
    /* câmera de cinema: sobe varrendo a vila, do torii pra praça.
       Relógio real pra ficar em sincronia com o texto mesmo se o fps cair. */
