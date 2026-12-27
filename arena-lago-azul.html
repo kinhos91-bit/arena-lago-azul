@@ -39,8 +39,8 @@
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.6.0";
-var ALA_BUILD=7;
+var ALA_VERSAO="1.7.0";
+var ALA_BUILD=8;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -608,15 +608,16 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b1622;font
 #score .meta{font-size:12.5px;font-weight:900;letter-spacing:.6px;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.55);white-space:nowrap}
 
 /* ranking ao vivo: canto superior esquerdo, pequeno e translúcido */
-#rankBox{top:96px;left:12px;width:186px;background:rgba(10,20,32,.42);border:1.5px solid rgba(255,255,255,.28);border-radius:11px;padding:5px 8px 6px;z-index:6}
+#rankBox{top:96px;left:12px;width:218px;background:rgba(10,20,32,.42);border:1.5px solid rgba(255,255,255,.28);border-radius:11px;padding:5px 8px 6px;z-index:6}
 #rankBox .rkTitle{font-size:11px;font-weight:900;letter-spacing:1.2px;color:#ffd60a;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.65);margin-bottom:2px}
 #rankBox .rkRow{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:900;font-style:italic;line-height:1.45;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.7);border-radius:6px;padding:0 4px}
 #rankBox .rkRow.me{background:rgba(255,214,10,.32);outline:1.5px solid rgba(255,214,10,.8)}
+#rankBox .rkRow.mineExtra{margin-top:3px;border-top:1.5px dashed rgba(255,255,255,.45);border-radius:0 0 6px 6px;font-size:12px}
 #rankBox .rkPos{flex:none;width:18px;text-align:center;font-style:normal}
 #rankBox .rkDot{flex:none;width:9px;height:9px;border-radius:50%;border:1.5px solid #fff}
 #rankBox .rkName{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rankBox .rkK{flex:none;color:#fff}
-#rankBox .rkD{flex:none;font-size:10px;font-style:normal;font-weight:800;color:rgba(255,255,255,.85);min-width:40px;text-align:right}
+#rankBox .rkD{flex:none;font-size:10px;font-style:normal;font-weight:800;color:rgba(255,255,255,.85);text-align:right}
 /* placar dos 4 times no topo */
 #quadScore{display:none;justify-content:center;gap:6px}
 #score.quad{min-width:0;padding:4px 10px 5px}
@@ -643,8 +644,8 @@ body.quadMode #stage #rankBox{top:124px}
 .teamRow .chip.full{opacity:.38}
 .teamRow .chip:disabled{opacity:.55;cursor:default}
 .modeRow .chip:disabled{opacity:.55;cursor:default}
-#lobbyModeRow,#lobbyTeamRow{margin-bottom:8px}
-#lobbyModeRow .chip,#lobbyTeamRow .chip{padding:7px 14px;font-size:14px;min-height:42px}
+#lobbyTeamRow{margin-bottom:8px}
+#lobbyTeamRow .chip{padding:7px 14px;font-size:14px;min-height:42px}
 .rosterTeamHead{font-weight:900;font-style:italic;font-size:13.5px;letter-spacing:1px;text-align:left;margin-top:4px;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.65)}
 /* resumo/ranking final */
 #endScreen .panel{max-width:880px}
@@ -667,7 +668,7 @@ body.quadMode #stage #rankBox{top:124px}
 .erRow .erK{flex:none;min-width:52px;text-align:right}
 .erRow .erD{flex:none;min-width:74px;text-align:right;font-size:12px;font-style:normal;color:rgba(255,255,255,.92)}
 @media (max-height:430px){
- #rankBox{top:90px;width:158px;padding:4px 7px 5px}
+ #rankBox{top:90px;width:200px;padding:4px 7px 5px}
  #rankBox .rkRow{font-size:12px;line-height:1.4}
  .qsTeam .qsV{font-size:20px}
  #endScreen .logo{font-size:34px}
@@ -684,7 +685,7 @@ body.quadMode #stage #rankBox{top:124px}
  #lobbyScreen .roster{max-height:24vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 }
 #stage #lobbyScreen .roster.quadRoster{display:flex;flex-direction:column;max-height:27vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-#stage.rot #rankBox{top:90px;width:158px}
+#stage.rot #rankBox{top:90px;width:200px}
 #stage.rot #endScreen .logo{font-size:34px}
 #stage.rot #endRanking{padding:6px 10px 8px}
 #stage.rot .erRow{font-size:12px;padding:2px 7px}
@@ -1198,7 +1199,7 @@ body.paused .ctl{display:none!important}
    <div id="quadScore"></div>
    <div class="row" id="scoreRow"><span><span class="side me" id="myKills">0</span><span class="sideLab meLab" id="myKillsLab">VOCÊ</span></span><span class="mid"><span id="timer">3:00</span><span class="meta" id="goalMeta">FALTAM 15 ABATES</span></span><span><span class="side best" id="bestKills">0</span><span class="sideLab bestLab" id="bestKillsLab">MELHOR</span></span></div>
  </div>
- <div class="hud" id="rankBox"><div class="rkTitle">🏆 RANKING · KILLS</div><div id="rankRows"></div></div>
+ <div class="hud" id="rankBox"><div class="rkTitle">🏆 TOP 3 · KILLS</div><div id="rankRows"></div></div>
  <div class="hud" id="feed"></div>
  <div class="hud" id="rangeWarn"><div class="t"><span class="x">✕</span>FORA DE ALCANCE</div><div class="m" id="rangeMeters">2M</div></div>
  <div class="hud rightSide" id="ammo"><div class="nums"><span id="ammoNow">30</span><small> / <span id="ammoRes">∞</span></small></div><div id="reloadHint">RECARREGANDO</div></div>
@@ -1206,7 +1207,7 @@ body.paused .ctl{display:none!important}
  <div class="hud" id="banner"><div class="big" id="bannerBig"></div><div class="sub" id="bannerSub"></div></div>
  <div class="hud" id="respawn"><div><div class="big">VOCÊ CAIU!</div><div class="sub" id="respawnSub">Voltando em 3…</div></div></div>
  <div class="hud" id="reviveHint"><span id="reviveTxt">🤝 Revivendo…</span><div id="reviveBar"><i></i></div></div>
- <div id="countOverlay"><div id="countNum">3</div><div id="countSub">O time entra junto contra os bots!</div></div>
+ <div id="countOverlay"><div id="countNum">3</div><div id="countSub">Os times entram juntos — 2 por time, bots completam!</div></div>
 
  <div class="ctl touchOnly" id="joyBase"><div id="joyKnob"></div></div>
  <button class="ctl btn rightSide" id="btnSkull" aria-label="Fúria">☠</button>
@@ -1229,18 +1230,14 @@ body.paused .ctl{display:none!important}
   <div class="panel">
    <div class="studioLine"><span class="mark">A</span> ANDRADE <span class="games">GAMES</span></div>
    <div class="logo">ARENA <span>LAGO AZUL</span></div>
-   <div class="tagline" id="menuTagline">Você sozinho contra 7 bots na vila das cerejeiras.<br>Primeiro a <b>15 eliminações</b> vence — ou quem tiver mais em 3 minutos!</div>
+   <div class="tagline" id="menuTagline">🏳️ <b>4 TIMES</b>: azul × vermelho × amarelo × verde, <b>2 por time</b> com bots completando (8 no mapa).<br>Primeiro time a <b>20 abates</b> vence — morreu, renasce na base do seu time!</div>
    <div class="mapLabel">🗺️ MAPA</div>
    <div class="diffRow mapRow" id="mapRow">
     <button class="chip" data-map="vila">🏯 VILA JAPONESA<small>cerejeiras e torii</small></button>
     <button class="chip" data-map="selva">🌴 SELVA BRASILEIRA<small>rio, macacos e araras</small></button>
    </div>
-   <div class="mapLabel">⚔️ MODO DE JOGO</div>
-   <div class="diffRow modeRow" id="menuModeRow">
-    <button class="chip sel" data-mode="classic">🤝 TIME CONTRA BOTS<small>online: até 4 juntos · solo: você × 7 bots</small></button>
-    <button class="chip" data-mode="quad">🏳️ 4 TIMES<small>azul × vermelho × amarelo × verde · 4 por time</small></button>
-   </div>
-   <div class="diffRow teamRow" id="menuTeamRow" style="display:none">
+   <div class="mapLabel">🏳️ SEU TIME — 2 POR TIME, BOTS COMPLETAM</div>
+   <div class="diffRow teamRow" id="menuTeamRow">
     <button class="chip sel" data-team="0">🔵 AZUL</button>
     <button class="chip" data-team="1">🔴 VERMELHO</button>
     <button class="chip" data-team="2">🟡 AMARELO</button>
@@ -1327,18 +1324,14 @@ body.paused .ctl{display:none!important}
  <div class="screen hidden" id="roomScreen">
   <div class="panel onlinePanel">
    <div class="onlineTitle">SALA ONLINE</div>
-   <div class="onlineSub">Monte seu time de até <b>4 jogadores</b> no lobby<br>e joguem juntos contra os bots inimigos!</div>
+   <div class="onlineSub">🏳️ <b>4 TIMES automático</b>: ao iniciar, cada pessoa vai pra um time diferente (2 por time, bots completam).<br>Com 2 pessoas, só 2 times entram!</div>
    <div class="mapLabel">🗺️ MAPA DA SALA (VALE PRA TODOS)</div>
    <div class="diffRow mapRow" id="roomMapRow">
     <button class="chip" data-map="vila">🏯 VILA JAPONESA<small>cerejeiras e torii</small></button>
     <button class="chip" data-map="selva">🌴 SELVA BRASILEIRA<small>rio, macacos e araras</small></button>
    </div>
-   <div class="mapLabel">⚔️ MODO DA SALA</div>
-   <div class="diffRow modeRow" id="roomModeRow">
-    <button class="chip sel" data-mode="classic">🤝 TIME CONTRA BOTS<small>até 4 no mesmo time</small></button>
-    <button class="chip" data-mode="quad">🏳️ 4 TIMES<small>4 por time · bots completam</small></button>
-   </div>
-   <div class="diffRow teamRow" id="roomTeamRow" style="display:none">
+   <div class="mapLabel">🏳️ SUA COR PREFERIDA — SEPARAÇÃO AUTOMÁTICA NO LOBBY</div>
+   <div class="diffRow teamRow" id="roomTeamRow">
     <button class="chip sel" data-team="0">🔵 AZUL</button>
     <button class="chip" data-team="1">🔴 VERMELHO</button>
     <button class="chip" data-team="2">🟡 AMARELO</button>
@@ -1361,17 +1354,13 @@ body.paused .ctl{display:none!important}
    <div class="onlineSub" id="lobbyHint">Passe esse código pros seus amigos entrarem:</div>
    <div id="lobbyCode">-----</div>
    <div id="lobbyMap"></div>
-   <div class="diffRow modeRow" id="lobbyModeRow">
-    <button class="chip" data-mode="classic">🤝 TIME CONTRA BOTS</button>
-    <button class="chip" data-mode="quad">🏳️ 4 TIMES</button>
-   </div>
-   <div class="diffRow teamRow" id="lobbyTeamRow" style="display:none">
+   <div class="diffRow teamRow" id="lobbyTeamRow">
     <button class="chip" data-team="0">🔵 AZUL</button>
     <button class="chip" data-team="1">🔴 VERMELHO</button>
     <button class="chip" data-team="2">🟡 AMARELO</button>
     <button class="chip" data-team="3">🟢 VERDE</button>
    </div>
-   <div id="lobbyTeam">👥 TIME (1/4) — juntos contra os bots 🤖</div>
+   <div id="lobbyTeam">🏳️ Separação automática ao iniciar — a cor é só preferência</div>
    <div class="roster" id="rosterList"></div>
    <div id="lobbyScore"></div>
    <div class="onlineStatus" id="lobbyStatus"></div>
@@ -1457,7 +1446,7 @@ body.paused .ctl{display:none!important}
    <div class="introStudio"><span class="mark">A</span> ANDRADE <span class="games">GAMES</span></div>
    <div class="introPresents">APRESENTA</div>
    <div class="introTitle">ARENA<br><span>LAGO AZUL</span></div>
-   <div class="introSub">Você contra <b>7 bots</b> · primeiro a <b>15 eliminações</b> vence</div>
+   <div class="introSub">🏳️ <b>4 times</b> · 2 por time · primeiro time a <b>20 abates</b> vence</div>
   </div>
   <div class="introHint">toque em qualquer lugar pra pular</div>
   <button id="btnSkipIntro" aria-label="Pular introdução">PULAR ▸▸</button>
@@ -1472,14 +1461,14 @@ body.paused .ctl{display:none!important}
    A versão/build moram no script de atualização automática no
    <head> (ALA_VERSAO / ALA_BUILD); aqui só lemos de lá. Ao abrir, o
    jogo confere o versao.json fixo no GitHub neste formato:
-   {"versao":"1.6.0","build":7,"apk":"https://.../arena.apk",
+   {"versao":"1.7.0","build":8,"apk":"https://.../arena.apk",
     "html":"https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
     "novidades":"texto curto"}
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.6.0";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||7;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.7.0";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||8;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 window.addEventListener("error",function(e){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Erro: "+(e.message||e.type);}});
@@ -1489,8 +1478,8 @@ var rand=function(a,b){return a+Math.random()*(b-a);};
 var isTouch=("ontouchstart" in window)||(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
 if(isTouch)document.body.classList.add("touch");
 $("howto").innerHTML=isTouch
- ?"<b>Joystick esquerdo</b> anda · <b>arraste o dedo no meio da tela</b> pra mirar (botões ficam pequenos no canto direito)<br>O <b>tiro é automático</b>: mirou no inimigo dentro do alcance, atira sozinho!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br>Barra de baixo troca de arma · <b>3 granadas</b> · <b>1 smoke</b> · <b>seringa</b> no canto enche a vida (1 por partida).<br><b>Bastão</b> bate forte de perto · <b>☠</b> cheio = fúria com dano dobrado.<br><b>Online:</b> lobby com até <b>4 no mesmo time</b> contra os bots — aperte <b>PRONTO</b>, contagem 3-2-1 e todos entram juntos. Encosta no companheiro caído pra <b>reviver</b>.<br><b>4 TIMES:</b> azul × vermelho × amarelo × verde, 4 por time (bots completam) — no lobby, toque numa cor pra trocar de time. <b>Ranking</b> dos 3 com mais kills fica no canto esquerdo e o resumo completo aparece no fim."
- :"<b>WASD</b> anda · <b>mouse</b> mira (clique na tela pra travar)<br>O <b>tiro é automático</b>: mirou no inimigo dentro do alcance, atira sozinho!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br><b>1–5</b> armas · <b>botão direito</b> mira · <b>Espaço</b> pula · <b>Shift</b> corre<br><b>G</b> granada (3) · <b>H</b> smoke (1) · <b>F</b> injeção vida toda (1) · <b>Esc</b> pausa<br><b>Online:</b> lobby com até <b>4 no mesmo time</b> contra os bots — aperte <b>PRONTO</b>, contagem 3-2-1 e todos entram juntos. Encosta no companheiro caído pra <b>reviver</b>.<br><b>4 TIMES:</b> azul × vermelho × amarelo × verde, 4 por time (bots completam) — no lobby, toque numa cor pra trocar de time. <b>Ranking</b> no canto esquerdo e resumo completo no fim da partida.";
+ ?"<b>Joystick esquerdo</b> anda · <b>arraste o dedo no meio da tela</b> pra mirar (botões ficam pequenos no canto direito)<br>O <b>tiro é automático</b>: mirou no inimigo dentro do alcance, atira sozinho!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br>Barra de baixo troca de arma · <b>3 granadas</b> · <b>1 smoke</b> · <b>seringa</b> no canto enche a vida (1 por partida).<br><b>Bastão</b> bate forte de perto · <b>☠</b> cheio = fúria com dano dobrado.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, toque numa cor como preferência e aperte <b>PRONTO</b>. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim."
+ :"<b>WASD</b> anda · <b>mouse</b> mira (clique na tela pra travar)<br>O <b>tiro é automático</b>: mirou no inimigo dentro do alcance, atira sozinho!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br><b>1–5</b> armas · <b>botão direito</b> mira · <b>Espaço</b> pula · <b>Shift</b> corre<br><b>G</b> granada (3) · <b>H</b> smoke (1) · <b>F</b> injeção vida toda (1) · <b>Esc</b> pausa<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, toque numa cor como preferência e aperte <b>PRONTO</b>. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim.";
 
 /* ============ ÁUDIO (sintetizado) ============ */
 var AC=null,soundOn=true;
@@ -1558,20 +1547,85 @@ var MAP_INFO={
   tagline:"Você contra 7 bots na selva brasileira: rio, ponte, macacos e araras.<br>Primeiro a <b>15 eliminações</b> vence — ou quem tiver mais em 3 minutos!"}
 };
 var selectedMap="selva"; /* mapa escolhido no menu / na criação da sala */
-/* ===== MODOS: classic = time contra bots (atual) · quad = 4 TIMES =====
-   4 times de 4 (azul, vermelho, amarelo, verde), 16 lutadores com
-   bots completando as vagas; renasce na base do time, sem dano no
-   próprio time; vence o time que atingir a meta de kills primeiro. */
+/* ===== MODOS: classic = time contra bots · quad = 4 TIMES =====
+   4 times de 2 (azul, vermelho, amarelo, verde), no máximo 8
+   lutadores com bots completando as vagas; renasce na base do time,
+   sem dano no próprio time; vence o time que atingir a meta de
+   kills primeiro.
+   Online, a separação é automática ao iniciar conforme quantas
+   pessoas estão no lobby (a cor tocada no lobby é só preferência):
+   1 pessoa = ela no time dela contra os outros 3 times de bots;
+   2 pessoas = uma em cada time e SÓ 2 times em campo (sem times
+   de bot), cada time com 1 bot companheiro;
+   3 pessoas = uma em cada time + 1 time de bots;
+   4 pessoas = cada uma em um time, com 1 bot companheiro.
+   Sempre 2 personagens por time. Solo contra bots: os 4 times,
+   2 por time (você + 1 bot companheiro no seu time). */
 var TEAMS=[
  {name:"AZUL",css:"#4db2ff",color:0x2ea6ff,shirt:1,base:[0,36],emoji:"🔵"},
  {name:"VERMELHO",css:"#ff5964",color:0xe63946,shirt:0,base:[36,0],emoji:"🔴"},
  {name:"AMARELO",css:"#ffd60a",color:0xffc400,shirt:3,base:[0,-36],emoji:"🟡"},
  {name:"VERDE",css:"#51e07a",color:0x1e9e57,shirt:2,base:[-36,0],emoji:"🟢"}];
-var selectedMode="classic"; /* modo escolhido no menu / na criação da sala */
+var selectedMode="quad"; /* modo único: 4 TIMES automático, sem seletor */
 var selectedTeam=0;         /* time preferido no modo 4 TIMES */
 function validMode(m){return m==="quad"?"quad":"classic";}
 function validTeam(t){t=Math.floor(+t);return (isFinite(t)&&t>=0&&t<4)?t:0;}
 function isQuad(){return typeof G!=="undefined"&&G&&G.gameMode==="quad";}
+var QUAD_TEAM_SIZE=2; /* 2 personagens por time no modo 4 TIMES */
+/* distribuição automática: recebe as preferências de cor dos humanos
+   (anfitrião primeiro) e devolve o time de cada um + os times em
+   campo. Preferência é respeitada quando não junta duas pessoas no
+   mesmo time; se juntar, a pessoa vai pro próximo time livre
+   (com 2 pessoas escolhendo a mesma cor, a segunda vai pro time
+   oposto). Com mais de 4 pessoas, o excedente completa os times
+   até 2 humanos por time. */
+function quadDistribution(prefs){
+ prefs=(prefs||[]).map(validTeam);
+ var n=prefs.length,teams=[],counts=[0,0,0,0],i,k,pick;
+ if(!n)return{teams:teams,inPlay:[0,1,2,3]};
+ if(n===2){
+  teams[0]=prefs[0];
+  teams[1]=prefs[1]!==prefs[0]?prefs[1]:(prefs[0]+2)%4;
+  counts[teams[0]]++;counts[teams[1]]++;
+ }else{
+  for(i=0;i<n;i++){
+   pick=-1;
+   if(i<4){
+    if(counts[prefs[i]]===0)pick=prefs[i];
+    else for(k=1;k<4;k++)if(counts[(prefs[i]+k)%4]===0){pick=(prefs[i]+k)%4;break;}
+   }else if(counts[prefs[i]]<QUAD_TEAM_SIZE)pick=prefs[i];
+   else{
+    pick=0;
+    for(k=1;k<4;k++)if(counts[k]<counts[pick])pick=k;
+   }
+   teams.push(pick);counts[pick]++;
+  }
+ }
+ return{teams:teams,
+  inPlay:n===2?teams.slice().sort(function(a,b){return a-b;}):[0,1,2,3]};
+}
+function validQuadTeams(qt){
+ if(!Array.isArray(qt))return[0,1,2,3];
+ var out=[];
+ qt.forEach(function(t){
+  t=Math.floor(+t);
+  if(isFinite(t)&&t>=0&&t<4&&out.indexOf(t)<0)out.push(t);});
+ out.sort(function(a,b){return a-b;});
+ return out.length>=2?out:[0,1,2,3];
+}
+/* times em campo na partida atual (solo: sempre os 4) */
+function currentQuadTeams(){
+ if(typeof NET!=="undefined"&&NET&&NET.mode!=="solo")
+  return validQuadTeams(NET.quadTeams);
+ return[0,1,2,3];
+}
+function quadOutcomeText(humans){
+ if(humans<=1)return"Você contra os outros 3 times de bots (2 por time)";
+ if(humans===2)return"Um em cada time — só 2 times em campo, cada um com 1 bot companheiro";
+ if(humans===3)return"Cada pessoa num time + 1 time de bots (2 por time)";
+ if(humans===4)return"Cada pessoa num time, com 1 bot companheiro (2 por time)";
+ return"Separação automática entre os 4 times (2 por time, bots completam)";
+}
 function teamBasePos(team,slot){
  var b=TEAMS[validTeam(team)].base;
  var len=Math.hypot(b[0],b[1])||1;
@@ -2391,9 +2445,8 @@ function updateMapUI(){
   chip.classList.toggle("sel",chip.getAttribute("data-map")===selectedMap);});
  var info=MAP_INFO[currentMap];
  var tag=$("menuTagline");
- if(tag)tag.innerHTML=(typeof selectedMode!=="undefined"&&selectedMode==="quad")?
-  "🏳️ <b>4 TIMES</b>: azul × vermelho × amarelo × verde, 4 por time com bots completando.<br>Primeiro time a <b>20 abates</b> vence — morreu, renasce na base do seu time!":
-  info.tagline;
+ if(tag)tag.innerHTML=
+  "🏳️ <b>4 TIMES</b>: azul × vermelho × amarelo × verde, <b>2 por time</b> com bots completando (8 no mapa).<br>Primeiro time a <b>20 abates</b> vence — morreu, renasce na base do seu time!";
  var lm=$("lobbyMap");if(lm)lm.textContent="Mapa: "+info.label;
 }
 function applyMap(id){
@@ -3024,7 +3077,7 @@ var NET={mode:"solo",code:"",myId:"",myName:"",hostId:"",started:false,matchId:0
  joinBroker:0,joinAttempt:0,joinDeadline:0,helloTimer:null,welcomed:false,pausedOverlay:false,
  selfRespawnT:0,connecting:false,snapSyncPending:false,
  ready:false,waiting:false,inMatch:false,counting:false,countTimers:[],roster:[],lastScoreMsg:null,
- gameMode:"classic",myTeam:0,finalData:null};
+ gameMode:"quad",myTeam:0,quadTeams:[0,1,2,3],finalData:null};
 function isOnline(){return NET.mode!=="solo";}
 function isHost(){return NET.mode==="host";}
 function isGuest(){return NET.mode==="guest";}
@@ -3135,19 +3188,27 @@ function rankingEntries(){
  return rows;
 }
 var rankBoxSig="";
+/* ranking ao vivo no canto superior esquerdo: só o TOP 3 (nome,
+   kills e dano, atualizando a cada kill/dano). Se o próprio jogador
+   estiver fora do top 3, a linha dele aparece compacta e destacada
+   logo abaixo, com a posição real — sem virar lista grande. */
 function renderRankBox(){
- var rows=rankingEntries().slice(0,3);
+ var all=rankingEntries(),rows=all.slice(0,3);
+ var myIdx=-1;
+ all.forEach(function(r,i){if(r.me)myIdx=i;});
+ var mine=myIdx>=3?all[myIdx]:null;
  var sig=rows.map(function(r){
-  return r.name+"|"+r.kills+"|"+r.dmg+"|"+(r.me?1:0)+"|"+r.css;}).join(";");
+  return r.name+"|"+r.kills+"|"+r.dmg+"|"+(r.me?1:0)+"|"+r.css;}).join(";")+
+  (mine?"#me"+myIdx+"|"+mine.kills+"|"+mine.dmg+"|"+mine.css:"");
  if(sig===rankBoxSig)return;
  rankBoxSig=sig;
  var box=$("rankRows");box.innerHTML="";
  var medals=["🥇","🥈","🥉"];
- rows.forEach(function(r,i){
+ function rkRow(r,posTxt,extra){
   var row=document.createElement("div");
-  row.className="rkRow"+(r.me?" me":"");
+  row.className="rkRow"+(r.me?" me":"")+(extra?" mineExtra":"");
   var pos=document.createElement("span");pos.className="rkPos";
-  pos.textContent=medals[i]||String(i+1);
+  pos.textContent=posTxt;
   var dot=document.createElement("span");dot.className="rkDot";
   dot.style.background=safeCssColor(r.css);
   var nm=document.createElement("span");nm.className="rkName";
@@ -3159,7 +3220,9 @@ function renderRankBox(){
   d.textContent=r.dmg+" dano";
   row.appendChild(pos);row.appendChild(dot);row.appendChild(nm);
   row.appendChild(k);row.appendChild(d);box.appendChild(row);
- });
+ }
+ rows.forEach(function(r,i){rkRow(r,medals[i]||String(i+1),false);});
+ if(mine)rkRow(mine,(myIdx+1)+"º",true);
 }
 /* resumo final: ranking completo + MVP (mais kills) + mais dano +
    resultado do time (ou dos 4 times) */
@@ -3192,10 +3255,11 @@ function renderEndRanking(finalData){
  badge("💥 MAIS DANO · "+topDmg.name+" · "+topDmg.dmg+" de dano","dmg");
  var tr=$("endTeamResult");tr.innerHTML="";
  if(gm==="quad"&&scores){
-  scores.forEach(function(v,t){
+  validQuadTeams(finalData&&finalData.qt?finalData.qt:currentQuadTeams())
+  .forEach(function(t){
    var sp=document.createElement("span");sp.className="etr";
    sp.style.color=TEAMS[t].css;
-   sp.textContent=TEAMS[t].emoji+" "+TEAMS[t].name+" "+v;
+   sp.textContent=TEAMS[t].emoji+" "+TEAMS[t].name+" "+(scores[t]|0);
    tr.appendChild(sp);
   });
  }else if(isOnline()){
@@ -3236,7 +3300,7 @@ function renderEndRanking(finalData){
 }
 function finalDataNow(){
  return {gm:isQuad()?"quad":"classic",
-  scores:isQuad()?quadScores():null,
+  scores:isQuad()?quadScores():null,qt:currentQuadTeams(),
   rows:rankingEntries().map(function(r){
    return {id:r.id,name:r.name,team:r.team,kills:r.kills,dmg:r.dmg,css:r.css};})};
 }
@@ -3256,7 +3320,7 @@ var DIFFS=[
  {botDmg:10,botAcc:.55,botReact:.55,botSpeed:1.12}
 ];
 var G={
- state:"menu",diff:1,timeLeft:180,goal:15,shake:0,slowmo:0,gameMode:"classic",
+ state:"menu",diff:1,timeLeft:180,goal:20,shake:0,slowmo:0,gameMode:"quad",quadTeams:[0,1,2,3],
  player:{name:"VOCÊ",css:"#ffd60a",id:"local",isRemote:false,pos:new THREE.Vector3(0,0,34),yaw:0,pitch:0,vy:0,y:0,hp:100,alive:true,
    kills:0,deaths:0,dmg:0,team:0,slot:0,headshots:0,shots:0,hits:0,crouch:false,lastHurt:-99,respawnT:0,
    grenades:3,smokes:1,injection:1,furyCharge:0,furyT:0,swingT:0,downed:false,downT:0,reviveT:0},
@@ -3358,12 +3422,14 @@ function updateHUD(){
  $("score").classList.toggle("quad",isQuad());
  document.body.classList.toggle("quadMode",isQuad());
  if(isQuad()){
-  /* placar dos 4 times no topo */
-  var qs=quadScores(),qbox=$("quadScore");
-  var qsig=qs.join(",")+"|"+G.player.team+"|"+G.goal;
+  /* placar no topo: só os times em campo (com 2 pessoas online,
+     são só 2 times — os outros nem aparecem) */
+  var qs=quadScores(),qbox=$("quadScore"),inPlay=currentQuadTeams();
+  var qsig=qs.join(",")+"|"+inPlay.join(",")+"|"+G.player.team+"|"+G.goal;
   if(hudCache.quadSig!==qsig){
    hudCache.quadSig=qsig;qbox.innerHTML="";
-   qs.forEach(function(v,t){
+   inPlay.forEach(function(t,idx){
+    var v=qs[t];
     var cell=document.createElement("span");
     cell.className="qsTeam"+(t===G.player.team?" mine":"");
     var n=document.createElement("span");n.className="qsN";
@@ -3372,7 +3438,7 @@ function updateHUD(){
     var val=document.createElement("span");val.className="qsV";
     val.style.color=TEAMS[t].css;val.textContent=String(v);
     cell.appendChild(n);cell.appendChild(val);qbox.appendChild(cell);
-    if(t===1){
+    if(idx===Math.ceil(inPlay.length/2)-1){
      var mid=document.createElement("span");mid.className="qsMid";
      var tm=document.createElement("span");tm.id="timerQuad";
      tm.style.cssText="font-size:19px;font-weight:900;text-shadow:2px 2px 0 rgba(0,0,0,.5)";
@@ -3384,7 +3450,7 @@ function updateHUD(){
   var tq=Math.max(0,Math.ceil(G.timeLeft));
   var tEl=$("timerQuad");
   if(tEl)tEl.textContent=Math.floor(tq/60)+":"+("0"+(tq%60)).slice(-2);
-  var lead=Math.max.apply(null,qs);
+  var lead=0;inPlay.forEach(function(t){if(qs[t]>lead)lead=qs[t];});
   var faltaQ=Math.max(0,G.goal-lead);
   var mEl=$("goalMetaQuad");
   if(mEl)mEl.textContent=faltaQ===1?"FALTA 1 ABATE":"FALTAM "+faltaQ+" ABATES";
@@ -4011,16 +4077,17 @@ function respawnPlayer(){
 }
 
 /* ============ PARTIDA ============ */
-/* 4 TIMES: bots completam cada time até 4 lutadores.
-   Humanos já contam na vaga do seu time; o resto é bot. */
+/* 4 TIMES: bots completam cada time EM CAMPO até 2 lutadores.
+   Humanos já contam na vaga do seu time; o resto é bot companheiro
+   (ou time inteiro de bots, quando não tem humano naquele time). */
 function assignQuadBots(){
  var counts=[0,0,0,0];
  counts[G.player.team]++;
  if(isHost())participantRemotes().forEach(function(r){counts[r.team]++;});
- var bi=0;
- for(var t=0;t<4;t++){
-  var slot=counts[t];
-  while(slot<4&&bi<bots.length){
+ var bi=0,inPlay=currentQuadTeams();
+ for(var ti=0;ti<inPlay.length;ti++){
+  var t=inPlay[ti],slot=counts[t];
+  while(slot<QUAD_TEAM_SIZE&&bi<bots.length){
    var b=bots[bi++];
    b.active=true;b.team=t;b.slot=slot;
    var bs=teamBasePos(t,slot);
@@ -4034,7 +4101,8 @@ function assignQuadBots(){
 
 function resetMatch(){
  var p=G.player;
- G.gameMode=isOnline()?validMode(NET.gameMode):validMode(selectedMode);
+ G.gameMode=isOnline()?validMode(NET.gameMode):"quad";
+ G.quadTeams=currentQuadTeams();
  G.goal=isQuad()?20:15;
  p.team=isOnline()?validTeam(NET.myTeam):validTeam(selectedTeam);
  p.slot=0;
@@ -4127,8 +4195,9 @@ function checkEnd(){
  if(G.state!=="playing"||isGuest())return;
  var p=G.player;
  if(isQuad()){
-  var qs=quadScores();
-  for(var t=0;t<4;t++){
+  var qs=quadScores(),inPlay=currentQuadTeams();
+  for(var ti=0;ti<inPlay.length;ti++){
+   var t=inPlay[ti];
    if(qs[t]>=G.goal){
     endMatch(t===p.team,
      TEAMS[t].emoji+" Time "+TEAMS[t].name+" fez "+G.goal+" abates primeiro e venceu! 🏆",
@@ -4617,16 +4686,11 @@ function myRosterTeam(players){
  (players||[]).forEach(function(pl){if(pl.id===NET.myId)mine=pl;});
  return mine?validTeam(mine.team):validTeam(NET.myTeam);
 }
-/* chips de modo/time do menu, da sala e do lobby sincronizados */
+/* chips de cor do menu e da sala sincronizados (sem seletor de modo:
+   o 4 TIMES é automático no solo e no online) */
 function updateModeUI(){
- var quad=selectedMode==="quad";
- ["menuModeRow","roomModeRow"].forEach(function(rowId){
-  Array.prototype.forEach.call(document.querySelectorAll("#"+rowId+" [data-mode]"),
-   function(chip){chip.classList.toggle("sel",
-    chip.getAttribute("data-mode")===selectedMode);});
- });
  ["menuTeamRow","roomTeamRow"].forEach(function(rowId){
-  var row=$(rowId);if(row)row.style.display=quad?"":"none";
+  var row=$(rowId);if(row)row.style.display="";
   Array.prototype.forEach.call(document.querySelectorAll("#"+rowId+" [data-team]"),
    function(chip){chip.classList.toggle("sel",
     +chip.getAttribute("data-team")===selectedTeam);});
@@ -4637,23 +4701,16 @@ function updateLobbyModeUI(){
  var quad=NET.gameMode==="quad";
  var counts=rosterTeamCounts(NET.roster);
  var myTeam=myRosterTeam(NET.roster);
- Array.prototype.forEach.call(
-  document.querySelectorAll("#lobbyModeRow [data-mode]"),function(chip){
-   chip.classList.toggle("sel",chip.getAttribute("data-mode")===NET.gameMode);
-   /* só o anfitrião troca o modo, e só no lobby */
-   chip.disabled=!isHost()||NET.started||NET.counting;
-  });
  var teamRow=$("lobbyTeamRow");
  if(teamRow)teamRow.style.display=quad?"":"none";
  Array.prototype.forEach.call(
   document.querySelectorAll("#lobbyTeamRow [data-team]"),function(chip){
    var t=+chip.getAttribute("data-team");
-   var full=counts[t]>=4&&t!==myTeam;
    chip.classList.toggle("sel",t===myTeam);
-   chip.classList.toggle("full",full);
-   chip.disabled=full||((NET.started||NET.counting)&&!NET.waiting);
-   chip.textContent=TEAMS[t].emoji+" "+TEAMS[t].name+" "+counts[t]+"/4"+
-    (full?" LOTADO":"");
+   chip.classList.remove("full");
+   chip.disabled=(NET.started||NET.counting)&&!NET.waiting;
+   chip.textContent=TEAMS[t].emoji+" "+TEAMS[t].name+
+    (counts[t]?" · "+counts[t]:"");
   });
 }
 function renderRoster(players){
@@ -4661,16 +4718,17 @@ function renderRoster(players){
  var list=$("rosterList");list.innerHTML="";
  var quad=NET.gameMode==="quad";
  list.classList.toggle("quadRoster",quad);
- function rosterItem(pl){
+ function rosterItem(pl,teamOverride){
+  var plTeam=teamOverride===undefined?validTeam(pl.team):teamOverride;
   var item=document.createElement("div");item.className="rosterItem";
   var dot=document.createElement("span");dot.className="dot";
-  dot.style.background=quad?TEAMS[validTeam(pl.team)].css:
+  dot.style.background=quad?TEAMS[plTeam].css:
    (pl.look?"#"+shirtBaseColor(lookFromWire(pl.look)).toString(16).padStart(6,"0"):
    PLAYER_COLORS[(pl.ci||0)%PLAYER_COLORS.length].css);
   var who=document.createElement("span");who.className="who";
   var nm=document.createElement("span");
-  nm.textContent=pl.name+(quad?" · "+TEAMS[validTeam(pl.team)].name:"");
-  if(quad)nm.style.color=TEAMS[validTeam(pl.team)].css;
+  nm.textContent=pl.name+(quad?" · "+TEAMS[plTeam].name:"");
+  if(quad)nm.style.color=TEAMS[plTeam].css;
   var desc=document.createElement("span");desc.className="lookDesc";
   desc.textContent=lookSummary(pl.look);
   who.appendChild(nm);if(desc.textContent)who.appendChild(desc);
@@ -4685,20 +4743,36 @@ function renderRoster(players){
   return item;
  }
  if(quad){
-  /* agrupado por time; bots completam as vagas que faltam */
-  var counts=rosterTeamCounts(NET.roster);
-  for(var t=0;t<4;t++){
+  /* prévia da separação automática: mostra já no lobby em qual time
+     cada pessoa cai ao iniciar (1 por time), só os times em campo e
+     quantos bots completam até 2 por time */
+  var active=NET.roster.filter(function(pl){return !pl.waiting;});
+  var waiting=NET.roster.filter(function(pl){return pl.waiting;});
+  var dist=quadDistribution(active.map(function(pl){return pl.team;}));
+  var assigned={};
+  active.forEach(function(pl,i){assigned[pl.id]=dist.teams[i];});
+  dist.inPlay.forEach(function(t){
+   var humans=active.filter(function(pl){return assigned[pl.id]===t;});
+   var botsNeeded=Math.max(0,QUAD_TEAM_SIZE-humans.length);
    var head=document.createElement("div");head.className="rosterTeamHead";
    head.style.color=TEAMS[t].css;
-   head.textContent=TEAMS[t].emoji+" TIME "+TEAMS[t].name+" ("+counts[t]+"/4)"+
-    (counts[t]<4?" · "+(4-counts[t])+" bot(s) completam":"");
+   head.textContent=TEAMS[t].emoji+" TIME "+TEAMS[t].name+
+    " ("+humans.length+"/"+QUAD_TEAM_SIZE+")"+
+    (humans.length===0?" · time de bots ("+botsNeeded+" bots)":
+     botsNeeded===1?" · 1 bot companheiro completa":
+     botsNeeded>1?" · "+botsNeeded+" bots completam":"");
    list.appendChild(head);
-   NET.roster.forEach(function(pl){
-    if(validTeam(pl.team)===t)list.appendChild(rosterItem(pl));});
+   humans.forEach(function(pl){list.appendChild(rosterItem(pl,t));});
+  });
+  if(waiting.length){
+   var wHead=document.createElement("div");wHead.className="rosterTeamHead";
+   wHead.textContent="⏳ ENTRAM NA PRÓXIMA PARTIDA";
+   list.appendChild(wHead);
+   waiting.forEach(function(pl){list.appendChild(rosterItem(pl));});
   }
   var teamEl=$("lobbyTeam");
-  if(teamEl)teamEl.textContent=
-   "🏳️ 4 TIMES — toque numa cor pra trocar de time (só no lobby)";
+  if(teamEl)teamEl.textContent="🏳️ "+quadOutcomeText(active.length)+
+   " — separação automática ao iniciar; a cor é só preferência";
  }else{
   var shown=NET.roster.slice(0,MAX_TEAM);
   shown.forEach(function(pl){list.appendChild(rosterItem(pl));});
@@ -4721,7 +4795,7 @@ function lobbyUI(){
  if(isHost()){
   $("lobbyTitle").textContent=NET.gameMode==="quad"?"LOBBY 4 TIMES":"LOBBY DO SEU TIME";
   $("lobbyHint").textContent=NET.gameMode==="quad"?
-   "Passe o código pros amigos: cada um escolhe o time tocando numa cor (4 por time, bots completam):":
+   "Passe o código pros amigos: ao iniciar, cada pessoa vai automaticamente pra um time diferente (2 por time, bot companheiro completa):":
    "Passe o código pros amigos entrarem no time (até 4):";
   btnStart.style.display="";btnReady.style.display="none";
   $("btnLobbyFriends").style.display="";
@@ -4733,7 +4807,7 @@ function lobbyUI(){
   $("lobbyHint").textContent=NET.waiting?
    "Partida em andamento — você assiste o placar e entra na próxima! 👀":
    NET.gameMode==="quad"?
-   "Toque numa cor pra escolher seu time, aperte PRONTO e espere o anfitrião iniciar.":
+   "Ao iniciar, o jogo separa automaticamente 1 pessoa em cada time (a cor é só preferência). Aperte PRONTO e espere o anfitrião.":
    "Você está no time! Aperte PRONTO e espere o anfitrião iniciar.";
   btnStart.style.display="none";
   btnReady.style.display=NET.waiting?"none":"";
@@ -4759,7 +4833,7 @@ function hostLobbyStatus(){
    setStatus("lobbyStatus",di.nick+" está offline. Código da sala: "+NET.code+" pra compartilhar na mão (WhatsApp etc.). O convite fica guardado por 15 minutos e aparece quando ele abrir o jogo — com o jogo fechado, nenhum aviso chega no celular dele. Fique no jogo com o lobby aberto.","ok");
  }
  else if(NET.gameMode==="quad")
-  setStatus("lobbyStatus",(n+1)+" na sala ("+readyN+" de "+n+" prontos). Cada um toca numa cor pra escolher o time — bots completam as vagas. Aperte INICIAR JOGO quando quiser.","ok");
+  setStatus("lobbyStatus",(n+1)+" na sala ("+readyN+" de "+n+" prontos). "+quadOutcomeText(n+1)+". Aperte INICIAR JOGO quando quiser — a separação é automática.","ok");
  else if(n>0)
   setStatus("lobbyStatus",(n+1)+" no time ("+readyN+" de "+n+" prontos). Aperte INICIAR JOGO quando quiser — o time entra junto contra os bots.","ok");
  else
@@ -4781,15 +4855,19 @@ function renderLobbyScore(msg){
   (msg.players||[]).forEach(function(pl){scores[validTeam(pl.team)]+=pl.kills|0;});
   (msg.bots||[]).forEach(function(b){
    if(b.active)scores[validTeam(b.team)]+=b.kills|0;});
-  scores.forEach(function(v,ti){
+  validQuadTeams(msg.qt).forEach(function(ti){
    var row=document.createElement("div");row.className="lsRow";
    var nm=document.createElement("span");
    nm.style.color=TEAMS[ti].css;
    nm.textContent=TEAMS[ti].emoji+" TIME "+TEAMS[ti].name;
-   var k=document.createElement("span");k.textContent=v+" / "+goal;
+   var k=document.createElement("span");k.textContent=scores[ti]+" / "+goal;
    row.appendChild(nm);row.appendChild(k);box.appendChild(row);
   });
-  (msg.players||[]).forEach(function(pl){
+  /* ranking de quem assiste também é só o top 3 */
+  (msg.players||[]).slice().sort(function(a,b){
+   return (b.kills|0)-(a.kills|0)||
+    (Math.round(+b.dmg||0))-(Math.round(+a.dmg||0));
+  }).slice(0,3).forEach(function(pl){
    var row=document.createElement("div");row.className="lsRow";
    var nm=document.createElement("span");
    nm.style.color=TEAMS[validTeam(pl.team)].css;
@@ -4832,7 +4910,9 @@ function showCountdown(onDone){
  clearCountdown();NET.counting=true;
  var overlay=$("countOverlay"),num=$("countNum");
  $("countSub").textContent=(isOnline()?NET.gameMode:selectedMode)==="quad"?
-  "Os 4 times entram juntos — bots completam as vagas!":
+  (isOnline()&&currentQuadTeams().length===2?
+   "Só 2 times em campo — um jogador em cada time + bot companheiro!":
+   "Os times entram juntos — 2 por time, bots completam!"):
   "O time entra junto contra os bots!";
  overlay.classList.add("on");
  [3,2,1].forEach(function(n,i){
@@ -4859,8 +4939,8 @@ function createRoom(preserveInvite){
  NET.map=selectedMap;applyMap(NET.map); /* mapa escolhido na criação da sala */
  NET.myName=acc.nick;NET.myColorIdx=0;NET.started=false;NET.matchId=0;NET.welcomed=true;
  NET.ready=true;NET.waiting=false;NET.inMatch=false;NET.counting=false;NET.lastScoreMsg=null;
- NET.gameMode=validMode(selectedMode);NET.myTeam=validTeam(selectedTeam);
- NET.finalData=null;
+ selectedMode="quad";NET.gameMode="quad";NET.myTeam=validTeam(selectedTeam);
+ NET.quadTeams=[0,1,2,3];NET.finalData=null;
  NET.inviteJoinFrom="";
  if(preserveInvite&&NET.directInvite){NET.directInvite.code=NET.code;NET.directInvite.sent=false;}
  else{NET.directInvite=null;NET.inviteFor=null;}
@@ -4889,8 +4969,8 @@ function joinRoomWithCode(code,fromNick){
  NET.mode="guest";NET.code=code;NET.myId=genPlayerId();NET.hostId="";
  NET.myName=acc.nick;NET.started=false;NET.matchId=0;NET.welcomed=false;NET.snapSyncPending=false;
  NET.ready=false;NET.waiting=false;NET.inMatch=false;NET.counting=false;NET.lastScoreMsg=null;
- NET.gameMode=validMode(selectedMode);NET.myTeam=validTeam(selectedTeam);
- NET.finalData=null;
+ selectedMode="quad";NET.gameMode="quad";NET.myTeam=validTeam(selectedTeam);
+ NET.quadTeams=[0,1,2,3];NET.finalData=null;
  NET.inviteFor=null;NET.directInvite=null;NET.inviteJoinFrom=fromNick||"";
  G.player.name=acc.nick;
  showOnlyScreen("roomScreen");
@@ -4910,7 +4990,7 @@ function leaveOnline(showMenu){
   PRES.pendingSends=PRES.pendingSends.filter(function(p){return p.code!==oldCode;});
  NET.mode="solo";NET.code="";NET.started=false;NET.welcomed=false;NET.snapSyncPending=false;
  NET.ready=false;NET.waiting=false;NET.inMatch=false;NET.lastScoreMsg=null;NET.inviteFor=null;
- NET.directInvite=null;NET.inviteJoinFrom="";NET.finalData=null;
+ NET.directInvite=null;NET.inviteJoinFrom="";NET.finalData=null;NET.quadTeams=[0,1,2,3];
  NET.pausedOverlay=false;
  G.player.css="#ffd60a";
  $("pauseScreen").classList.add("hidden");
@@ -4933,13 +5013,30 @@ function hostLost(text){
 function hostStartCountdown(){
  if(!isHost()||NET.started||NET.counting)return;
  audio();
+ var guestPlayers=remoteList().filter(function(r){return !r.waiting;});
  var participants=[NET.myId].concat(
-  remoteList().filter(function(r){return !r.waiting;}).map(function(r){return r.id;}));
+  guestPlayers.map(function(r){return r.id;}));
+ var teamsMsg=null;
+ if(NET.gameMode==="quad"){
+  /* separação automática ao iniciar: 1 pessoa em cada time, mesmo
+     se tiverem escolhido a mesma cor no lobby. Com 2 pessoas, só
+     2 times entram em campo; com 1, os outros 3 são de bots; com
+     3, sobra 1 time de bots; com 4, cada um no seu time. */
+  var dist=quadDistribution([NET.myTeam].concat(
+   guestPlayers.map(function(r){return r.team;})));
+  NET.myTeam=dist.teams[0];selectedTeam=NET.myTeam;G.player.team=NET.myTeam;
+  teamsMsg={};teamsMsg[NET.myId]=NET.myTeam;
+  guestPlayers.forEach(function(r,i){
+   r.team=dist.teams[i+1];teamsMsg[r.id]=r.team;refreshEntLook(r);});
+  NET.quadTeams=dist.inPlay;
+  updateModeUI();renderRoster(rosterArray());
+ }
  var mid=NET.matchId+1;
- transmit({t:"countdown",mid:mid,map:NET.map,gm:NET.gameMode,players:participants});
- transmit({t:"lobby",players:rosterArray(),started:false,phase:"counting",map:NET.map,gm:NET.gameMode,mid:NET.matchId});
+ transmit({t:"countdown",mid:mid,map:NET.map,gm:NET.gameMode,players:participants,
+  teams:teamsMsg,qt:NET.quadTeams});
+ transmit({t:"lobby",players:rosterArray(),started:false,phase:"counting",map:NET.map,gm:NET.gameMode,mid:NET.matchId,qt:NET.quadTeams});
  setStatus("lobbyStatus",NET.gameMode==="quad"?
-  "Começando! Os 4 times entram juntos, bots completando as vagas…":
+  "Começando! "+quadOutcomeText(participants.length)+"…":
   "Começando! O time entra junto contra os bots…","ok");
  showCountdown(function(){
   if(!isHost())return;
@@ -4949,8 +5046,9 @@ function hostStartCountdown(){
   });
   NET.inMatch=true;
   startMatch();
-  transmit({t:"start",mid:NET.matchId,map:NET.map,gm:NET.gameMode,players:participants});
-  transmit({t:"lobby",players:rosterArray(),started:true,phase:"playing",map:NET.map,gm:NET.gameMode,mid:NET.matchId});
+  transmit({t:"start",mid:NET.matchId,map:NET.map,gm:NET.gameMode,players:participants,
+   teams:teamsMsg,qt:NET.quadTeams});
+  transmit({t:"lobby",players:rosterArray(),started:true,phase:"playing",map:NET.map,gm:NET.gameMode,mid:NET.matchId,qt:NET.quadTeams});
   forceSnapshot();
  });
 }
@@ -4966,8 +5064,8 @@ function backToLobby(){
   r.mesh.group.visible=true;
  });
  G.player.downed=false;
- NET.finalData=null;
- transmit({t:"tolobby",players:rosterArray(),map:NET.map,gm:NET.gameMode,mid:NET.matchId});
+ NET.finalData=null;NET.quadTeams=[0,1,2,3];
+ transmit({t:"tolobby",players:rosterArray(),map:NET.map,gm:NET.gameMode,mid:NET.matchId,qt:NET.quadTeams});
  $("endScreen").classList.add("hidden");$("pauseScreen").classList.add("hidden");
  $("respawn").className="hud";
  showOnlyScreen("lobbyScreen");G.state="menu";document.body.classList.add("inMenu");
@@ -4983,6 +5081,7 @@ function pruneRemotesToRoster(players){
 function enterLobbyGuest(players,statusText){
  clearCountdown();
  NET.started=false;NET.waiting=false;NET.inMatch=false;NET.ready=false;
+ NET.quadTeams=[0,1,2,3];
  NET.pausedOverlay=false;
  if(players)pruneRemotesToRoster(players);
  $("endScreen").classList.add("hidden");$("pauseScreen").classList.add("hidden");
@@ -5739,18 +5838,25 @@ function showUpdateNotice(){
 /* ============ ONLINE: anfitrião recebe ============ */
 function hostLobbyMsg(){
  return {t:"lobby",players:rosterArray(),started:NET.started,
-  phase:netPhase(),map:NET.map,gm:NET.gameMode,mid:NET.matchId};
+  phase:netPhase(),map:NET.map,gm:NET.gameMode,mid:NET.matchId,
+  qt:NET.quadTeams};
 }
 function adjustBotFill(){
  if(!isHost())return;
  if(isQuad()){
-  /* alguém saiu no meio: bot entra na vaga do time dele */
-  var counts=[0,0,0,0];
+  /* alguém saiu no meio: bot entra na vaga do time dele, mantendo
+     2 por time só nos times em campo */
+  var counts=[0,0,0,0],inPlay=currentQuadTeams();
   counts[G.player.team]++;
   participantRemotes().forEach(function(r){counts[r.team]++;});
-  bots.forEach(function(b){if(b.active&&b.team>=0)counts[b.team]++;});
-  for(var t=0;t<4;t++){
-   while(counts[t]<4){
+  bots.forEach(function(b){
+   if(b.active&&b.team>=0&&inPlay.indexOf(b.team)>=0)counts[b.team]++;
+   else if(b.active){b.active=false;b.team=-1;
+    b.mesh.group.visible=false;b.tag.style.display="none";}
+  });
+  for(var ti=0;ti<inPlay.length;ti++){
+   var t=inPlay[ti];
+   while(counts[t]<QUAD_TEAM_SIZE){
     var free=null;
     for(var i=0;i<bots.length;i++)if(!bots[i].active){free=bots[i];break;}
     if(!free)break;
@@ -5761,7 +5867,7 @@ function adjustBotFill(){
     else free.mesh.group.visible=true;
     counts[t]++;
    }
-   while(counts[t]>4){
+   while(counts[t]>QUAD_TEAM_SIZE){
     var excess=null;
     for(var j=bots.length-1;j>=0;j--)
      if(bots[j].active&&bots[j].team===t){excess=bots[j];break;}
@@ -5795,19 +5901,12 @@ function hostMessage(topic,msg){
   var r=remotes[id];
   var isNew=!r;
   if(!r){
-   var cap=NET.gameMode==="quad"?16:MAX_TEAM;
+   var cap=NET.gameMode==="quad"?QUAD_TEAM_SIZE*4:MAX_TEAM;
    if(1+remoteList().length>=cap){sendTo(id,{t:"full",max:cap});return;}
    r=makeRemote(id,name,freeColorIdx(),lookFromWire(msg.look));
-   /* 4 TIMES: entra no time preferido se houver vaga, senão no
-      time com menos humanos; depois troca tocando numa cor no lobby */
-   var pref=validTeam(msg.team),countsH=[0,0,0,0];
-   countsH[validTeam(NET.myTeam)]++;
-   remoteList().forEach(function(o){if(o!==r)countsH[validTeam(o.team)]++;});
-   if(countsH[pref]>=4){
-    pref=0;
-    for(var ti=1;ti<4;ti++)if(countsH[ti]<countsH[pref])pref=ti;
-   }
-   r.team=pref;
+   /* 4 TIMES: guarda a cor preferida; a separação automática ao
+      iniciar coloca 1 pessoa em cada time de qualquer jeito */
+   r.team=validTeam(msg.team);
    var sp=pickSpawnFar();
    r.pos.set(sp[0],0,sp[1]);r.targetPos.copy(r.pos);
    r.ready=false;r.inMatch=false;
@@ -5825,7 +5924,7 @@ function hostMessage(topic,msg){
   refreshEntLook(r);
   r.tag.querySelector(".nm").textContent=name;
   sendTo(id,{t:"welcome",hostId:NET.myId,code:NET.code,map:NET.map,
-   gm:NET.gameMode,team:validTeam(r.team),
+   gm:NET.gameMode,team:validTeam(r.team),qt:NET.quadTeams,
    started:NET.started,phase:netPhase(),waiting:!!r.waiting,
    mid:NET.matchId,players:rosterArray()});
   transmit(hostLobbyMsg());
@@ -5845,25 +5944,16 @@ function hostMessage(topic,msg){
  if(!guest)return;
  guest.lastSeen=Date.now();
  if(msg.t==="team"){
-  /* troca de time só no lobby do 4 TIMES, se houver vaga;
-     vale na hora pra todo mundo na sala */
+  /* cor preferida no lobby do 4 TIMES: sempre aceita (a separação
+     automática ao iniciar coloca 1 pessoa em cada time) */
   if(NET.gameMode==="quad"&&(!NET.started&&!NET.counting||guest.waiting)){
    var want=validTeam(msg.team);
    if(want!==guest.team){
-    var countsT=[0,0,0,0];
-    countsT[validTeam(NET.myTeam)]++;
-    remoteList().forEach(function(o){
-     if(o!==guest)countsT[validTeam(o.team)]++;});
-    if(countsT[want]<4){
-     guest.team=want;
-     refreshEntLook(guest);
-     transmit(hostLobbyMsg());
-     renderRoster(rosterArray());hostLobbyStatus();
-     SFX.ui();
-    }else{
-     sendTo(guest.id,{t:"teamfull",team:want});
-     transmit(hostLobbyMsg());
-    }
+    guest.team=want;
+    refreshEntLook(guest);
+    transmit(hostLobbyMsg());
+    renderRoster(rosterArray());hostLobbyStatus();
+    SFX.ui();
    }
   }
   return;
@@ -5964,7 +6054,7 @@ function snapshotMsg(){
    down:!!r.downed,rp:+clamp((r.reviveT||0)/3,0,1).toFixed(2),
    rt:+Math.max(0,r.downed?r.downT:r.respawnT).toFixed(1),w:r.weapon});
  });
- return {t:"snap",mid:NET.matchId,map:NET.map,gm:NET.gameMode,
+ return {t:"snap",mid:NET.matchId,map:NET.map,gm:NET.gameMode,qt:NET.quadTeams,
   time:+Math.max(0,G.timeLeft).toFixed(1),
   players:players,
   bots:bots.map(function(b){return{
@@ -6024,11 +6114,14 @@ function guestApplyMap(mapId){
 }
 function guestSyncMode(msg,players){
  if(msg&&msg.gm)NET.gameMode=validMode(msg.gm);
+ if(msg&&msg.qt)NET.quadTeams=validQuadTeams(msg.qt);
  var self=null;
  (players||[]).forEach(function(pl){if(pl.id===NET.myId)self=pl;});
  if(self&&typeof self.team!=="undefined")NET.myTeam=validTeam(self.team);
+ else if(msg&&msg.teams&&typeof msg.teams[NET.myId]!=="undefined")
+  NET.myTeam=validTeam(msg.teams[NET.myId]);
  else if(msg&&typeof msg.team!=="undefined")NET.myTeam=validTeam(msg.team);
- selectedMode=NET.gameMode;selectedTeam=NET.myTeam;
+ selectedMode="quad";selectedTeam=NET.myTeam;
 }
 function guestMessage(topic,msg){
  if(!isGuest()||!msg||!msg.t||msg.from===NET.myId)return;
@@ -6056,7 +6149,7 @@ function guestMessage(topic,msg){
    showOnlyScreen("lobbyScreen");G.state="menu";document.body.classList.add("inMenu");
    lobbyUI();renderLobbyScore(NET.lastScoreMsg);
    setStatus("lobbyStatus",NET.gameMode==="quad"?
-    "Você entrou na sala! A partida já começou — assiste o placar, escolhe seu time e entra na próxima.":
+    "Você entrou na sala! A partida já começou — assiste o placar e entra na próxima, com separação automática de times.":
     "Você entrou no time! A partida já começou — assiste o placar e você entra na próxima junto com todo mundo.","ok");
    if(first)SFX.ui();
   }else if(msg.started){
@@ -6072,7 +6165,7 @@ function guestMessage(topic,msg){
    if(first)SFX.ui();
   }else if(first||G.state!=="playing"){
    enterLobbyGuest(players,NET.gameMode==="quad"?
-    "Você entrou no lobby 4 TIMES! Toque numa cor pra escolher seu time, aperte PRONTO e espere o anfitrião.":
+    "Você entrou no lobby 4 TIMES! Ao iniciar, cada pessoa vai pra um time diferente automaticamente. Aperte PRONTO e espere o anfitrião.":
     "Você entrou no lobby do time! Aperte PRONTO e espere o anfitrião iniciar.");
    if(first)SFX.ui();
   }
@@ -6110,7 +6203,7 @@ function guestMessage(topic,msg){
    $("endScreen").classList.add("hidden");$("pauseScreen").classList.add("hidden");
    showOnlyScreen("lobbyScreen");G.state="menu";document.body.classList.add("inMenu");
    setStatus("lobbyStatus",NET.gameMode==="quad"?
-    "Começando! Os 4 times entram juntos…":
+    "Começando! "+quadOutcomeText(parts.length)+"…":
     "Começando! O time entra junto contra os bots…","ok");
    var cmid=msg.mid;
    showCountdown(function(){
@@ -6145,13 +6238,13 @@ function guestMessage(topic,msg){
  else if(msg.t==="full"){
   if(!NET.welcomed){
    leaveOnline(false);showOnlyScreen("roomScreen");
-   var capFull=Math.max(4,Math.min(16,msg.max|0||MAX_TEAM));
+   var capFull=Math.max(4,Math.min(8,msg.max|0||MAX_TEAM));
    setStatus("roomStatus","Sala cheia ("+capFull+"/"+capFull+"). Peça pro anfitrião criar outra sala ou espere alguém sair.","err");
   }
  }
  else if(msg.t==="teamfull"){
   setStatus("lobbyStatus","Time "+TEAMS[validTeam(msg.team)].name+
-   " lotado (4/4)! Escolhe outra cor.","err");
+   " lotado! Escolhe outra cor.","err");
   SFX.dry();
  }
  else if(msg.t==="hostbye"){
@@ -6214,6 +6307,7 @@ function guestMessage(topic,msg){
 function applySnapshot(msg){
  NET.lastSnapAt=Date.now();
  if(msg.gm)NET.gameMode=validMode(msg.gm);
+ if(msg.qt)NET.quadTeams=validQuadTeams(msg.qt);
  if(!NET.welcomed){
   /* snapshot antes do welcome: guarda o placar e espera o anfitrião
      dizer se é lobby, espera ou partida — nunca entra sozinho */
@@ -6729,16 +6823,6 @@ $("diffRow").addEventListener("click",function(e){
   audio();SFX.ui();
  });
 });
-/* escolha de modo no menu e na criação da sala (sincronizadas) */
-["menuModeRow","roomModeRow"].forEach(function(rowId){
- $(rowId).addEventListener("click",function(e){
-  var chip=e.target.closest("[data-mode]");if(!chip)return;
-  if(isOnline())return; /* na sala, o modo é o do anfitrião (no lobby) */
-  selectedMode=validMode(chip.getAttribute("data-mode"));
-  updateModeUI();resetMatch();
-  audio();SFX.ui();
- });
-});
 /* escolha do seu time (solo e preferência ao entrar na sala) */
 ["menuTeamRow","roomTeamRow"].forEach(function(rowId){
  $(rowId).addEventListener("click",function(e){
@@ -6749,43 +6833,9 @@ $("diffRow").addEventListener("click",function(e){
   audio();SFX.ui();
  });
 });
-/* lobby: anfitrião troca o modo (só no lobby, nunca na partida) */
-$("lobbyModeRow").addEventListener("click",function(e){
- var chip=e.target.closest("[data-mode]");if(!chip||chip.disabled)return;
- if(!isHost()||NET.started||NET.counting)return;
- var mode=validMode(chip.getAttribute("data-mode"));
- if(mode===NET.gameMode)return;
- if(mode==="classic"&&1+remoteList().length>MAX_TEAM){
-  setStatus("lobbyStatus","Time contra bots é até "+MAX_TEAM+
-   " jogadores na sala — agora tem "+(1+remoteList().length)+
-   ". Fica no 4 TIMES ou alguém precisa sair.","err");
-  SFX.dry();return;
- }
- NET.gameMode=mode;selectedMode=mode;
- if(mode==="quad"){
-  /* distribui quem estourou a vaga do time pro time mais vazio */
-  var counts=[0,0,0,0];
-  counts[validTeam(NET.myTeam)]++;
-  remoteList().forEach(function(r){
-   if(counts[validTeam(r.team)]>=4){
-    var best=0;
-    for(var t=1;t<4;t++)if(counts[t]<counts[best])best=t;
-    r.team=best;
-   }
-   counts[validTeam(r.team)]++;
-   refreshEntLook(r);
-  });
- }
- audio();SFX.ui();
- transmit(hostLobbyMsg());
- renderRoster(rosterArray());hostLobbyStatus();
- setStatus("lobbyStatus",mode==="quad"?
-  "Modo 4 TIMES! Cada um toca numa cor pra escolher o time — bots completam as vagas.":
-  "Modo TIME CONTRA BOTS: todo mundo junto contra os bots.","ok");
-});
-/* lobby 4 TIMES: tocar numa cor troca de time se houver vaga.
-   Anfitrião confirma e avisa todo mundo na hora; convidado pede
-   pro anfitrião confirmar. Só no lobby, nunca durante a partida. */
+/* lobby 4 TIMES: tocar numa cor marca a preferência de time.
+   Ao iniciar, a separação automática coloca 1 pessoa em cada time
+   de qualquer jeito. Só no lobby, nunca durante a partida. */
 $("lobbyTeamRow").addEventListener("click",function(e){
  var chip=e.target.closest("[data-team]");if(!chip||chip.disabled)return;
  if(NET.gameMode!=="quad")return;
@@ -6794,24 +6844,18 @@ $("lobbyTeamRow").addEventListener("click",function(e){
  audio();
  if(isHost()){
   if(want===validTeam(NET.myTeam))return;
-  var counts=[0,0,0,0];
-  remoteList().forEach(function(r){counts[validTeam(r.team)]++;});
-  if(counts[want]>=4){
-   setStatus("lobbyStatus","Time "+TEAMS[want].name+" lotado (4/4)! Escolhe outra cor.","err");
-   SFX.dry();return;
-  }
   NET.myTeam=want;selectedTeam=want;G.player.team=want;
   SFX.ui();
   transmit(hostLobbyMsg());
   renderRoster(rosterArray());hostLobbyStatus();
-  setStatus("lobbyStatus","Você agora é do time "+TEAMS[want].emoji+" "+
-   TEAMS[want].name+"!","ok");
+  setStatus("lobbyStatus","Sua preferência é o time "+TEAMS[want].emoji+" "+
+   TEAMS[want].name+" — ao iniciar, a separação automática coloca 1 pessoa em cada time.","ok");
  }else if(isGuest()){
   if(want===validTeam(NET.myTeam))return;
   SFX.ui();
   toHost({t:"team",team:want});
-  setStatus("lobbyStatus","Trocando pro time "+TEAMS[want].emoji+" "+
-   TEAMS[want].name+"…","ok");
+  setStatus("lobbyStatus","Preferência: time "+TEAMS[want].emoji+" "+
+   TEAMS[want].name+" — ao iniciar, a separação automática coloca 1 pessoa em cada time.","ok");
  }
 });
 $("btnPlay").addEventListener("click",function(){
@@ -6995,8 +7039,9 @@ function step(dt){
  else if(G.timeLeft<=0){
   G.timeLeft=0;
   if(isQuad()){
-   var qs2=quadScores(),winT=0;
-   for(var qt=1;qt<4;qt++){
+   var qs2=quadScores(),inPlay2=currentQuadTeams(),winT=inPlay2[0];
+   for(var qi=1;qi<inPlay2.length;qi++){
+    var qt=inPlay2[qi];
     if(qs2[qt]>qs2[winT])winT=qt;
     else if(qs2[qt]===qs2[winT]){
      /* empate em kills: desempate pelo dano total do time */
