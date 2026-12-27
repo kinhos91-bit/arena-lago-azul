@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.9.0";
-var ALA_BUILD=10;
+var ALA_VERSAO="1.10.0";
+var ALA_BUILD=11;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -1488,14 +1488,14 @@ body.paused .ctl{display:none!important}
    A versão/build moram no script de atualização automática no
    <head> (ALA_VERSAO / ALA_BUILD); aqui só lemos de lá. Ao abrir, o
    jogo confere o versao.json fixo no GitHub neste formato:
-   {"versao":"1.9.0","build":10,"apk":"https://.../arena.apk",
+   {"versao":"1.10.0","build":11,"apk":"https://.../arena.apk",
     "html":"https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
     "novidades":"texto curto"}
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.9.0";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||10;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.10.0";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||11;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 window.addEventListener("error",function(e){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Erro: "+(e.message||e.type);}});
@@ -1540,14 +1540,28 @@ var SFX={
 
 /* ============ CENA ============ */
 var stage=$("stage");
-var renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+var renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,stencil:false,
+ powerPreference:"high-performance"});
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 $("gl").appendChild(renderer.domElement);
+/* Textura nítida de longe e de raspão (rua/rio vistos em ângulo):
+   filtragem anisotrópica + mipmaps trilinear em toda textura desenhada. */
+var MAX_ANISO=1;
+try{MAX_ANISO=Math.min(8,renderer.capabilities.getMaxAnisotropy()||1);}catch(e){}
+function sharpTexture(tex){
+ tex.anisotropy=MAX_ANISO;
+ tex.generateMipmaps=true;
+ tex.minFilter=THREE.LinearMipmapLinearFilter;
+ tex.magFilter=THREE.LinearFilter;
+ tex.colorSpace=THREE.SRGBColorSpace;
+ return tex;
+}
 var scene=new THREE.Scene();
 scene.background=new THREE.Color(0x8ecfee);
-scene.fog=new THREE.Fog(0xa8d8f0,70,170);
-var camera=new THREE.PerspectiveCamera(75,1.7,.08,300);
+/* névoa só bem ao fundo: o outro lado do mapa fica nítido */
+scene.fog=new THREE.Fog(0xa8d8f0,100,280);
+var camera=new THREE.PerspectiveCamera(75,1.7,.12,460);
 scene.add(camera);
 var hemi=new THREE.HemisphereLight(0xcfeaff,0x7a9a5a,.95);scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xfff2d8,2.0);
@@ -1684,16 +1698,16 @@ function addCollider(x,z,w,d,h){buildColliders.push({minX:x-w/2,maxX:x+w/2,minZ:
 var ARENA=46; /* meio-lado jogável */
 /* chão */
 (function(){
- var g=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(0x69b84f,1));
+ var g=new THREE.Mesh(new THREE.PlaneGeometry(560,560),mat(0x69b84f,1));
  g.rotation.x=-Math.PI/2;g.receiveShadow=true;villageGroup.add(g);
  /* ruas de pedra (textura desenhada) */
- var cv=document.createElement("canvas");cv.width=cv.height=256;var c=cv.getContext("2d");
+ var cv=document.createElement("canvas");cv.width=cv.height=512;var c=cv.getContext("2d");c.scale(2,2);
  c.fillStyle="#d9b26a";c.fillRect(0,0,256,256);
  for(var i=0;i<46;i++){c.fillStyle=["#c9a45c","#e3c07c","#bfae94"][i%3];
    c.beginPath();c.ellipse(rand(0,256),rand(0,256),rand(14,34),rand(10,22),rand(0,3),0,7);c.fill();
    c.strokeStyle="rgba(120,90,50,.35)";c.lineWidth=3;c.stroke();}
- var tex=new THREE.CanvasTexture(cv);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.colorSpace=THREE.SRGBColorSpace;
- function road(w,d,x,z,repX,repY){var t=tex.clone();t.needsUpdate=true;t.repeat.set(repX,repY);
+ var tex=sharpTexture(new THREE.CanvasTexture(cv));tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+ function road(w,d,x,z,repX,repY){var t=sharpTexture(tex.clone());t.needsUpdate=true;t.repeat.set(repX,repY);
    var m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map:t,roughness:1}));
    m.rotation.x=-Math.PI/2;m.position.set(x,.02,z);m.receiveShadow=true;villageGroup.add(m);}
  road(11,104,0,0,2,16);road(104,11,0,0,16,2);
@@ -1830,11 +1844,11 @@ for(var ci=0;ci<12;ci++){
 var petalGeo=new THREE.BufferGeometry(),petalN=220,petalPos=new Float32Array(petalN*3);
 for(var pi=0;pi<petalN;pi++){petalPos[pi*3]=rand(-45,45);petalPos[pi*3+1]=rand(0,12);petalPos[pi*3+2]=rand(-45,45);}
 petalGeo.setAttribute("position",new THREE.BufferAttribute(petalPos,3));
-var petalCv=document.createElement("canvas");petalCv.width=petalCv.height=32;
-var pc=petalCv.getContext("2d");var grd=pc.createRadialGradient(16,16,2,16,16,15);
+var petalCv=document.createElement("canvas");petalCv.width=petalCv.height=64;
+var pc=petalCv.getContext("2d");pc.scale(2,2);var grd=pc.createRadialGradient(16,16,2,16,16,15);
 grd.addColorStop(0,"rgba(255,200,220,1)");grd.addColorStop(1,"rgba(255,160,200,0)");
 pc.fillStyle=grd;pc.fillRect(0,0,32,32);
-var petals=new THREE.Points(petalGeo,new THREE.PointsMaterial({size:.34,map:new THREE.CanvasTexture(petalCv),transparent:true,depthWrite:false}));
+var petals=new THREE.Points(petalGeo,new THREE.PointsMaterial({size:.34,map:sharpTexture(new THREE.CanvasTexture(petalCv)),transparent:true,depthWrite:false}));
 villageGroup.add(petals);
 
 /* ============ MAPA 2: SELVA BRASILEIRA ============
@@ -1880,7 +1894,7 @@ function navPoint(pos,target){
   m.castShadow=!!cast;m.receiveShadow=true;jungleGroup.add(m);return m;
  }
  /* chão da mata + clareira + trilhas de terra */
- var ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(0x3f7a34,1));
+ var ground=new THREE.Mesh(new THREE.PlaneGeometry(560,560),mat(0x3f7a34,1));
  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;jungleGroup.add(ground);
  var patches=[];
  for(var i=0;i<90;i++){var px=rand(-58,58),pz=rand(-58,58);
@@ -1901,17 +1915,17 @@ function navPoint(pos,target){
  clearingIn.rotation.x=-Math.PI/2;clearingIn.position.y=.04;clearingIn.receiveShadow=true;
  jungleGroup.add(clearingIn);
  /* rio com margens de areia (bloqueia andar, não bloqueia tiro/visão) */
- dirtPlane(150,2.2,0,10.1,.025,0xcbb27e);dirtPlane(150,2.2,0,21.9,.025,0xcbb27e);
- var wcv=document.createElement("canvas");wcv.width=256;wcv.height=64;
- var wc=wcv.getContext("2d");wc.fillStyle="#1b7f96";wc.fillRect(0,0,256,64);
+ dirtPlane(280,2.2,0,10.1,.025,0xcbb27e);dirtPlane(280,2.2,0,21.9,.025,0xcbb27e);
+ var wcv=document.createElement("canvas");wcv.width=512;wcv.height=128;
+ var wc=wcv.getContext("2d");wc.scale(2,2);wc.fillStyle="#1b7f96";wc.fillRect(0,0,256,64);
  wc.strokeStyle="rgba(190,240,245,.55)";wc.lineWidth=3;
  for(var wi=0;wi<7;wi++){wc.beginPath();
   for(var wx=0;wx<=256;wx+=16)wc.lineTo(wx,8+wi*8+Math.sin(wx*.09+wi*2)*2.5);
   wc.stroke();}
- var wtex=new THREE.CanvasTexture(wcv);
- wtex.wrapS=wtex.wrapT=THREE.RepeatWrapping;wtex.repeat.set(9,1);
- wtex.colorSpace=THREE.SRGBColorSpace;JUNGLE.waterTex=wtex;
- var water=new THREE.Mesh(new THREE.PlaneGeometry(150,8.6),
+ var wtex=sharpTexture(new THREE.CanvasTexture(wcv));
+ wtex.wrapS=wtex.wrapT=THREE.RepeatWrapping;wtex.repeat.set(17,1);
+ JUNGLE.waterTex=wtex;
+ var water=new THREE.Mesh(new THREE.PlaneGeometry(280,8.6),
   new THREE.MeshStandardMaterial({map:wtex,roughness:.25,metalness:.08,
    transparent:true,opacity:.94}));
  water.rotation.x=-Math.PI/2;water.position.set(0,.06,16);water.receiveShadow=true;
@@ -2486,12 +2500,12 @@ function applyMap(id){
  WAYPOINTS=id==="selva"?WAYPOINTS_SELVA:WAYPOINTS_VILA;
  if(id==="selva"){
   scene.background.set(0xf3cd96);
-  scene.fog.color.set(0x93b877);scene.fog.near=34;scene.fog.far=125;
+  scene.fog.color.set(0xb7c48f);scene.fog.near=78;scene.fog.far=245;
   hemi.color.set(0xffe6bb);hemi.groundColor.set(0x2e5d33);hemi.intensity=.9;
   sun.color.set(0xffb066);sun.intensity=2.15;sun.position.set(-52,40,24);
  }else{
   scene.background.set(0x8ecfee);
-  scene.fog.color.set(0xa8d8f0);scene.fog.near=70;scene.fog.far=170;
+  scene.fog.color.set(0xa8d8f0);scene.fog.near=100;scene.fog.far=280;
   hemi.color.set(0xcfeaff);hemi.groundColor.set(0x7a9a5a);hemi.intensity=.95;
   sun.color.set(0xfff2d8);sun.intensity=2.0;sun.position.set(45,70,25);
  }
@@ -2663,10 +2677,10 @@ function buildRifle(){
  lens.position.set(0,.17,-.205);lens.rotation.y=Math.PI;g.add(lens);
  gbox(g,.02,.06,.02,dark,0,.1,-.58);                 /* mira frontal */
  /* raio desenhado na lateral */
- var cv=document.createElement("canvas");cv.width=cv.height=64;var c=cv.getContext("2d");
+ var cv=document.createElement("canvas");cv.width=cv.height=128;var c=cv.getContext("2d");c.scale(2,2);
  c.fillStyle="#ffffff";c.beginPath();c.moveTo(38,4);c.lineTo(18,36);c.lineTo(30,36);c.lineTo(24,60);c.lineTo(48,26);c.lineTo(35,26);c.closePath();c.fill();
  var bolt=new THREE.Mesh(new THREE.PlaneGeometry(.11,.11),
-   new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));
+   new THREE.MeshBasicMaterial({map:sharpTexture(new THREE.CanvasTexture(cv)),transparent:true}));
  bolt.position.set(.046,0,.02);bolt.rotation.y=Math.PI/2;g.add(bolt);
  /* mãos */
  var skin=0xf2b98a;
@@ -2798,7 +2812,7 @@ var PMAX=260,pGeo=new THREE.BufferGeometry(),pPos=new Float32Array(PMAX*3),pCol=
 var pVel=new Float32Array(PMAX*3),pLife=new Float32Array(PMAX),pHead=0;
 pGeo.setAttribute("position",new THREE.BufferAttribute(pPos,3));
 pGeo.setAttribute("color",new THREE.BufferAttribute(pCol,3));
-var points=new THREE.Points(pGeo,new THREE.PointsMaterial({size:.16,map:new THREE.CanvasTexture(petalCv),vertexColors:true,transparent:true,depthWrite:false}));
+var points=new THREE.Points(pGeo,new THREE.PointsMaterial({size:.16,map:sharpTexture(new THREE.CanvasTexture(petalCv)),vertexColors:true,transparent:true,depthWrite:false}));
 points.frustumCulled=false;scene.add(points);
 var tmpColor=new THREE.Color();
 function burst(x,y,z,n,color,speed,up,life){
@@ -6989,24 +7003,72 @@ $("sensRange").addEventListener("input",function(){
  G.sens=this.value/100;$("sensVal").textContent=this.value+"%";});
 
 /* ============ TAMANHO / GIRO PRA PAISAGEM ============ */
-var renderScale=1;
+/* Qualidade automática: começa nítido (pixel ratio 1.35 no celular,
+   em vez do 1 fixo que deixava o fundo embaçado) e ajusta sozinho
+   pela taxa de quadros — sobe enquanto o aparelho aguenta, desce
+   antes de travar. Teto por pixels totais pra não fritar o celular. */
+var MAX_RENDER_PR=isTouch?2.1:2;
+var MIN_RENDER_PR=.7;
+var renderPR=isTouch?1.35:1.5;
+var shadowOffByPerf=false;
+function renderPRCap(w,h){
+ var dpr=window.devicePixelRatio||1;
+ var byPixels=Math.sqrt((isTouch?1900000:4200000)/Math.max(1,w*h));
+ return Math.max(MIN_RENDER_PR,
+  Math.min(MAX_RENDER_PR,Math.max(dpr,1.25),byPixels));
+}
 function layout(){
  rotated=isTouch&&window.innerHeight>window.innerWidth;
  stage.classList.toggle("rot",rotated);
  var w=rotated?window.innerHeight:window.innerWidth;
  var h=rotated?window.innerWidth:window.innerHeight;
- var pr=isTouch?1:Math.min(window.devicePixelRatio||1,1.75);
- renderer.setPixelRatio(pr*renderScale);
+ var cap=renderPRCap(w,h);
+ if(renderPR>cap)renderPR=cap;
+ renderer.setPixelRatio(renderPR);
  renderer.setSize(w,h);
  camera.aspect=w/h;camera.updateProjectionMatrix();
  if(customizing)applyCustomViewOffset();
 }
 window.addEventListener("resize",layout);
 window.addEventListener("orientationchange",function(){setTimeout(layout,60);});
+if(window.visualViewport)window.visualViewport.addEventListener("resize",layout);
 layout();
 
 /* ============ LAÇO PRINCIPAL ============ */
-var clock=new THREE.Clock(),fpsEMA=60,perfT=0,menuAngle=0;
+var clock=new THREE.Clock(),fpsEMA=60,menuAngle=0;
+var qualityTime=0,qualityFrames=0,qualityWarmup=2.5,qualityUpCooldown=0;
+function setShadows(on){
+ renderer.shadowMap.enabled=on;
+ scene.traverse(function(o){if(o.material)o.material.needsUpdate=true;});
+}
+function adaptQuality(dtRaw){
+ if(document.hidden||dtRaw<=0||dtRaw>.25){
+  qualityTime=0;qualityFrames=0;return;}
+ if(qualityWarmup>0){qualityWarmup-=dtRaw;return;}
+ if(qualityUpCooldown>0)qualityUpCooldown-=dtRaw;
+ qualityTime+=dtRaw;qualityFrames++;
+ if(qualityTime<1.5)return;
+ var fps=qualityFrames/qualityTime;
+ qualityTime=0;qualityFrames=0;
+ var w=rotated?window.innerHeight:window.innerWidth;
+ var h=rotated?window.innerWidth:window.innerHeight;
+ var cap=renderPRCap(w,h);
+ if(fps<45){
+  if(renderPR>MIN_RENDER_PR+.01){
+   var drop=fps<30?.36:.18;
+   renderPR=Math.max(MIN_RENDER_PR,Math.round((renderPR-drop)*20)/20);
+   qualityUpCooldown=8;layout();
+  }else if(renderer.shadowMap.enabled){
+   shadowOffByPerf=true;setShadows(false);qualityUpCooldown=10;
+  }
+ }else if(fps>=57&&qualityUpCooldown<=0){
+  if(shadowOffByPerf&&renderPR>=1.2){
+   shadowOffByPerf=false;setShadows(true);qualityUpCooldown=4;
+  }else if(renderPR<cap-.01){
+   renderPR=Math.min(cap,Math.round((renderPR+.15)*20)/20);layout();
+  }
+ }
+}
 var tagV=new THREE.Vector3();
 function updateTags(w,h){
  var origin=(G.state==="playing"||G.state==="paused")?eyePos():null;
@@ -7291,14 +7353,11 @@ function loop(){
  loopActive=true;
  requestAnimationFrame(loop);
  try{
-  var dt=Math.min(clock.getDelta(),.05);
-  if(dt>0)fpsEMA=fpsEMA*.95+(1/Math.max(dt,.001))*.05;
-  perfT+=dt;
-  if(perfT>3){perfT=0;
-   if(fpsEMA<42&&renderScale>.55){renderScale=Math.max(.55,renderScale-.15);layout();}
-   else if(fpsEMA<30&&renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;
-     scene.traverse(function(o){if(o.material)o.material.needsUpdate=true;});}
-  }
+  var dtRaw=clock.getDelta();
+  var dt=Math.min(dtRaw,.05);
+  if(dtRaw>0&&dtRaw<=.25)
+   fpsEMA+=(1/Math.max(dtRaw,1/240)-fpsEMA)*Math.min(1,dtRaw*4);
+  adaptQuality(dtRaw);
   step(dt);
   renderer.render(scene,camera);
  }catch(err){
