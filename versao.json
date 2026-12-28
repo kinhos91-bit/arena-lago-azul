@@ -1,7 +1,7 @@
 {
   "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/v1.9.0/arena-lago-azul-v5.apk",
-  "build": 14,
+  "build": 15,
   "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
-  "novidades": "Dano menor, colete, online por rounds assistindo o amigo, lobby novo com JOGAR, missoes com trofeus e pet Ceifador +10% de dano.",
-  "versao": "1.12.1"
+  "novidades": "Musica de abertura corrigida: uma so, volume mais baixo, para quando a partida comeca.",
+  "versao": "1.12.2"
 }

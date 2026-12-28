@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.12.1";
-var ALA_BUILD=14;
+var ALA_VERSAO="1.12.2";
+var ALA_BUILD=15;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -297,6 +297,14 @@ function injectBootFlag(html,build,versao){
 }
 function stopCurrentGame(){
  try{if(typeof window.stopPresence==="function")window.stopPresence(false);}catch(e){}
+ /* a música de abertura é um <audio> separado do AudioContext:
+    sem parar ela aqui, a versão antiga continua tocando atrás da
+    nova (duas músicas sobrepostas, inclusive durante a partida) */
+ try{
+  if(typeof window.__ALA_STOP_MUSIC__==="function")window.__ALA_STOP_MUSIC__();
+  else if(window.musicEl){window.musicEl.volume=0;window.musicEl.pause();
+   window.musicTarget=0;window.musicVol=0;}
+ }catch(e){}
  try{if(window.AC&&window.AC.suspend)window.AC.suspend();}catch(e){}
 }
 var awaitingHtml="",awaitingVersao="";
@@ -356,6 +364,7 @@ function applyOk(){
   saveMeta();
  },function(){});
  hideOverlay();
+ stopCurrentGame(); /* garante: nada da versão antiga tocando atrás */
  /* libera a versão antiga que ficou atrás do quadro */
  try{
   var stage=document.getElementById("stage");
@@ -1721,14 +1730,14 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    A versão/build moram no script de atualização automática no
    <head> (ALA_VERSAO / ALA_BUILD); aqui só lemos de lá. Ao abrir, o
    jogo confere o versao.json fixo no GitHub neste formato:
-   {"versao":"1.12.1","build":14,"apk":"https://.../arena.apk",
+   {"versao":"1.12.2","build":15,"apk":"https://.../arena.apk",
     "html":"https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
     "novidades":"texto curto"}
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.12.1";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||14;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.12.2";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||15;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 window.addEventListener("error",function(e){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Erro: "+(e.message||e.type);}});
@@ -1748,27 +1757,49 @@ function tone(f0,f1,dur,type,vol){if(!soundOn||!audio())return;var t=AC.currentT
 function noiseBurst(dur,vol,freq){if(!soundOn||!audio())return;var t=AC.currentTime,len=Math.floor(AC.sampleRate*dur),buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);var s=AC.createBufferSource();s.buffer=buf;var f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=freq||1800;var g=AC.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t);}
 
 /* ============ MÚSICA DE ABERTURA (Suno, embutida) ============
-   Toca em loop na introdução, nos menus e no lobby online
-   (volume moderado, com fade, sem reiniciar entre as telas).
-   Ao começar a partida abaixa até parar (não toca durante a
-   partida nem no resultado); ao voltar pro menu/lobby, volta. Se o navegador
-   bloquear o autoplay, começa no primeiro toque/clique/tecla,
-   sem travar a abertura. Obedece o botão SOM (soundOn). */
+   UMA única instância, em volume bem baixo, em loop na
+   introdução e nas telas fora da partida (menu, lobby,
+   personalizar, missões/inventário): trocar de tela não cria
+   outra música nem reinicia a que já está tocando. Ao começar
+   a contagem/partida (solo ou online) ela PARA de verdade
+   (pause imediato, sem fade) e não reinicia durante a partida,
+   na pausa nem no resultado; ao voltar pro menu/lobby, a mesma
+   instância continua de onde parou. Se o navegador bloquear o
+   autoplay, começa no primeiro toque/clique/tecla. Obedece o
+   botão SOM (soundOn). */
 var musicEl=null,musicVol=0,musicTarget=0,musicReady=false,musicRetryAt=0;
-var MUSIC_MAX=.45;
+var musicSuppressed=false; /* versão nova assumiu por cima: esta cala */
+var MUSIC_MAX=.15; /* bem baixinho (era .45 e ficava muito alto) */
+function musicSuperseded(){
+ return musicSuppressed||
+  !!(window.__ALA_BOOT__&&window.__ALA_BOOT__.superseded);
+}
 function musicDesired(){
+ if(musicSuperseded())return false;
  if(!soundOn||typeof G==="undefined"||document.hidden)return false;
- if(G.state==="playing"||G.state==="paused")return false;
- /* só introdução, página inicial/menu e lobby (sala de espera
-    online): ao iniciar a partida a música para, e volta ao
-    retornar pro menu/lobby. É o mesmo elemento tocando, então
-    passar do menu pro lobby não reinicia do zero */
+ if(G.state==="playing"||G.state==="paused"||G.state==="ended")
+  return false;
+ /* contagem 3-2-1 já é começo de partida: nada de música */
+ if(typeof NET!=="undefined"&&NET&&NET.counting)return false;
+ /* introdução, menu e telas dele (personalizar/missões/
+    inventário mantêm G.state="menu") e lobby online: é sempre
+    o mesmo elemento, então trocar de tela não sobrepõe */
  var lobby=document.getElementById("lobbyScreen");
  return G.state==="intro"||G.state==="menu"||
   !!(lobby&&!lobby.classList.contains("hidden"));
 }
+/* para AGORA (sem fade) e não deixa o intervalo/toque religar
+   enquanto a tela atual não for menu/lobby */
+function stopMusicNow(suppress){
+ if(suppress)musicSuppressed=true;
+ musicTarget=0;musicVol=0;musicRetryAt=0; /* volta ao menu religa já */
+ if(musicEl){try{musicEl.volume=0;musicEl.pause();}catch(e){}}
+}
+window.__ALA_STOP_MUSIC__=function(){stopMusicNow(true);};
+window.__ALA_RESUME_MUSIC__=function(){
+ musicSuppressed=false;updateMusic(true);};
 function musicPlay(force){
- if(!musicEl||!musicEl.paused)return;
+ if(!musicEl||!musicEl.paused||!musicDesired())return;
  var now=Date.now();
  if(!force&&now<musicRetryAt)return;
  musicRetryAt=now+1000;
@@ -1776,21 +1807,67 @@ function musicPlay(force){
 }
 function updateMusic(force){
  if(!musicEl)return;
- musicTarget=musicDesired()?MUSIC_MAX:0;
- if(musicTarget>0)musicPlay(force);
+ if(!musicDesired()){stopMusicNow(musicSuperseded());return;}
+ musicTarget=MUSIC_MAX;
+ musicPlay(force);
 }
 function musicFadeStep(){
  if(!musicEl)return;
+ if(musicTarget===0){stopMusicNow(musicSuperseded());return;}
  var d=musicTarget-musicVol;
  musicVol=Math.abs(d)<.01?musicTarget:musicVol+d*.18;
  musicEl.volume=Math.max(0,Math.min(1,musicVol));
- if(musicTarget===0&&musicVol<.01&&!musicEl.paused)musicEl.pause();
+}
+/* Versão antiga atrás do quadro (atualização automática): a
+   música dela é outro <audio> e continuava tocando por baixo
+   da nova, inclusive na partida. Cala cada ancestral: nas
+   versões novas pelo __ALA_STOP_MUSIC__; nas antigas (sem ele)
+   pausa o elemento e neutraliza o intervalo dela, guardando
+   as funções pra restaurar se esta versão falhar e ela voltar. */
+function silenceAncestorMusic(){
+ var w=window;
+ for(var i=0;i<5&&w.parent&&w.parent!==w;i++){
+  w=w.parent;
+  try{
+   if(typeof w.__ALA_STOP_MUSIC__==="function"){
+    w.__ALA_STOP_MUSIC__();
+   }else if(w.musicEl){
+    w.musicEl.volume=0;w.musicEl.pause();
+    w.musicTarget=0;w.musicVol=0;
+    if(!w.__ALA_MUSIC_SILENCED__){
+     w.__ALA_MUSIC_SILENCED__={updateMusic:w.updateMusic,
+      musicPlay:w.musicPlay,musicFadeStep:w.musicFadeStep,
+      start:w.__alaStartEmbedded};
+     var noop=function(){};
+     w.updateMusic=noop;w.musicPlay=noop;w.musicFadeStep=noop;
+     (function(anc,saved){
+      anc.__alaStartEmbedded=function(){
+       anc.updateMusic=saved.updateMusic;
+       anc.musicPlay=saved.musicPlay;
+       anc.musicFadeStep=saved.musicFadeStep;
+       delete anc.__ALA_MUSIC_SILENCED__;
+       if(typeof saved.start==="function")saved.start.call(anc);
+       if(typeof anc.updateMusic==="function")
+        anc.updateMusic(true);
+      };
+     })(w,w.__ALA_MUSIC_SILENCED__);
+    }
+   }
+   if(w.AC&&w.AC.suspend)w.AC.suspend();
+  }catch(e){}
+ }
 }
 function initMusic(){
- if(musicReady)return;musicReady=true;
+ if(musicReady){updateMusic(true);return;}
+ musicReady=true;
+ silenceAncestorMusic();
+ if(window.__ALA_MUSIC_EL__){ /* já existe: reaproveita, nunca 2ª */
+  musicEl=window.__ALA_MUSIC_EL__;updateMusic(true);return;
+ }
  try{
   musicEl=new Audio(window.ALA_MUSICA_ABERTURA||"");
   musicEl.loop=true;musicEl.preload="auto";musicEl.volume=0;
+  window.__ALA_MUSIC_EL__=musicEl;
  }catch(e){musicEl=null;return;}
  setInterval(function(){updateMusic();musicFadeStep();},120);
  var kick=function(){updateMusic(true);};
@@ -4578,7 +4655,7 @@ function resetMatch(){
  hudCache={};updateHUD();
 }
 function startMatch(){
- audio();clearCountdown();updateMusic();
+ audio();clearCountdown();stopMusicNow(false);
  if(isHost()){NET.started=true;NET.matchId++;NET.map=selectedMap;applyMap(NET.map);}
  else if(!isOnline())applyMap(selectedMap);
  resetMatch();
@@ -5326,6 +5403,9 @@ function showOnlyScreen(id){
  if(id==="menuScreen"||id==="modeScreen"||id==="lobbyScreen"){
   G.state="menu";document.body.classList.add("inMenu");}
  if(id==="menuScreen"||id==="lobbyScreen")renderSlots();
+ /* menu/lobby/personalizar/missões/inventário: a MESMA música
+    continua (play só se estiver pausada); fora da partida */
+ updateMusic(true);
 }
 function hideOnlineScreens(){
  ["modeScreen","authScreen","roomScreen","lobbyScreen","friendsScreen","customScreen","missionsScreen"].forEach(function(s){
@@ -6037,7 +6117,7 @@ function clearCountdown(){
  $("countOverlay").classList.remove("on");
 }
 function showCountdown(onDone){
- clearCountdown();NET.counting=true;
+ clearCountdown();NET.counting=true;stopMusicNow(false);
  var overlay=$("countOverlay"),num=$("countNum");
  $("countSub").textContent=(isOnline()?NET.gameMode:selectedMode)==="quad"?
   (isOnline()&&currentQuadTeams().length===2?
@@ -7202,7 +7282,7 @@ function forceSnapshot(){
 
 /* ============ ONLINE: convidado recebe ============ */
 function startGuestMatch(){
- clearCountdown();
+ clearCountdown();stopMusicNow(false);
  NET.started=true;NET.pausedOverlay=false;
  NET.waiting=false;NET.inMatch=true;NET.ready=false;
  resetMatch();
@@ -7233,6 +7313,7 @@ function guestOverlayVisible(){
 function unlockGuestControls(){
  if(NET.waiting)return; /* esperando a próxima: lobby é a tela certa */
  if(G.state!=="playing"){startGuestMatch();return;}
+ stopMusicNow(false);
  NET.started=true;
  hideOnlineScreens();
  $("menuScreen").classList.add("hidden");
@@ -8439,6 +8520,7 @@ window.__alaStartEmbedded=function(){
   loop();
  }else{
   startPresence();
+  if(window.__ALA_RESUME_MUSIC__)window.__ALA_RESUME_MUSIC__();
   if(!loopActive)loop();
  }
 };
