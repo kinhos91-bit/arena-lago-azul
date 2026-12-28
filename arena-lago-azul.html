@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.15.0";
-var ALA_BUILD=26;
+var ALA_VERSAO="1.17.0";
+var ALA_BUILD=28;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -765,6 +765,8 @@ body.quadMode #stage #score{top:6px}
 #rangeWarn .t{font-size:clamp(19px,3.4vmin,27px);font-weight:900;font-style:italic;letter-spacing:.5px;text-shadow:2.5px 2.5px 0 rgba(0,0,0,.65);white-space:nowrap}
 #rangeWarn .m{font-size:clamp(26px,5vmin,40px);font-weight:900;font-style:italic;line-height:1;text-shadow:2.5px 2.5px 0 rgba(0,0,0,.65)}
 #rangeWarn .x{color:#ff2e2e;font-style:normal;margin-right:6px;text-shadow:2px 2px 0 rgba(0,0,0,.6)}
+#cross.assist i{background:#ffd60a}
+#cross.assist{filter:drop-shadow(0 0 5px rgba(255,214,10,.85))}
 #cross.lock i{background:#ff2e2e}
 #cross.lock{filter:drop-shadow(0 0 5px rgba(255,46,46,.9))}
 /* mira */
@@ -788,6 +790,8 @@ body.quadMode #stage #score{top:6px}
 #scope .cdot{position:absolute;left:50%;top:50%;width:6px;height:6px;background:#e63946;border-radius:50%;transform:translate(-50%,-50%)}
 /* dano / banners */
 #dmgVin{inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(230,30,50,.55) 100%);opacity:0}
+/* fúria: tela meio vermelha, bordas bem escuras de vermelho — só os inimigos (em vermelho vivo) se destacam */
+#furyVin{inset:0;background:radial-gradient(ellipse at center,rgba(255,25,35,.16) 0%,rgba(215,10,25,.34) 55%,rgba(120,0,12,.68) 100%);opacity:0;z-index:4}
 #banner{left:50%;top:24%;transform:translate(-50%,-50%);text-align:center;opacity:0}
 #banner .big{font-size:44px;font-weight:900;font-style:italic;color:#ffd60a;text-shadow:3px 3px 0 rgba(0,0,0,.55);letter-spacing:1px}
 #banner .sub{font-size:17px;font-weight:800;text-shadow:2px 2px 0 rgba(0,0,0,.6)}
@@ -825,6 +829,12 @@ body.quadMode #stage #score{top:6px}
 #btnInject.used{display:none}
 #btnAim{right:8px;top:172px;width:54px;height:54px}
 #btnJump{right:8px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:50px;height:50px;font-size:22px}
+/* botão ATIRAR (tiro automático desligado): um pouquinho maior que os outros,
+   um pouco à esquerda e abaixo do botão da fúria, sem cobrir a mira no centro */
+#btnFire{display:none;right:122px;top:116px;width:76px;height:76px;font-size:13px;letter-spacing:.5px;background:radial-gradient(circle at 50% 38%,rgba(255,90,90,.62),rgba(190,20,35,.55) 72%);border:2px solid rgba(255,255,255,.85);box-shadow:0 0 16px rgba(230,40,55,.55)}
+#btnFire svg{width:34px;height:34px}
+body.manualFire #btnFire{display:flex}
+#btnFire.held{background:radial-gradient(circle at 50% 38%,rgba(255,170,120,.9),rgba(230,30,45,.85) 72%)}
 #btnPause{left:12px;top:58px;width:34px;height:34px;font-size:12px;opacity:.65}
 /* barra de armas: 5 slots menores, colada embaixo no centro */
 #weaponBar{left:50%;bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);display:flex;gap:4px;z-index:8;pointer-events:auto}
@@ -1445,6 +1455,22 @@ body.paused .ctl{display:none!important}
 #stage.rot .stat .v{font-size:24px}
 #stage.rot .pauseTitle{font-size:30px;margin-bottom:10px}
 #stage.rot .pauseBtns{gap:9px}
+/* pausa compacta (1.17.0): com a ASSISTÊNCIA DE MIRA entrou um
+   botão a mais — encolhe pra caber tudo sem rolar no celular */
+#stage.rot #pauseScreen .pauseTitle{font-size:24px;margin-bottom:6px}
+#stage.rot #pauseScreen .pauseBtns{gap:7px}
+#stage.rot #pauseScreen .bigBtn{font-size:20px;padding:8px 40px;min-height:44px}
+#stage.rot #pauseScreen .ghostBtn{font-size:14px;padding:7px 20px;min-height:38px}
+#stage.rot #pauseScreen .sensRow{margin-top:2px}
+#stage.rot #pauseScreen .sensRow input[type=range]{height:28px}
+@media (max-height:430px){
+ #pauseScreen .pauseTitle{font-size:24px;margin-bottom:6px}
+ #pauseScreen .pauseBtns{gap:7px}
+ #pauseScreen .bigBtn{font-size:20px;padding:8px 40px;min-height:44px}
+ #pauseScreen .ghostBtn{font-size:14px;padding:7px 20px;min-height:38px}
+ #pauseScreen .sensRow{margin-top:2px}
+ #pauseScreen .sensRow input[type=range]{height:28px}
+}
 @media (max-height:430px){
  #btnSkull{top:50px;width:50px;height:50px;right:60px;font-size:24px}
  #btnGren{top:50px;width:48px;height:48px}
@@ -1453,6 +1479,7 @@ body.paused .ctl{display:none!important}
  #btnInject{top:160px;width:46px;height:46px;right:60px}
  #btnAim{top:158px;width:52px;height:52px}
  #btnJump{width:48px;height:48px;font-size:20px}
+ #btnFire{right:116px;top:108px;width:72px;height:72px;font-size:12px}
  #btnPause{top:54px;width:32px;height:32px}
  #ammo{width:44px;height:44px;right:62px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  #joyBase{width:126px;height:126px;left:10px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -1712,6 +1739,8 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
 #stage #btnInject{right:calc(62px*var(--ui));top:calc(174px*var(--ui));width:calc(48px*var(--ui));height:calc(48px*var(--ui))}
 #stage #btnAim{right:calc(8px*var(--ui));top:calc(172px*var(--ui));width:calc(54px*var(--ui));height:calc(54px*var(--ui))}
 #stage #btnJump{right:calc(8px*var(--ui));width:calc(50px*var(--ui));height:calc(50px*var(--ui));font-size:calc(22px*var(--ui))}
+#stage #btnFire{right:calc(122px*var(--ui));top:calc(116px*var(--ui));width:calc(76px*var(--ui));height:calc(76px*var(--ui));font-size:calc(13px*var(--ui))}
+#stage #btnFire svg{width:calc(34px*var(--ui));height:calc(34px*var(--ui))}
 #stage #btnPause{left:calc(12px*var(--ui));top:calc(58px*var(--ui));width:calc(34px*var(--ui));height:calc(34px*var(--ui));font-size:calc(12px*var(--ui))}
 #stage #weaponBar{gap:calc(4px*var(--ui))}
 #stage .slot{width:calc(54px*var(--ui));height:calc(52px*var(--ui));border-radius:calc(8px*var(--ui))}
@@ -1999,6 +2028,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
  #stage #btnInject{top:calc(160px*var(--ui));width:calc(46px*var(--ui));height:calc(46px*var(--ui));right:calc(60px*var(--ui))}
  #stage #btnAim{top:calc(158px*var(--ui));width:calc(52px*var(--ui));height:calc(52px*var(--ui))}
  #stage #btnJump{width:calc(48px*var(--ui));height:calc(48px*var(--ui));font-size:calc(20px*var(--ui))}
+#stage #btnFire{right:calc(116px*var(--ui));top:calc(108px*var(--ui));width:calc(72px*var(--ui));height:calc(72px*var(--ui));font-size:calc(12px*var(--ui))}
  #stage #btnPause{top:calc(54px*var(--ui));width:calc(32px*var(--ui));height:calc(32px*var(--ui))}
  #stage #ammo{width:calc(44px*var(--ui));height:calc(44px*var(--ui));right:calc(62px*var(--ui))}
  #stage #joyBase{width:calc(126px*var(--ui));height:calc(126px*var(--ui));left:calc(10px*var(--ui))}
@@ -2076,6 +2106,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
 <div id="stage">
  <div id="gl"></div>
  <div id="tags"></div>
+ <div class="hud" id="furyVin"></div>
  <div class="hud" id="dmgVin"></div>
  <div class="hud" id="scope"><div class="ring"></div><div class="h"></div><div class="v"></div><div class="cdot"></div></div>
  <div class="hud" id="cross"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="dot"></i></div>
@@ -2104,6 +2135,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
  <button class="ctl btn rightSide" id="btnSmoke" aria-label="Smoke (1 por partida)"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3"><rect x="17" y="16" width="14" height="24" rx="3" fill="rgba(120,130,140,.9)"/><path d="M20 16v-5h8v5M17 25h14M17 33h14" stroke-linecap="round"/><path d="M10 12c3-3 7-3 9 0M29 10c3-3 7-3 9 0" stroke="rgba(255,255,255,.8)" stroke-linecap="round"/></svg><span class="cnt" id="smokeCnt">1</span></button>
  <button class="ctl btn rightSide touchOnly" id="btnAim" aria-label="Mira"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3"><circle cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="3.5" fill="#fff" stroke="none"/><path d="M24 4v10M24 34v10M4 24h10M34 24h10" stroke-linecap="round"/></svg></button>
  <button class="ctl btn rightSide touchOnly" id="btnJump" aria-label="Pular">⬆</button>
+ <button class="ctl btn rightSide" id="btnFire" aria-label="Atirar: segure para atirar"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.5"><circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="3.5" fill="#fff" stroke="none"/><path d="M24 3v10M24 35v10M3 24h10M35 24h10" stroke-linecap="round"/></svg><span>ATIRAR</span></button>
  <button class="ctl btn rightSide" id="btnInject" aria-label="Injeção: recupera toda a vida (1 por partida)"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M30 6l12 12M26 10l12 12M32 16L16 32l-6 10 10-6L36 20" /><path d="M12 28l8 8" stroke="#51e07a"/></svg><span class="cnt" id="injectCnt">1</span></button>
  <button class="ctl btn" id="btnPause" aria-label="Pausar">❚❚</button>
  <div class="ctl" id="weaponBar">
@@ -2365,6 +2397,8 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
     <button class="bigBtn" id="btnResume">▶ CONTINUAR</button>
     <button class="ghostBtn" id="btnRestart">↻ REINICIAR PARTIDA</button>
     <button class="ghostBtn" id="btnSound">🔊 SOM: LIGADO</button>
+    <button class="ghostBtn" id="btnAutoFire">🎯 TIRO AUTOMÁTICO: LIGADO</button>
+    <button class="ghostBtn" id="btnAimAssist">🧲 ASSISTÊNCIA DE MIRA: BOA</button>
     <div class="sensRow"><span>MIRA</span><input type="range" id="sensRange" min="40" max="200" value="100"><span id="sensVal">100%</span></div>
     <button class="ghostBtn" id="btnQuit">SAIR PRO MENU</button>
    </div>
@@ -2446,8 +2480,8 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.15.0";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||26;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.17.0";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||28;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 /* ============ SERVIDOR DEDICADO (preparado, 1.14.0) ============
@@ -2529,11 +2563,40 @@ var rand=function(a,b){return a+Math.random()*(b-a);};
 var isTouch=("ontouchstart" in window)||(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
 if(isTouch)document.body.classList.add("touch");
 $("howto").innerHTML=isTouch
- ?"<b>Joystick esquerdo</b> anda · <b>arraste o dedo no meio da tela</b> pra mirar (botões ficam pequenos no canto direito)<br>O <b>tiro é automático</b>: mirou no inimigo dentro do alcance, atira sozinho!<br>🎧 <b>Use fone</b>: passos e tiros têm direção e distância, e cada arma tem um som!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br>Barra de baixo troca de arma · <b>3 granadas</b> · <b>1 smoke</b> · <b>seringa</b> no canto enche a vida (1 por partida).<br>Ao renascer (sempre em <b>lugar aleatório</b>, longe de inimigo) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>Bastão</b> bate forte de perto · <b>☠</b> cheio = fúria com dano dobrado.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim."
- :"<b>WASD</b> anda · <b>mouse</b> mira (clique na tela pra travar)<br>O <b>tiro é automático</b>: mirou no inimigo dentro do alcance, atira sozinho!<br>🎧 <b>Use fone</b>: passos e tiros têm direção e distância, e cada arma tem um som!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br><b>1–5</b> armas · <b>botão direito</b> mira · <b>Espaço</b> pula · <b>Shift</b> corre<br><b>G</b> granada (3) · <b>H</b> smoke (1) · <b>F</b> injeção vida toda (1) · <b>Esc</b> pausa<br>Ao renascer (sempre em <b>lugar aleatório</b>, longe de inimigo) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim.";
+ ?"<b>Joystick esquerdo</b> anda · <b>arraste o dedo no meio da tela</b> pra mirar (botões ficam pequenos no canto direito)<br>O <b>tiro é automático</b>: mirou no inimigo dentro do alcance, atira sozinho! (dá pra desligar em <b>TIRO AUTOMÁTICO</b> na pausa: aí aparece o botão <b>ATIRAR</b> e só atira segurando ele; no manual a <b>ASSISTÊNCIA DE MIRA</b> gruda a mira no inimigo perto e acompanha ele — ajustável na pausa)<br>🎧 <b>Use fone</b>: passos e tiros têm direção e distância, e cada arma tem um som!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br>Barra de baixo troca de arma · <b>3 granadas</b> · <b>1 smoke</b> · <b>seringa</b> no canto enche a vida (1 por partida).<br>Ao renascer (sempre em <b>lugar aleatório</b>, longe de inimigo) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>Bastão</b> bate forte de perto · <b>☠</b> cheio = <b>fúria</b>: aura de ki vermelho, tela vermelha com os inimigos destacados em vermelho, dano dobrado e <b>+50% de velocidade</b> por 6s.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim."
+ :"<b>WASD</b> anda · <b>mouse</b> mira (clique na tela pra travar)<br>O <b>tiro é automático</b>: mirou no inimigo dentro do alcance, atira sozinho! (dá pra desligar em <b>TIRO AUTOMÁTICO</b> na pausa: aí aparece o botão <b>ATIRAR</b> e só atira segurando ele; no manual a <b>ASSISTÊNCIA DE MIRA</b> gruda a mira no inimigo perto e acompanha ele — ajustável na pausa)<br>🎧 <b>Use fone</b>: passos e tiros têm direção e distância, e cada arma tem um som!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br><b>1–5</b> armas · <b>botão direito</b> mira · <b>Espaço</b> pula · <b>Shift</b> corre<br><b>G</b> granada (3) · <b>H</b> smoke (1) · <b>F</b> injeção vida toda (1) · <b>Esc</b> pausa<br>Ao renascer (sempre em <b>lugar aleatório</b>, longe de inimigo) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim.";
 
 /* ============ ÁUDIO (sintetizado) ============ */
 var AC=null,soundOn=true;
+/* TIRO AUTOMÁTICO (configurações da pausa): ligado atira sozinho ao mirar;
+   desligado aparece o botão grande ATIRAR e só atira segurando ele.
+   A escolha fica salva neste aparelho. */
+var autoFire=true;
+try{autoFire=localStorage.getItem("ala_autofire")!=="0";}catch(e){}
+function syncAutoFire(){
+ document.body.classList.toggle("manualFire",!autoFire);
+ var b=$("btnAutoFire");
+ if(b)b.textContent=autoFire?"🎯 TIRO AUTOMÁTICO: LIGADO":"🎯 TIRO AUTOMÁTICO: DESLIGADO";
+ if(autoFire&&typeof G!=="undefined")G.manualHeld=false;
+}
+syncAutoFire();
+/* ASSISTÊNCIA DE MIRA (configurações da pausa): só vale no tiro
+   manual — a mira passou perto do inimigo dentro do alcance, ela
+   gruda/puxa suave e acompanha o movimento dele. 0 desligada ·
+   1 fraca · 2 boa (padrão) · 3 forte. Salva neste aparelho. */
+var AIM_ASSIST=[null,
+ {cone:.045,rate:3},    /* fraca: puxa pouco, de pertinho da mira */
+ {cone:.085,rate:5.5},  /* boa: gruda e acompanha o inimigo */
+ {cone:.13,rate:9}];    /* forte: pega de mais longe da mira */
+var AIM_ASSIST_NOMES=["DESLIGADA","FRACA","BOA","FORTE"];
+var aimAssist=2;
+try{var aaSalva=parseInt(localStorage.getItem("ala_aimassist"),10);
+ if(aaSalva>=0&&aaSalva<=3)aimAssist=aaSalva;}catch(e){}
+function syncAimAssist(){
+ var b=$("btnAimAssist");
+ if(b)b.textContent="🧲 ASSISTÊNCIA DE MIRA: "+AIM_ASSIST_NOMES[aimAssist];
+}
+syncAimAssist();
 function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC;}
 /* Som com direção e distância (1.14.0): tiro e passo do inimigo
    chegam no fone do lado de onde ele está (pan estéreo pela posição
@@ -5025,7 +5088,7 @@ function applyViewmodelLook(look){
 var flashLight=new THREE.PointLight(0xffc266,0,9);scene.add(flashLight);
 
 /* ============ PARTÍCULAS (pool com teto) ============ */
-var PMAX=260,pGeo=new THREE.BufferGeometry(),pPos=new Float32Array(PMAX*3),pCol=new Float32Array(PMAX*3);
+var PMAX=420,pGeo=new THREE.BufferGeometry(),pPos=new Float32Array(PMAX*3),pCol=new Float32Array(PMAX*3);
 var pVel=new Float32Array(PMAX*3),pLife=new Float32Array(PMAX),pHead=0;
 pGeo.setAttribute("position",new THREE.BufferAttribute(pPos,3));
 pGeo.setAttribute("color",new THREE.BufferAttribute(pCol,3));
@@ -5537,6 +5600,113 @@ function updateShieldVisuals(dt){
   hud.classList.add("on");
  }else hud.classList.remove("on");
 }
+
+/* ============ FÚRIA: AURA DE KI VERMELHO (1.16.0) ============
+   Ao ativar (☠ cheio): aura estilo Dragon Ball Z em volta do
+   personagem — chamas de ki vermelho subindo, casca brilhante e
+   anel no chão —, a tela fica meio vermelha e os inimigos ficam
+   destacados em vermelho vivo pulsante (praticamente só eles se
+   enxergam). Dano dobrado e velocidade +50% por 6 segundos.
+   Vale solo e online: o tempo restante viaja no input do convidado
+   (campo fu) e no snapshot do anfitrião (campo fu), então todo
+   mundo vê a aura vermelha em quem ativou. */
+var FURY_TIME=6;
+function furyActive(ent){return !!(ent&&ent.alive&&ent.furyT>0);}
+function isEnemyOfPlayer(ent){
+ if(!ent||ent===G.player)return false;
+ if(isQuad())return ent.team!==G.player.team&&(!ent.isRemote||ent.inMatch);
+ return !ent.isRemote; /* solo/online clássico: bots são os inimigos */
+}
+var furyShellGeo=new THREE.SphereGeometry(1,20,14);
+var furySpikeGeo=new THREE.ConeGeometry(.17,1.25,6);
+var furyRingGeo=new THREE.TorusGeometry(.78,.045,8,40);
+function makeFuryAura(){
+ var grp=new THREE.Group();
+ function layer(color,op,sx,sy,y){
+  var m=new THREE.Mesh(furyShellGeo,new THREE.MeshBasicMaterial({
+   color:color,transparent:true,opacity:0,depthWrite:false,
+   side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+  m.scale.set(sx,sy,sx);m.position.y=y;m.renderOrder=8;grp.add(m);return m;
+ }
+ var shell=layer(0xff1626,.26,.86,1.52,1.28);   /* casca externa do ki */
+ var core=layer(0xff5a26,.38,.58,1.26,1.16);    /* núcleo laranja vivo */
+ var spikes=[];
+ for(var i=0;i<9;i++){ /* línguas de chama subindo em volta do corpo */
+  var a=i/9*Math.PI*2;
+  var sp=new THREE.Mesh(furySpikeGeo,new THREE.MeshBasicMaterial({
+   color:i%2?0xff2a2a:0xff7a30,transparent:true,opacity:0,depthWrite:false,
+   blending:THREE.AdditiveBlending}));
+  sp.position.set(Math.cos(a)*.52,1.0,Math.sin(a)*.52);
+  sp.rotation.z=Math.cos(a)*-.22;sp.rotation.x=Math.sin(a)*.22;
+  sp.renderOrder=8;grp.add(sp);spikes.push(sp);
+ }
+ var ring=new THREE.Mesh(furyRingGeo,new THREE.MeshBasicMaterial({
+  color:0xff2233,transparent:true,opacity:0,depthWrite:false,
+  blending:THREE.AdditiveBlending}));
+ ring.rotation.x=Math.PI/2;ring.position.y=.07;ring.renderOrder=8;grp.add(ring);
+ grp.visible=false;scene.add(grp);
+ return {group:grp,shell:shell,core:core,spikes:spikes,ring:ring};
+}
+function updateFuryAura(ent,isSelf,dt){
+ if(!ent)return;
+ var on=G.state==="playing"&&furyActive(ent)&&ent.active!==false&&
+  !(ent.isRemote&&isHost()&&!ent.inMatch);
+ if(!on){if(ent._aura)ent._aura.group.visible=false;return;}
+ if(!ent._aura){ent._aura=makeFuryAura();ent._auraPhase=rand(0,6.28);}
+ var a=ent._aura,t=G.elapsed,ph=ent._auraPhase||0;
+ var fade=Math.min(1,ent.furyT/.4); /* some suave no fim */
+ var flick=.85+.15*Math.sin(t*13+ph);
+ a.group.visible=true;
+ a.group.position.set(ent.pos.x,ent.y||0,ent.pos.z);
+ a.group.rotation.y=t*2.4+ph; /* o ki gira subindo em volta */
+ a.group.scale.setScalar(1+Math.sin(t*11+ph)*.05);
+ /* de dentro (1ª pessoa) a casca é um véu leve e as chamas lambem as
+    bordas da tela; nos outros a aura aparece inteira e bem vermelha */
+ a.shell.material.opacity=(isSelf?.09:.26)*fade*flick;
+ a.core.material.opacity=(isSelf?.13:.38)*fade*flick;
+ for(var i=0;i<a.spikes.length;i++){
+  var sp=a.spikes[i];
+  sp.scale.y=(1+.38*Math.sin(t*12+ph+i*1.7))*fade;
+  sp.material.opacity=(isSelf?.34:.55)*fade;
+ }
+ a.ring.material.opacity=.75*fade*(.7+.3*Math.sin(t*9+ph));
+ a.ring.scale.setScalar(1+.12*Math.sin(t*7+ph));
+ if(dt&&Math.random()<dt*16){ /* faíscas de ki subindo em volta */
+  var ang=rand(0,Math.PI*2),rad=rand(.42,.68);
+  burst(ent.pos.x+Math.cos(ang)*rad,.18+(ent.y||0),ent.pos.z+Math.sin(ang)*rad,
+   1,Math.random()<.6?0xff2233:0xff8c42,.3,3.7,.55);
+ }
+}
+/* emissivo do lutador: inimigo em vermelho vivo pulsante durante a
+   minha fúria; senão o clarão de dano; senão nada */
+function refreshEntEmissive(ent){
+ if(!ent||!ent.mesh)return;
+ var hex=0;
+ if(G.state==="playing"&&furyActive(G.player)&&ent.alive&&isEnemyOfPlayer(ent)){
+  var v=.55+.45*Math.sin(G.elapsed*9);
+  var r=Math.round((140+115*v)/16)*16; /* quantiza pra não redesenhar à toa */
+  hex=(r<<16)|(12<<8)|22;
+ }else if(ent.flashT>0)hex=0x661111;
+ if(ent._emHex===undefined&&hex===0){ent._emHex=0;return;}
+ if(ent._emHex!==hex){ent._emHex=hex;setBotEmissive(ent,hex);}
+}
+var furyVinOp=0;
+function updateFuryVisuals(dt){
+ /* relógio da fúria dos outros entre um snapshot e outro */
+ remoteList().forEach(function(r){
+  if(r.furyT>0)r.furyT=Math.max(0,r.furyT-dt);});
+ updateFuryAura(G.player,true,dt);
+ bots.forEach(function(b){updateFuryAura(b,false,dt);refreshEntEmissive(b);});
+ remoteList().forEach(function(r){updateFuryAura(r,false,dt);refreshEntEmissive(r);});
+ /* tela meio vermelha enquanto a minha fúria dura */
+ var alvo=(G.state==="playing"&&furyActive(G.player))?
+  .88+.12*Math.sin(G.elapsed*7):0;
+ furyVinOp+=(alvo-furyVinOp)*Math.min(1,dt*7);
+ if(Math.abs(alvo-furyVinOp)<.01)furyVinOp=alvo;
+ var vin=$("furyVin");
+ if(vin&&Math.abs((vin._op||0)-furyVinOp)>.01){
+  vin._op=furyVinOp;vin.style.opacity=furyVinOp.toFixed(3);}
+}
 /* classificação geral da partida: todos os lutadores, por kills
    (desempate pelo dano causado) */
 function rankingEntries(){
@@ -5706,7 +5876,7 @@ var G={
  player:{name:"VOCÊ",css:"#ffd60a",id:"local",isRemote:false,pos:new THREE.Vector3(0,0,34),yaw:0,pitch:0,vy:0,y:0,hp:100,armor:50,alive:true,
    kills:0,deaths:0,dmg:0,team:0,slot:0,headshots:0,shots:0,hits:0,crouch:false,lastHurt:-99,respawnT:0,
    grenades:3,smokes:1,injection:1,furyCharge:0,furyT:0,swingT:0,downed:false,downT:0,reviveT:0},
- weapon:0,ads:false,firing:false,fireT:0,reloading:0,boltT:0,recoil:0,bobT:0,swapT:0,aimTarget:null,
+ weapon:0,ads:false,firing:false,manualHeld:false,fireT:0,reloading:0,boltT:0,recoil:0,bobT:0,swapT:0,aimTarget:null,
  sens:1,elapsed:0
 };
 var WEAPONS=[
@@ -5969,7 +6139,7 @@ function damageBot(b,dmg,attacker,head,weaponLabel,countHit){
  if(attacker===G.player){if(countHit!==false)G.player.hits++;hitmarker(head);SFX.hit(head);
   if(head&&countHit!==false){G.player.headshots++;missionProgress("head",1);}}
   if(b.hp<=0){
-   b.hp=0;b.armor=0;b.alive=false;b.shieldT=0;b.deaths=(b.deaths||0)+1;
+   b.hp=0;b.armor=0;b.alive=false;b.shieldT=0;b.furyT=0;b.deaths=(b.deaths||0)+1;
    b.respawnT=isOnline()?0:3; /* online: só volta no próximo round */
    b.mesh.group.visible=false;b.tag.style.display="none";
   burst(b.pos.x,1.2+b.y,b.pos.z,34,b.color,4.5,3.4,.8);
@@ -5999,7 +6169,7 @@ function damageRemote(r,dmg,attacker,head,weaponLabel){
    /* MODO ROUNDS: morreu, morreu — sem caído, sem reviver e sem
       renascer neste round. Ele assiste o companheiro vivo e só
       volta quando o próximo round começar. */
-   r.hp=0;r.armor=0;r.alive=false;r.shieldT=0;r.deaths++;
+   r.hp=0;r.armor=0;r.alive=false;r.shieldT=0;r.furyT=0;r.deaths++;
    r.downed=false;r.downT=0;r.reviveT=0;r.respawnT=0;
    r.mesh.group.visible=false;r.tag.style.display="none";
   burst(r.pos.x,1.2+r.y,r.pos.z,34,r.color,4.5,3.4,.8);
@@ -6035,7 +6205,7 @@ function damagePlayer(dmg,attacker){
  requestAnimationFrame(function(){v.style.transition="opacity .55s";v.style.opacity="0";});
  SFX.hurt();
   if(p.hp<=0){
-   p.hp=0;p.armor=0;p.alive=false;p.shieldT=0;p.deaths++;G.ads=false;$("scope").className="hud";
+   p.hp=0;p.armor=0;p.alive=false;p.shieldT=0;p.furyT=0;p.deaths++;G.ads=false;G.manualHeld=false;$("scope").className="hud";
    p.climb=null;p.climbVis=false;
    $("rangeWarn").className="hud";$("cross").classList.remove("lock");
    p.downed=false;p.downT=0;p.reviveT=0;
@@ -6091,6 +6261,56 @@ function findAimTarget(){
   if(isQuad()&&(r.team===G.player.team||!r.inMatch))return;
   consider(r,"remote",r.id);});
  return best;
+}
+/* ASSISTÊNCIA DE MIRA (1.17.0, só no tiro manual): inimigo dentro
+   do alcance da arma, com visão livre e perto do centro da mira —
+   a mira puxa suave pra cima dele (peito, ou cabeça se já estava
+   mirando alto) e, recalculando a cada quadro, acompanha o
+   movimento dele. Longe do centro ou fora do alcance não puxa:
+   não mira sozinha. No tiro automático não entra. */
+function applyAimAssist(dt){
+ G.assistOn=false;
+ if(autoFire||!aimAssist)return;
+ var p=G.player,w=WEAPONS[G.weapon];
+ if(!p.alive||w.melee||NET.pausedOverlay||shielded(p))return;
+ var cfg=AIM_ASSIST[aimAssist];if(!cfg)return;
+ var origin=eyePos();
+ var cp=Math.cos(p.pitch);
+ var dir=new THREE.Vector3(-Math.sin(p.yaw)*cp,Math.sin(p.pitch),-Math.cos(p.yaw)*cp);
+ var best=null;
+ function consider(ent){
+  if(!ent.alive||shielded(ent))return; /* domo: não gruda em invencível */
+  var center=new THREE.Vector3(ent.pos.x,1.35+ent.y,ent.pos.z);
+  var to=new THREE.Vector3().subVectors(center,origin);
+  var dist=to.length();
+  if(dist>w.range||dist<.5)return; /* fora do alcance não puxa */
+  var ang=dir.angleTo(to.clone().normalize());
+  var cone=Math.min(.32,cfg.cone+Math.atan(.7/Math.max(dist,1)));
+  if(ang>cone)return; /* passou longe da mira: não mira sozinha */
+  if(best&&ang>=best.ang)return;
+  if(!hasLOS(origin,center))return; /* atrás de parede/fumaça não gruda */
+  var headP=new THREE.Vector3(ent.pos.x,1.94+ent.y,ent.pos.z);
+  var headAng=dir.angleTo(new THREE.Vector3().subVectors(headP,origin).normalize());
+  best={ang:ang,point:headAng<ang*.85?headP:center};
+ }
+ bots.forEach(function(b){
+  if(!b.active)return;
+  if(isQuad()&&b.team===p.team)return; /* companheiro de time não puxa */
+  consider(b);});
+ if(!isOnline()||isQuad())remoteList().forEach(function(r){
+  if(isQuad()&&(r.team===p.team||!r.inMatch))return;
+  consider(r);});
+ if(!best)return;
+ var d=new THREE.Vector3().subVectors(best.point,origin);
+ var wantYaw=Math.atan2(-d.x,-d.z);
+ var wantPitch=Math.atan2(d.y,Math.hypot(d.x,d.z));
+ /* segurando o ATIRAR gruda um pouco mais, pra acompanhar o alvo
+    andando de lado sem perder a mira no meio do tiro */
+ var rate=cfg.rate*((G.manualHeld||G.firing)?1.35:1);
+ var k=1-Math.exp(-rate*Math.min(dt,.05));
+ p.yaw=angleLerp(p.yaw,wantYaw,k);
+ p.pitch=clamp(p.pitch+(wantPitch-p.pitch)*k,-1.35,1.35);
+ G.assistOn=true;
 }
 function applyLocalHit(ent,kind,id,dmg,head,label){
  /* anfitrião/solo aplica na hora; convidado manda o acerto pro anfitrião
@@ -6325,9 +6545,10 @@ function useFury(){
  if(!p.alive||G.state!=="playing")return;
  if(p.furyT>0)return;
  if(p.furyCharge<1){weaponToast("Fúria carregando… "+Math.round(p.furyCharge*100)+"%");SFX.dry();return;}
- p.furyCharge=0;p.furyT=6;SFX.fury();
- burst(p.pos.x,1.3,p.pos.z,34,0xff8c42,3,3.6,.7);
- banner("☠ FÚRIA!","Dano dobrado por 6 segundos");
+ p.furyCharge=0;p.furyT=FURY_TIME;SFX.fury();
+ burst(p.pos.x,1.3,p.pos.z,40,0xff2233,3.2,4.2,.8);
+ burst(p.pos.x,.6,p.pos.z,22,0xff8c42,2.2,4.6,.7);
+ banner("☠ FÚRIA!","Aura de ki vermelho: dano dobrado, +50% de velocidade e inimigos em vermelho por 6s");
  updateHUD();
 }
 
@@ -7067,9 +7288,7 @@ function updateBot(b,dt){
   b.mesh.armL.rotation.x=-1.25+Math.sin(b.walkPhase)*.08;
   b.mesh.armR.rotation.x=-1.35-Math.sin(b.walkPhase)*.08;
  }
- var flash=b.flashT>0;
- if(flash&&!b._flashOn){b._flashOn=true;setBotEmissive(b,0x661111);}
- if(!flash&&b._flashOn){b._flashOn=false;setBotEmissive(b,0x000000);}
+ refreshEntEmissive(b);
 }
 var botMatCache={};
 function setBotEmissive(b,hex){
@@ -7211,7 +7430,7 @@ function resetMatch(){
  G._rankCounted=false;
  G.specYaw=null;G.specPitch=null;$("specBar").className="hud";$("cross").style.display="block";
  G.weapon=0;G.ads=false;G.reloading=0;
- G.timeLeft=isOnline()?240:180;G.elapsed=0;G.firing=false;G.aimTarget=null;
+ G.timeLeft=isOnline()?240:180;G.elapsed=0;G.firing=false;G.manualHeld=false;G.aimTarget=null;
  WEAPONS.forEach(function(w){w.ammo=w.mag;});
  weaponMeshes.forEach(function(m,i){m.visible=i===0;});
  muzzleFlash.position.set(0,.035,-1.06);
@@ -7519,7 +7738,7 @@ function pauseGame(on){
  $("pauseNote").style.display="none";
  $("btnRestart").style.display="";
  $("btnRestart").textContent="↻ REINICIAR PARTIDA";
- if(on&&G.state==="playing"){G.state="paused";document.body.classList.add("paused");G.firing=false;$("pauseScreen").classList.remove("hidden");
+ if(on&&G.state==="playing"){G.state="paused";document.body.classList.add("paused");G.firing=false;G.manualHeld=false;$("pauseScreen").classList.remove("hidden");
    if(document.exitPointerLock)document.exitPointerLock();}
  else if(!on&&G.state==="paused"){G.state="playing";document.body.classList.remove("paused");$("pauseScreen").classList.add("hidden");}
 }
@@ -7630,6 +7849,22 @@ bindBtn("btnAim",function(){toggleADS();});
 bindBtn("btnJump",function(){doJump();});
 bindBtn("btnInject",function(){useInjection();});
 bindBtn("btnPause",function(){pauseGame(true);});
+/* botão ATIRAR: segurar pra atirar (tiro automático desligado).
+   Captura o dedo pra continuar atirando enquanto o outro dedo mira. */
+(function(){
+ var el=$("btnFire");
+ function solta(){G.manualHeld=false;el.classList.remove("held");}
+ el.addEventListener("pointerdown",function(e){
+  e.preventDefault();e.stopPropagation();audio();
+  try{el.setPointerCapture(e.pointerId);}catch(err){}
+  el.classList.add("held");G.manualHeld=true;
+  if(G.state==="playing"&&G.player.alive&&
+     (!G.aimTarget||G.aimTarget.dist<=WEAPONS[G.weapon].range))
+   tryFire(G.aimTarget);
+ });
+ ["pointerup","pointercancel"].forEach(function(ev){
+  el.addEventListener(ev,solta);});
+})();
 $("weaponBar").addEventListener("pointerdown",function(e){
  var slot=e.target.closest(".slot");if(!slot)return;
  e.preventDefault();e.stopPropagation();audio();
@@ -10534,6 +10769,7 @@ function hostMessage(topic,msg){
   guest.targetPos.copy(alvo);guest.climbVis=!!msg.cl;
   guest.targetYaw=+msg.yaw||0;guest.pitch=clamp(+msg.pitch||0,-1.35,1.35);
   guest.weapon=clamp(msg.weapon|0,0,4);
+  guest.furyT=clamp(+msg.fu||0,0,FURY_TIME); /* aura de fúria do convidado */
  }
  else if(msg.t==="hit"){
   if(!NET.started||G.state!=="playing"||!guest.alive||!guest.inMatch)return;
@@ -10607,6 +10843,7 @@ function snapshotMsg(){
    down:!!G.player.downed,rp:+clamp((G.player.reviveT||0)/3,0,1).toFixed(2),
    rt:+Math.max(0,G.player.downed?G.player.downT:G.player.respawnT).toFixed(1),
    sh:+clamp(G.player.shieldT||0,0,SHIELD_TIME).toFixed(2),w:G.weapon,
+   fu:+clamp(G.player.furyT||0,0,FURY_TIME).toFixed(2),
    cl:G.player.climbVis?1:0}];
  participantRemotes().forEach(function(r){
   players.push({id:r.id,name:r.name,ci:r.colorIdx,pet:petWireOf(r.pet),
@@ -10618,6 +10855,7 @@ function snapshotMsg(){
    down:!!r.downed,rp:+clamp((r.reviveT||0)/3,0,1).toFixed(2),
    rt:+Math.max(0,r.downed?r.downT:r.respawnT).toFixed(1),
    sh:+clamp(r.shieldT||0,0,SHIELD_TIME).toFixed(2),w:r.weapon,
+   fu:+clamp(r.furyT||0,0,FURY_TIME).toFixed(2),
    cl:r.climbVis?1:0});
  });
  return {t:"snap",mid:NET.matchId,map:NET.map,gm:NET.gameMode,qt:NET.quadTeams,
@@ -10955,7 +11193,7 @@ function applySnapshot(msg){
     burst(p.pos.x,1.2,p.pos.z,20,0xffd60a,2.6,2.6,.6);
    }else if(!pl.alive&&wasAlive){
     /* morreu, morreu: assiste o companheiro vivo até o round acabar */
-    p.alive=false;p.hp=0;p.armor=0;p.shieldT=0;G.ads=false;G.firing=false;
+    p.alive=false;p.hp=0;p.armor=0;p.shieldT=0;p.furyT=0;G.ads=false;G.firing=false;G.manualHeld=false;
     G.specYaw=null;G.specPitch=null;
     $("scope").className="hud";$("cross").style.display="none";
     $("rangeWarn").className="hud";$("cross").classList.remove("lock");
@@ -11002,7 +11240,8 @@ function applySnapshot(msg){
    r.pet=petFromWire(pl.pet);
   if(typeof pl.ar==="number")r.armor=clamp(pl.ar,0,75);
   if(typeof pl.sh==="number")r.shieldT=clamp(pl.sh,0,SHIELD_TIME);
-  if(!r.alive){r.armor=0;r.shieldT=0;}
+  if(typeof pl.fu==="number")r.furyT=clamp(pl.fu,0,FURY_TIME);
+  if(!r.alive){r.armor=0;r.shieldT=0;r.furyT=0;}
   r.downed=false;r.revivePct=0;r.reviveT=0;
   r.respawnT=0;r.weapon=pl.w|0;r.climbVis=!!pl.cl;
   r.mesh.group.visible=r.alive;
@@ -11049,9 +11288,7 @@ function animateFighterMesh(ent,dt,moved){
   ent.mesh.armR.rotation.x=-1.35-Math.sin(ent.walkPhase)*.08*ent._swingAmp;
  }
  ent.flashT=Math.max(0,(ent.flashT||0)-dt);
- var flash=ent.flashT>0;
- if(flash&&!ent._flashOn){ent._flashOn=true;setBotEmissive(ent,0x661111);}
- if(!flash&&ent._flashOn){ent._flashOn=false;setBotEmissive(ent,0x000000);}
+ refreshEntEmissive(ent);
 }
 function updateRemoteVisuals(dt){
  remoteList().forEach(function(r){
@@ -11149,6 +11386,7 @@ function netTick(dt){
     toHost({t:"input",
      x:+G.player.pos.x.toFixed(2),y:+G.player.y.toFixed(2),z:+G.player.pos.z.toFixed(2),
      yaw:+G.player.yaw.toFixed(3),pitch:+G.player.pitch.toFixed(3),weapon:G.weapon,
+     fu:+clamp(G.player.furyT||0,0,FURY_TIME).toFixed(2),
      cl:G.player.climbVis?1:0});
    }
    if(NET.lastSnapAt&&now-NET.lastSnapAt>8000)
@@ -11517,6 +11755,16 @@ function toggleSound(){
  updateAmbient(0); /* rio da selva obedece o botão na hora */
 }
 $("btnSound").addEventListener("click",toggleSound);
+$("btnAutoFire").addEventListener("click",function(){
+ autoFire=!autoFire;
+ try{localStorage.setItem("ala_autofire",autoFire?"1":"0");}catch(e){}
+ syncAutoFire();audio();SFX.ui();
+});
+$("btnAimAssist").addEventListener("click",function(){
+ aimAssist=(aimAssist+1)%4;
+ try{localStorage.setItem("ala_aimassist",String(aimAssist));}catch(e){}
+ syncAimAssist();audio();SFX.ui();
+});
 $("sensRange").addEventListener("input",function(){
  G.sens=this.value/100;$("sensVal").textContent=this.value+"%";});
 
@@ -11746,6 +11994,7 @@ function step(dt){
  if(muzzleFlash.visible&&Math.random()<.75)muzzleFlash.visible=false;
  netTick(dt);
  updateShieldVisuals(dt);
+ updateFuryVisuals(dt);
 
  if(G.state==="menu"||G.state==="ended"||G.state==="intro"){
   G.elapsed+=dt;
@@ -11877,7 +12126,8 @@ function step(dt){
   if(mlen>1){mx/=mlen;mz/=mlen;mlen=1;}
   var sprint=(keys.ShiftLeft||keys.ShiftRight)&&mz<-.5;
   var speed=(p.crouch?3.1:(sprint?8.6:6.4))*(G.ads?.55:1)*
-    (PET_EQUIPPED==="robo"?1.12:1); /* buff do Robozinho */
+    (PET_EQUIPPED==="robo"?1.12:1)* /* buff do Robozinho */
+    (p.furyT>0?1.5:1); /* fúria: +50% de velocidade */
   var sin=Math.sin(p.yaw),cos=Math.cos(p.yaw);
   var vx=(-sin*-mz+cos*mx)*speed;
   var vz=(-cos*-mz-sin*mx)*speed;
@@ -11903,7 +12153,7 @@ function step(dt){
    p.pos.x+=(Lc.bx-p.pos.x)*Math.min(1,dt*14);
    p.pos.z+=(Lc.bz-p.pos.z)*Math.min(1,dt*14);
    var tw=-(mdx*Lc.nx+mdz*Lc.nz);
-   p.y+=tw*3.5*dt;p.vy=0;p.grounded=false;p.climbVis=true;
+   p.y+=tw*3.5*(p.furyT>0?1.5:1)*dt;p.vy=0;p.grounded=false;p.climbVis=true;
    if(mlen>.12)G.bobT+=dt*7;
    if(p.y>=Lc.top){p.pos.x=Lc.exitX;p.pos.z=Lc.exitZ;p.y=Lc.top;
     p.climb=null;p.climbVis=false;p.grounded=true;}
@@ -11934,19 +12184,28 @@ function step(dt){
  }
  /* tiro automático: mirou no inimigo dentro do alcance, atira sozinho */
  var wNow=WEAPONS[G.weapon];
+ applyAimAssist(dt); /* manual: gruda a mira no inimigo perto (automático: não faz nada) */
  G.aimTarget=p.alive?findAimTarget():null;
  var warn=$("rangeWarn");
  if(G.aimTarget&&G.aimTarget.dist>wNow.range){
   warn.className="hud on";
   setText("rangeMeters",Math.ceil(G.aimTarget.dist-wNow.range)+"M");
   $("cross").classList.remove("lock");
+  $("cross").classList.remove("assist");
  }else{
   warn.className="hud";
   $("cross").classList.toggle("lock",!!G.aimTarget);
-  if(G.aimTarget&&G.reloading<=0&&G.swapT<=0&&!NET.pausedOverlay)tryFire(G.aimTarget);
+  /* mira amarelinha: a assistência está grudando no inimigo */
+  $("cross").classList.toggle("assist",!!G.assistOn&&!G.aimTarget);
+  /* tiro automático ligado: atira sozinho ao mirar. Desligado: só
+     segurando o botão ATIRAR (ou o clique do mouse no computador).
+     FORA DE ALCANCE não gasta tiro em nenhum dos dois modos. */
+  var querAtirar=autoFire||G.manualHeld||G.firing;
+  if(G.aimTarget&&querAtirar&&G.reloading<=0&&G.swapT<=0&&!NET.pausedOverlay)
+   tryFire(G.aimTarget);
  }
- /* clique manual no computador continua valendo */
- if(G.firing&&p.alive&&!G.aimTarget&&!NET.pausedOverlay)tryFire(null);
+ /* segurando o ATIRAR sem alvo travado: atira pra frente da mira */
+ if((G.firing||G.manualHeld)&&p.alive&&!G.aimTarget&&!NET.pausedOverlay)tryFire(null);
  if(G.reloading>0){G.reloading-=dt;
   if(G.reloading<=0){WEAPONS[G.weapon].ammo=WEAPONS[G.weapon].mag;updateHUD();}}
  G.swapT=Math.max(0,G.swapT-dt);
