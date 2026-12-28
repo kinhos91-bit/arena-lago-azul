@@ -1,7 +1,7 @@
 {
   "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/v1.9.0/arena-lago-azul-v5.apk",
-  "build": 22,
+  "build": 23,
   "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
-  "novidades": "Dois mapas novos: Base Militar e Arena do Deserto.",
-  "versao": "1.13.0"
+  "novidades": "Renasce em lugar aleatorio e escadas nas casas para subir no telhado.",
+  "versao": "1.13.1"
 }

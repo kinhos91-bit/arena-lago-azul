@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.13.0";
-var ALA_BUILD=22;
+var ALA_VERSAO="1.13.1";
+var ALA_BUILD=23;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -2092,7 +2092,7 @@ body.quadMode #stage #rankBox{top:calc(124px*var(--ui))}
    <div class="modeCards">
     <div class="modeCard">
      <div class="modeName">🤖 VOCÊ CONTRA BOTS</div>
-     <div class="modeDesc">🏳️ 4 times, 2 por time com bots completando (8 no mapa).<br>Primeiro time a <b>20 abates</b> vence — morreu, renasce na base do seu time!</div>
+     <div class="modeDesc">🏳️ 4 times, 2 por time com bots completando (8 no mapa).<br>Primeiro time a <b>20 abates</b> vence — morreu, renasce em lugar aleatório!</div>
      <div class="mapLabel">DIFICULDADE</div>
      <div class="diffRow" id="diffRow">
       <button class="chip" data-diff="0">FÁCIL<small>bots tranquilos</small></button>
@@ -2386,8 +2386,8 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.13.0";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||22;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.13.1";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||23;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 window.addEventListener("error",function(e){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Erro: "+(e.message||e.type);}});
@@ -2397,8 +2397,8 @@ var rand=function(a,b){return a+Math.random()*(b-a);};
 var isTouch=("ontouchstart" in window)||(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
 if(isTouch)document.body.classList.add("touch");
 $("howto").innerHTML=isTouch
- ?"<b>Joystick esquerdo</b> anda · <b>arraste o dedo no meio da tela</b> pra mirar (botões ficam pequenos no canto direito)<br>O <b>tiro é automático</b>: mirou no inimigo dentro do alcance, atira sozinho!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br>Barra de baixo troca de arma · <b>3 granadas</b> · <b>1 smoke</b> · <b>seringa</b> no canto enche a vida (1 por partida).<br>Ao renascer e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Bastão</b> bate forte de perto · <b>☠</b> cheio = fúria com dano dobrado.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim."
- :"<b>WASD</b> anda · <b>mouse</b> mira (clique na tela pra travar)<br>O <b>tiro é automático</b>: mirou no inimigo dentro do alcance, atira sozinho!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br><b>1–5</b> armas · <b>botão direito</b> mira · <b>Espaço</b> pula · <b>Shift</b> corre<br><b>G</b> granada (3) · <b>H</b> smoke (1) · <b>F</b> injeção vida toda (1) · <b>Esc</b> pausa<br>Ao renascer e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim.";
+ ?"<b>Joystick esquerdo</b> anda · <b>arraste o dedo no meio da tela</b> pra mirar (botões ficam pequenos no canto direito)<br>O <b>tiro é automático</b>: mirou no inimigo dentro do alcance, atira sozinho!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br>Barra de baixo troca de arma · <b>3 granadas</b> · <b>1 smoke</b> · <b>seringa</b> no canto enche a vida (1 por partida).<br>Ao renascer (sempre em <b>lugar aleatório</b>, longe de inimigo) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>Bastão</b> bate forte de perto · <b>☠</b> cheio = fúria com dano dobrado.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim."
+ :"<b>WASD</b> anda · <b>mouse</b> mira (clique na tela pra travar)<br>O <b>tiro é automático</b>: mirou no inimigo dentro do alcance, atira sozinho!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br><b>1–5</b> armas · <b>botão direito</b> mira · <b>Espaço</b> pula · <b>Shift</b> corre<br><b>G</b> granada (3) · <b>H</b> smoke (1) · <b>F</b> injeção vida toda (1) · <b>Esc</b> pausa<br>Ao renascer (sempre em <b>lugar aleatório</b>, longe de inimigo) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim.";
 
 /* ============ ÁUDIO (sintetizado) ============ */
 var AC=null,soundOn=true;
@@ -2610,7 +2610,7 @@ var MAP_INFO={
 var selectedMap="selva"; /* mapa escolhido no menu / na criação da sala */
 /* ===== MODOS: classic = time contra bots · quad = 4 TIMES =====
    4 times de 2 (azul, vermelho, amarelo, verde), no máximo 8
-   lutadores com bots completando as vagas; renasce na base do time,
+   lutadores com bots completando as vagas; renasce em lugar aleatório,
    sem dano no próprio time; vence o time que atingir a meta de
    kills primeiro.
    Online, a separação é automática ao iniciar conforme quantas
@@ -2723,7 +2723,112 @@ function cyl(rt,rb,h,color,x,y,z,parent,seg){
  var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||10),mat(color));
  m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;(parent||worldParent||scene).add(m);return m;
 }
-function addCollider(x,z,w,d,h){buildColliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,h:h||4});}
+function addCollider(x,z,w,d,h,opt){
+ var c={minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,h:h||4};
+ if(opt){if(opt.y0)c.y0=opt.y0;if(opt.roofTop)c.roofTop=opt.roofTop;}
+ buildColliders.push(c);return c;
+}
+/* ===== ESCADAS + PLATAFORMAS (1.13.1) =====
+   Escada colada na casa/prédio: empurra o movimento contra a parede
+   pra subir e puxa pra fora pra descer; no topo sai na plataforma
+   (telhado, varanda de madeira ou topo do muro) e anda lá em cima.
+   Caixa baixa (caixote, contêiner, bloco rosado) também vira chão
+   quando pula em cima. Jogador e bots usam as mesmas escadas. */
+var PLATFORMS={vila:[],selva:[],base:[],deserto:[]};
+var LADDERS={vila:[],selva:[],base:[],deserto:[]};
+var AUTO_PLATFORMS={vila:[],selva:[],base:[],deserto:[]};
+var MAP_PARTS={vila:[],selva:[],base:[],deserto:[]};
+var buildMapKey="vila";
+function addPlatform(minX,maxX,minZ,maxZ,top){
+ var pl={minX:minX,maxX:maxX,minZ:minZ,maxZ:maxZ,top:top};
+ PLATFORMS[buildMapKey].push(pl);return pl;
+}
+function addPart(w,h,d,c,x,y,z,ry){
+ MAP_PARTS[buildMapKey].push({w:w,h:h,d:d,c:c,x:x,y:y,z:z,ry:ry||0});
+}
+/* escada na parede: (x,z) é o pé encostado na parede, (nx,nz)
+   aponta pra fora dela; exit é onde o lutador sai no topo */
+function addLadder(x,z,nx,nz,top,exitX,exitZ,plat,color){
+ var L={x:x,z:z,nx:nx,nz:nz,top:top,exitX:exitX,exitZ:exitZ,
+  plat:plat||null,bx:x+nx*.48,bz:z+nz*.48};
+ LADDERS[buildMapKey].push(L);
+ var tx=-nz,tz=nx,railC=color||0x6e5636;
+ [-0.42,0.42].forEach(function(o){
+  addPart(.13,top+.7,.13,railC,x+nx*.3+tx*o,(top+.7)/2,z+nz*.3+tz*o);});
+ for(var ry=.42;ry<top+.45;ry+=.46)
+  addPart(Math.abs(tx)>.5?1.0:.12,.11,Math.abs(tz)>.5?1.0:.12,0x9a7a4a,
+   x+nx*.3,ry,z+nz*.3);
+ return L;
+}
+/* varanda de madeira encostada na casa: wallSide é o lado grudado
+   na parede e ladderSide o lado onde a escada chega (vão no
+   guarda-corpo na ponta encostada na parede) */
+function addDeck(minX,maxX,minZ,maxZ,top,wallSide,ladderSide,color){
+ var cx=(minX+maxX)/2,cz=(minZ+maxZ)/2,w=maxX-minX,d=maxZ-minZ;
+ var wood=color||0x8a5f36,woodD=0x6b4423;
+ addPart(w,.24,d,wood,cx,top-.12,cz);
+ var alongX=w>=d,span=alongX?w:d,n=Math.floor(span/.62),i,o;
+ for(i=1;i<n;i++){o=-span/2+i*.62;
+  addPart(alongX?.07:w-.1,.05,alongX?d-.1:.07,woodD,
+   alongX?cx+o:cx,top+.015,alongX?cz:cz+o);}
+ [[minX+.3,minZ+.3],[maxX-.3,minZ+.3],[minX+.3,maxZ-.3],[maxX-.3,maxZ-.3]]
+ .forEach(function(pp){addPart(.26,top,.26,woodD,pp[0],top/2,pp[1]);});
+ function rail(x1,z1,x2,z2){
+  var len=Math.hypot(x2-x1,z2-z1);if(len<.35)return;
+  var horiz=Math.abs(z2-z1)<.01;
+  addPart(horiz?len:.12,.12,horiz?.12:len,wood,(x1+x2)/2,top+.92,(z1+z2)/2);
+  addPart(horiz?len:.1,.1,horiz?.1:len,wood,(x1+x2)/2,top+.5,(z1+z2)/2);
+  var posts=Math.max(2,Math.round(len/1.4));
+  for(var k=0;k<=posts;k++)
+   addPart(.13,.95,.13,woodD,x1+(x2-x1)*k/posts,top+.47,z1+(z2-z1)*k/posts);
+  addCollider((x1+x2)/2,(z1+z2)/2,horiz?len:.4,horiz?.4:len,top+.98,{y0:top});
+ }
+ var sides={n:[minX,minZ,maxX,minZ],s:[minX,maxZ,maxX,maxZ],
+  w:[minX,minZ,minX,maxZ],e:[maxX,minZ,maxX,maxZ]};
+ ['n','s','w','e'].forEach(function(sd){
+  if(sd===wallSide)return;
+  var sg=sides[sd],x1=sg[0],z1=sg[1],x2=sg[2],z2=sg[3];
+  if(sd===ladderSide){
+   var len=Math.hypot(x2-x1,z2-z1),ux=(x2-x1)/len,uz=(z2-z1)/len;
+   var nearFirst=(wallSide==='n'&&z1<z2)||(wallSide==='s'&&z1>z2)||
+    (wallSide==='w'&&x1<x2)||(wallSide==='e'&&x1>x2);
+   if(nearFirst){x1+=ux*1.5;z1+=uz*1.5;}else{x2-=ux*1.5;z2-=uz*1.5;}
+  }
+  rail(x1,z1,x2,z2);
+ });
+ return addPlatform(minX,maxX,minZ,maxZ,top);
+}
+function buildMapParts(group,key){
+ var list=MAP_PARTS[key];if(!list.length)return;
+ var m=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),
+  new THREE.MeshStandardMaterial({roughness:.9,metalness:.02}),list.length);
+ var o=new THREE.Object3D(),col=new THREE.Color();
+ list.forEach(function(it,i){
+  o.position.set(it.x,it.y,it.z);o.rotation.set(0,it.ry,0);
+  o.scale.set(it.w,it.h,it.d);o.updateMatrix();
+  m.setMatrixAt(i,o.matrix);m.setColorAt(i,col.setHex(it.c));});
+ m.castShadow=true;m.receiveShadow=true;group.add(m);
+}
+/* chão na altura dos pés: telhado/varanda/muro/caixa, ou o solo */
+function groundHeightAt(x,z,feetY){
+ var g=0,i,pl,list=PLATFORMS[currentMap];
+ for(i=0;i<list.length;i++){pl=list[i];
+  if(pl.top>g&&pl.top<=feetY+.55&&x>=pl.minX&&x<=pl.maxX&&
+     z>=pl.minZ&&z<=pl.maxZ)g=pl.top;}
+ list=AUTO_PLATFORMS[currentMap];
+ for(i=0;i<list.length;i++){pl=list[i];
+  if(pl.top>g&&pl.top<=feetY+.55&&x>=pl.minX&&x<=pl.maxX&&
+     z>=pl.minZ&&z<=pl.maxZ)g=pl.top;}
+ return g;
+}
+/* gravidade com chão alto: cai do telhado, pousa em caixa/varanda */
+function applyGravity(ent,dt,grav){
+ var prevY=ent.y;
+ ent.vy-=grav*dt;ent.y+=ent.vy*dt;
+ var g=groundHeightAt(ent.pos.x,ent.pos.z,Math.max(prevY,ent.y));
+ if(ent.y<=g){ent.y=g;ent.vy=0;ent.grounded=true;}
+ else ent.grounded=false;
+}
 
 var ARENA=46; /* meio-lado jogável */
 /* chão */
@@ -2799,6 +2904,18 @@ H(-14,-38,12,9,6,0);H(14,-38,12,9,5.5,0);H(-14,38,12,9,5.5,0);H(14,38,12,9,6.5,0
 H(-38,-14,9,11,6,Math.PI/2);H(38,-14,9,11,5.5,Math.PI/2);H(-38,14,9,11,5.5,Math.PI/2);H(38,14,9,11,6,Math.PI/2);
 H(-38,-38,10,10,7,0);H(38,-38,10,10,6,0);H(-38,38,10,10,6,0);H(38,38,10,10,7,0);
 H(0,-40,13,8,6,0);H(0,40,13,8,6,0);H(-40,0,8,13,6,Math.PI/2);H(40,0,8,13,6,Math.PI/2);
+/* varanda de madeira com escada colada na parede das casas:
+   sobe pra atirar de cima, desce pela mesma escada */
+function vilaDeck(hx,hz,h,face){
+ var nz=face==='s'?1:-1,wallZ=hz+nz*4.5,top=h-.35;
+ var minZ=face==='s'?wallZ:wallZ-2.1,maxZ=face==='s'?wallZ+2.1:wallZ;
+ var plat=addDeck(hx-1.2,hx+3.8,minZ,maxZ,top,face==='s'?'n':'s','w');
+ addLadder(hx-2.6,wallZ,0,nz,top,hx-.7,wallZ+nz*.75,plat);
+}
+vilaDeck(-14,-14,5.5,'s');vilaDeck(14,-14,6.5,'s');
+vilaDeck(-14,14,6,'n');vilaDeck(14,14,5.5,'n');
+vilaDeck(-14,-38,6,'s');vilaDeck(14,-38,5.5,'s');
+vilaDeck(-14,38,5.5,'n');vilaDeck(14,38,6.5,'n');
 
 /* torii vermelho no centro-norte da praça */
 (function(){
@@ -2907,7 +3024,7 @@ function navGridFor(id,cols){
  for(var j=0;j<n;j++)for(var i=0;i<n;i++){
   var x=min+i*cell+cell/2,z=min+j*cell+cell/2;
   for(var k=0;k<cols.length;k++){var c=cols[k];
-   if(x>c.minX-.8&&x<c.maxX+.8&&z>c.minZ-.8&&z<c.maxZ+.8){
+   if(!(c.y0>2)&&x>c.minX-.8&&x<c.maxX+.8&&z>c.minZ-.8&&z<c.maxZ+.8){
     blocked[j*n+i]=1;break;}}
  }
  NAV_GRIDS[id]={n:n,cell:cell,min:min,blocked:blocked,cols:cols};
@@ -2920,6 +3037,7 @@ function segClearNav(x1,z1,x2,z2,cols){
  for(var s=1;s<steps;s++){
   var t=s/steps,x=x1+(x2-x1)*t,z=z1+(z2-z1)*t;
   for(var k=0;k<cols.length;k++){var c=cols[k];
+   if(c.y0>2)continue;
    if(c.maxX<loX||c.minX>hiX||c.maxZ<loZ||c.minZ>hiZ)continue;
    if(x>c.minX-.62&&x<c.maxX+.62&&z>c.minZ-.62&&z<c.maxZ+.62)return false;}
  }
@@ -3061,7 +3179,7 @@ function navPoint(pos,target,bot){
  return nav.path[nav.i];
 }
 (function buildJungle(){
- worldParent=jungleGroup;buildColliders=collidersSelva;
+ worldParent=jungleGroup;buildColliders=collidersSelva;buildMapKey="selva";
  var greens=[0x2e7d32,0x388e3c,0x43a047,0x1b5e20,0x558b2f,0x33691e];
  function pick(a){return a[Math.floor(Math.random()*a.length)];}
  function inRiver(x,z,pad){return z>RIVER.zMin-(pad||0)&&z<RIVER.zMax+(pad||0);}
@@ -3302,6 +3420,13 @@ function navPoint(pos,target,bot){
  }
  hut(-27,-22,9,7,0xa9743f);
  hut(28,32,8,6.5,0x9c6a36);
+/* varanda alta com escada colada na parede das cabanas */
+(function(){
+ var p1=addDeck(-22.1,-20.0,-24.5,-19.5,4.0,'w','s',0x7a5230);
+ addLadder(-22.1,-18.6,1,0,4.0,-21.5,-20.1,p1,0x5d3d22);
+ var p2=addDeck(32.4,34.5,29.5,34.5,4.0,'e','s',0x7a5230);
+ addLadder(32.4,28.6,1,0,4.0,33.0,30.1,p2,0x5d3d22);
+})();
  fence(-27,-13.8,7,0);fence(21,32,7,Math.PI/2);
  crate(-20.5,-17.5,1.5,.3);crate(-20.5,-15.8,1.1,-.2);barrel(-33,-16.5,0x2a9d8f);
  crate(22.5,27.5,1.4,-.3);barrel(33.5,27,0xe63946);
@@ -3332,7 +3457,7 @@ function navPoint(pos,target,bot){
   new THREE.MeshBasicMaterial({color:0xffd9a0,fog:false,transparent:true,opacity:.95}));
  sunDisc.position.set(-105,36,42);sunDisc.lookAt(0,6,0);jungleGroup.add(sunDisc);
  buildJungleLife(anchors,palmTops);
- worldParent=null;buildColliders=collidersVila;
+ worldParent=null;buildColliders=collidersVila;buildMapKey="vila";
 })();
 
 /* ---- vida ambiente da selva ---- */
@@ -3763,7 +3888,7 @@ function addRotatedCollider(x,z,len,dep,h,ry){
 
 /* ---------- MAPA 3: BASE MILITAR ---------- */
 (function buildBase(){
- worldParent=baseGroup;buildColliders=collidersBase;
+ worldParent=baseGroup;buildColliders=collidersBase;buildMapKey="base";
  var I=makeInstancer(baseGroup);
  var CONC=0xcfc8b8,BEIGE=0xdcc7a2,GRAY=0x9aa0a6,DARK=0x2e4356;
  /* chão: areia ao fundo + laje de concreto da base */
@@ -3837,7 +3962,40 @@ function addRotatedCollider(x,z,len,dep,h,ry){
    I.box(1.55,2.6,.24,0x4a4238,bx,1.3,bz+d/2+.08);
    I.box(2.3,.22,1.1,0xb9b2a2,bx,.11,bz+d/2+.65);
   }
-  addCollider(bx,bz,w,d,h+1.1);
+  var roofTop=h+.53;
+  addCollider(bx,bz,w,d,h+1.1,{roofTop:roofTop});
+  var plat=addPlatform(bx-w/2+.1,bx+w/2-.1,bz-d/2+.1,bz+d/2-.1,roofTop);
+  /* parapeito com colisão (vão onde a escada chega) e a tralha do
+     teto também barra o passo lá em cima */
+  var lad=opt.ladder||null;
+  function parapet(x1,z1,x2,z2,face){
+   var horiz=z1===z2;
+   function seg(ax,az,bx2,bz2){
+    var len=Math.hypot(bx2-ax,bz2-az);if(len<.35)return;
+    addCollider((ax+bx2)/2,(az+bz2)/2,horiz?len:.45,horiz?.45:len,
+     roofTop+.75,{y0:roofTop});}
+   if(lad&&lad.face===face){
+    var c=horiz?bx+lad.off:bz+lad.off;
+    if(horiz){seg(x1,z1,c-.85,z1);seg(c+.85,z1,x2,z1);}
+    else{seg(x1,z1,x1,c-.85);seg(x1,c+.85,x1,z2);}
+   }else seg(x1,z1,x2,z2);
+  }
+  parapet(bx-w/2+.2,bz-d/2+.2,bx+w/2-.2,bz-d/2+.2,'n');
+  parapet(bx-w/2+.2,bz+d/2-.2,bx+w/2-.2,bz+d/2-.2,'s');
+  parapet(bx-w/2+.2,bz-d/2+.2,bx-w/2+.2,bz+d/2-.2,'w');
+  parapet(bx+w/2-.2,bz-d/2+.2,bx+w/2-.2,bz+d/2-.2,'e');
+  addCollider(bx-w/4,bz-d/5,1.9,1.4,roofTop+1.05,{y0:roofTop});
+  addCollider(bx+w/4,bz+d/5,1.15,1.15,roofTop+1.1,{y0:roofTop});
+  if(opt.roofCrates)[[-.3,-.28],[.05,-.3],[-.12,.05]].forEach(function(o){
+   addCollider(bx+o[0]*w,bz+o[1]*d,1.25,1.25,roofTop+1.25,{y0:roofTop});});
+  if(lad){
+   var lx,lz,nx=0,nz=0;
+   if(lad.face==='s'){lx=bx+lad.off;lz=bz+d/2;nz=1;}
+   else if(lad.face==='n'){lx=bx+lad.off;lz=bz-d/2;nz=-1;}
+   else if(lad.face==='e'){lx=bx+w/2;lz=bz+lad.off;nx=1;}
+   else{lx=bx-w/2;lz=bz+lad.off;nx=-1;}
+   addLadder(lx,lz,nx,nz,roofTop,lx-nx*1.25,lz-nz*1.25,plat,0x555c63);
+  }
  }
  /* galpão grande noroeste, telhado inclinado cinza-azulado */
  (function warehouse(){
@@ -3861,21 +4019,16 @@ function addRotatedCollider(x,z,len,dep,h,ry){
    I.box(.18,1.3,2,DARK,bx-w/2-.06,3.6,bz-6+k3*4);}
   I.box(1.7,2.7,.22,0x4a4238,bx+12.4,1.35,bz+d/2+.08);
   addCollider(bx,bz,w,d,h+3.4);
+  var wplat=addDeck(-24.5,-19.5,bz+d/2,bz+d/2+2.1,h-.35,'n','w',0x7a6a52);
+  addLadder(-25.9,bz+d/2,0,1,h-.35,-23.9,bz+d/2+.75,wplat,0x555c63);
  })();
- milBuilding(16,-32,13,11,9,0xb08a84,{floors:3,roofCrates:true,antenna:true});
- milBuilding(34,-32,13,11,7,0xe8e2d4,{floors:2});
- milBuilding(36,-13,11,13,11,0xeee7d8,{floors:3,antenna:true});
- milBuilding(20,-16,11,10,6.2,0xe3ddd0,{floors:2,roofCrates:true});
- milBuilding(-4,-4,12,10,6.4,0xe9e4da,{floors:2,roofCrates:true});
- milBuilding(-18,19,17,13,7,0x7e93a8,{floors:2,roofCrates:true});
- milBuilding(29,12,9,7,3.7,0xd9d2c0,{floors:1});
- /* escada externa no prédio branco do nordeste (referência) */
- (function ladder(){
-  var lx=27.2,lz=-16;
-  I.box(.14,6.4,.14,0x6e6350,lx,3.2,lz-.55);
-  I.box(.14,6.4,.14,0x6e6350,lx,3.2,lz+.55);
-  for(var s=0;s<13;s++)I.box(.12,.12,1.2,0x857a63,lx,.45+s*.48,lz);
- })();
+ milBuilding(16,-32,13,11,9,0xb08a84,{floors:3,roofCrates:true,antenna:true,ladder:{face:'s',off:-4.5}});
+ milBuilding(34,-32,13,11,7,0xe8e2d4,{floors:2,ladder:{face:'s',off:-4}});
+ milBuilding(36,-13,11,13,11,0xeee7d8,{floors:3,antenna:true,ladder:{face:'w',off:0}});
+ milBuilding(20,-16,11,10,6.2,0xe3ddd0,{floors:2,roofCrates:true,ladder:{face:'e',off:0}});
+ milBuilding(-4,-4,12,10,6.4,0xe9e4da,{floors:2,roofCrates:true,ladder:{face:'s',off:-4}});
+ milBuilding(-18,19,17,13,7,0x7e93a8,{floors:2,roofCrates:true,ladder:{face:'e',off:0}});
+ milBuilding(29,12,9,7,3.7,0xd9d2c0,{floors:1,ladder:{face:'n',off:-3}});
  /* contêiner azul/vermelho com nervuras e portas na ponta */
  function container(cx,cz,color,ry){
   var len=6.2,dep=2.5,h=2.6,cos=Math.cos(ry),sin=Math.sin(ry);
@@ -3901,6 +4054,17 @@ function addRotatedCollider(x,z,len,dep,h,ry){
  container(15,31,0x1f7fc4,-.35);
  container(20,24,0xd63a2e,0);
  container(-34,30,0x1f7fc4,.25);
+ /* escada na ponta de alguns contêineres: atira de cima deles */
+ (function(){
+  var c1=addPlatform(7.9,14.1,-8.25,-5.75,2.8);
+  addLadder(14.1,-7,1,0,2.8,12.9,-7,c1,0x555c63);
+  var c2=addPlatform(-3.1,3.1,-26.25,-23.75,2.8);
+  addLadder(-3.1,-25,-1,0,2.8,-1.9,-25,c2,0x555c63);
+  var c3=addPlatform(16.9,23.1,22.75,25.25,2.8);
+  addLadder(20,25.25,0,1,2.8,20,24,c3,0x555c63);
+  var c4=addPlatform(-6.25,-3.75,13.9,20.1,2.8);
+  addLadder(-5,20.1,0,1,2.8,-5,18.9,c4,0x555c63);
+ })();
  /* tenda branca arredondada (meio cilindro deitado) */
  function tent(tx,tz,len,ry){
   var r=3.1,g=new THREE.Group();
@@ -3992,8 +4156,14 @@ function addRotatedCollider(x,z,len,dep,h,ry){
   var cap=new THREE.Mesh(new THREE.ConeGeometry(3.1,1.7,4),mat(0x6b7a52,.9));
   cap.position.set(tx,7.9,tz);cap.rotation.y=Math.PI/4;
   cap.castShadow=true;baseGroup.add(cap);
-  for(var s=0;s<10;s++)I.box(1,.1,.12,0x857a63,tx-1.95,.5+s*.52,tz);
-  addCollider(tx,tz,3.2,3.2,7);
+  addCollider(tx,tz,3.2,3.2,7,{roofTop:5.65});
+  var tplat=addPlatform(tx-1.7,tx+1.7,tz-1.7,tz+1.7,5.65);
+  addCollider(tx,tz-1.7,3.6,.4,6.55,{y0:5.65});
+  addCollider(tx,tz+1.7,3.6,.4,6.55,{y0:5.65});
+  addCollider(tx+1.7,tz,.4,3.6,6.55,{y0:5.65});
+  addCollider(tx-1.7,tz-1.25,.4,1.1,6.55,{y0:5.65});
+  addCollider(tx-1.7,tz+1.25,.4,1.1,6.55,{y0:5.65});
+  addLadder(tx-1.6,tz,-1,0,5.65,tx-.7,tz,tplat,0x6e5636);
  })();
  /* postes de luz + mastro com bandeira */
  [[-38,-38],[38,-38],[-38,38],[38,38],[0,-13],[-13,0]].forEach(function(pp){
@@ -4015,12 +4185,12 @@ function addRotatedCollider(x,z,len,dep,h,ry){
   baseGroup.add(mesa);
  }
  I.build();
- worldParent=null;buildColliders=collidersVila;
+ worldParent=null;buildColliders=collidersVila;buildMapKey="vila";
 })();
 
 /* ---------- MAPA 4: ARENA DO DESERTO ---------- */
 (function buildDesert(){
- worldParent=desertGroup;buildColliders=collidersDeserto;
+ worldParent=desertGroup;buildColliders=collidersDeserto;buildMapKey="deserto";
  var I=makeInstancer(desertGroup);
  var WALL=0x8b9096,WALLTOP=0xa7adb3,WALLBASE=0x6e747b;
  var PINKS=[0xd8b7a8,0xcfa593,0xe0c0ae,0xc79b87];
@@ -4101,6 +4271,17 @@ function addRotatedCollider(x,z,len,dep,h,ry){
  desertWall(36,-32,44,-32,{});
  desertWall(-44,32,-36,32,{});
  desertWall(32,36,32,44,{});
+ /* escada pros muros do meio: sobe e anda por cima da parede */
+ (function(){
+  var pN=addPlatform(-8,8,-22.5,-21.5,3.7);
+  addLadder(-4,-22.4,0,-1,3.7,-4,-22,pN,0x6e5636);
+  var pS=addPlatform(-8,8,21.5,22.5,3.7);
+  addLadder(4,22.4,0,1,3.7,4,22,pS,0x6e5636);
+  var pW=addPlatform(-22.5,-21.5,-8,8,3.7);
+  addLadder(-22.4,-4,-1,0,3.7,-22,-4,pW,0x6e5636);
+  var pE=addPlatform(21.5,22.5,-8,8,3.7);
+  addLadder(22.4,4,1,0,3.7,22,4,pE,0x6e5636);
+ })();
  /* bloco rosado de cobertura (reto ou em L, baixo ou empilhado) */
  function pinkBlock(px,pz,w,d,h,ry){
   var c=PINKS[Math.floor(Math.random()*PINKS.length)];
@@ -4188,7 +4369,25 @@ function addRotatedCollider(x,z,len,dep,h,ry){
    gr.scale.y=.75;desertGroup.add(gr);}
  });
  I.build();
- worldParent=null;buildColliders=collidersVila;
+ worldParent=null;buildColliders=collidersVila;buildMapKey="vila";
+})();
+/* caixa baixa vira chão (pula em cima de caixote, contêiner,
+   bloco rosado, pedra) e as escadas/varandas entram instanciadas */
+(function(){
+ var byMap={vila:collidersVila,selva:collidersSelva,
+  base:collidersBase,deserto:collidersDeserto};
+ Object.keys(byMap).forEach(function(k){
+  byMap[k].forEach(function(c){
+   var w=c.maxX-c.minX,d=c.maxZ-c.minZ;
+   if(c.y0||c.roofTop)return;
+   if(c.h<.85||c.h>3.4)return;
+   if(Math.min(w,d)<1.05||Math.max(w,d)>14)return;
+   AUTO_PLATFORMS[k].push({minX:c.minX,maxX:c.maxX,
+    minZ:c.minZ,maxZ:c.maxZ,top:c.h});
+  });
+ });
+ buildMapParts(villageGroup,"vila");buildMapParts(jungleGroup,"selva");
+ buildMapParts(baseGroup,"base");buildMapParts(desertGroup,"deserto");
 })();
 /* troca de mapa: visual, colisões, nascimentos e rotas dos bots */
 function updateMapUI(){
@@ -5221,10 +5420,16 @@ for(var gi=0;gi<6;gi++){
  grenades.push({mesh:gm2,vel:new THREE.Vector3(),life:0,active:false,fromPlayer:true,kind:'gren',owner:null,visualOnly:false});
 }
 
-/* colisão círculo × caixas */
-function collide(pos,radius){
+/* colisão círculo × caixas, com a altura dos pés: quem está em
+   cima da caixa/telhado não é empurrado, e por baixo da varanda
+   (colisão que só existe lá em cima) passa livre */
+function collide(pos,radius,feetY){
+ feetY=feetY||0;
  pos.x=clamp(pos.x,-ARENA,ARENA);pos.z=clamp(pos.z,-ARENA,ARENA);
  for(var i=0;i<colliders.length;i++){var c=colliders[i];
+  if(c.y0&&feetY+1.65<=c.y0)continue;
+  var topC=c.roofTop!==undefined?c.roofTop:c.h;
+  if(c.h>.8&&feetY>=topC-.55)continue;
   var nx=clamp(pos.x,c.minX,c.maxX),nz=clamp(pos.z,c.minZ,c.maxZ);
   var dx=pos.x-nx,dz=pos.z-nz,d2=dx*dx+dz*dz;
   if(d2<radius*radius){
@@ -5243,7 +5448,7 @@ function rayBoxes(origin,dir,maxDist){
  var best=maxDist;
  for(var i=0;i<colliders.length;i++){var c=colliders[i];
   var tmin=0,tmax=best,ok=true;
-  var mins=[c.minX,0,c.minZ],maxs=[c.maxX,c.h,c.maxZ];
+  var mins=[c.minX,c.y0||0,c.minZ],maxs=[c.maxX,c.h,c.maxZ];
   var o=[origin.x,origin.y,origin.z],d=[dir.x,dir.y,dir.z];
   for(var a=0;a<3;a++){
    if(Math.abs(d[a])<1e-8){if(o[a]<mins[a]||o[a]>maxs[a]){ok=false;break;}}
@@ -5514,6 +5719,7 @@ function damagePlayer(dmg,attacker){
  SFX.hurt();
   if(p.hp<=0){
    p.hp=0;p.armor=0;p.alive=false;p.shieldT=0;p.deaths++;G.ads=false;$("scope").className="hud";
+   p.climb=null;p.climbVis=false;
    $("rangeWarn").className="hud";$("cross").classList.remove("lock");
    p.downed=false;p.downT=0;p.reviveT=0;
    creditKill(attacker,isOnline()?p.name:"VOCÊ",false,"▸");
@@ -5528,9 +5734,9 @@ function damagePlayer(dmg,attacker){
    }else{
     p.respawnT=3;$("cross").style.display="block";
     $("respawn").className="hud on";
-    setText("respawnSub","Renasce na base do time "+TEAMS[p.team].name+" em 3…");
+    setText("respawnSub","Renasce em lugar aleatório em 3…");
    }
-  burst(p.pos.x,1.3,p.pos.z,30,0xffd60a,4,3,.8);
+  burst(p.pos.x,1.3+p.y,p.pos.z,30,0xffd60a,4,3,.8);
   if(!isGuest())checkEnd();
   if(isHost())forceSnapshot();
  }
@@ -5801,6 +6007,20 @@ function botPickTarget(b){
  var j=(currentMap==="base"||currentMap==="deserto")?1.6:3;
  b.target.set(wp[0]+rand(-j,j),0,wp[1]+rand(-j,j));
  b._nav=null;
+ /* de vez em quando o bot sobe a escada pra atirar do telhado */
+ if(!b.roofTrip&&!b.climb&&b.y<.4&&typeof G!=="undefined"&&
+    G.state==="playing"&&Math.random()<.24){
+  var lads=LADDERS[currentMap];
+  if(lads.length)b.roofTrip={lad:lads[Math.floor(Math.random()*lads.length)],
+   phase:"go",t:0,stay:0,tx:0,tz:0};
+ }
+}
+function botRoofPoint(b){
+ var tr=b.roofTrip,pl=tr.lad.plat;
+ if(!pl){tr.tx=tr.lad.exitX;tr.tz=tr.lad.exitZ;return;}
+ var mx=Math.min(.85,Math.max(.1,(pl.maxX-pl.minX)/2-.2));
+ var mz=Math.min(.85,Math.max(.1,(pl.maxZ-pl.minZ)/2-.2));
+ tr.tx=rand(pl.minX+mx,pl.maxX-mx);tr.tz=rand(pl.minZ+mz,pl.maxZ-mz);
 }
 function botShootAt(b,targetPos,victimKind,victimEnt){
  if(shielded(b))return; /* no domo o bot não atira */
@@ -5829,6 +6049,7 @@ function botShootAt(b,targetPos,victimKind,victimEnt){
 function updateBot(b,dt){
  if(!b.active){b.mesh.group.visible=false;b.tag.style.display="none";return;}
  if(!b.alive){
+  b.climb=null;b.climbVis=false;b.roofTrip=null;
   if(!isOnline()){ /* solo renasce; online só no próximo round */
    b.respawnT-=dt;
    if(b.respawnT<=0&&G.state==="playing")respawnBot(b);
@@ -5865,7 +6086,8 @@ function updateBot(b,dt){
  /* travado num tronco/pedra/cabana? escolhe outra rota */
  b.stuckT=(b.stuckT||0)+dt;
  if(b.stuckT>2.5){b.stuckT=0;
-  if(b._lastX!==undefined&&Math.hypot(b.pos.x-b._lastX,b.pos.z-b._lastZ)<.8)
+  if(!b.roofTrip&&!b.climb&&b._lastX!==undefined&&
+     Math.hypot(b.pos.x-b._lastX,b.pos.z-b._lastZ)<.8)
    botPickTarget(b);
   b._lastX=b.pos.x;b._lastZ=b.pos.z;}
  b.thinkT-=dt;
@@ -5909,26 +6131,88 @@ function updateBot(b,dt){
   while(dy2>Math.PI)dy2-=Math.PI*2;while(dy2<-Math.PI)dy2+=Math.PI*2;
   b.yaw+=clamp(dy2,-3.2*dt,3.2*dt);
  }
+ /* escada: o bot vai até o pé, sobe, passeia/atira lá de cima e
+    desce pela mesma escada; se cair do telhado, volta ao normal */
+ var tripMove=null;
+ if(b.roofTrip){
+  var tr=b.roofTrip,Ld=tr.lad;tr.t+=dt;
+  if((humanEnt||foe)&&(tr.phase==="go"||tr.phase==="toExit")){
+   if(tr.phase==="go")b.roofTrip=null;
+   else{tr.phase="roof";tr.stay=Math.max(tr.stay,3);}
+  }
+  if(b.roofTrip){
+   if(tr.t>16&&tr.phase!=="roof"){b.roofTrip=null;b.climb=null;b.climbVis=false;}
+   else if(tr.phase==="go"){
+    tripMove={x:Ld.x+Ld.nx*1.5,z:Ld.z+Ld.nz*1.5};
+    if(Math.hypot(b.pos.x-tripMove.x,b.pos.z-tripMove.z)<.95){
+     tr.phase="up";b.climb=Ld;tr.t=0;}
+   }else if(tr.phase==="up"||tr.phase==="down"){
+    b.pos.x+=(Ld.bx-b.pos.x)*Math.min(1,dt*12);
+    b.pos.z+=(Ld.bz-b.pos.z)*Math.min(1,dt*12);
+    b.y+=(tr.phase==="up"?3.1:-3.1)*dt;
+    b.vy=0;b.climbVis=true;b.walkPhase+=dt*7;
+    b.yaw=Math.atan2(-Ld.nx,-Ld.nz);
+    if(tr.phase==="up"&&b.y>=Ld.top){
+     b.pos.x=Ld.exitX;b.pos.z=Ld.exitZ;b.y=Ld.top;
+     b.climb=null;b.climbVis=false;b.grounded=true;
+     tr.phase="roof";tr.t=0;tr.stay=rand(5,10);botRoofPoint(b);
+    }else if(tr.phase==="down"&&b.y<=0){
+     b.y=0;b.climb=null;b.climbVis=false;b.grounded=true;
+     b.pos.x=Ld.x+Ld.nx*1.5;b.pos.z=Ld.z+Ld.nz*1.5;b.roofTrip=null;
+     botPickTarget(b);
+    }
+    tripMove="climb";
+   }else if(tr.phase==="roof"){
+    if(b.y<Ld.top-2)b.roofTrip=null; /* caiu do telhado */
+    else if(humanEnt||foe)tripMove=null; /* combate manda: atira de cima */
+    else{
+     tr.stay-=dt;
+     if(tr.stay<=0){tr.phase="toExit";tr.t=0;}
+     else{
+      if(Math.hypot(b.pos.x-tr.tx,b.pos.z-tr.tz)<.8)botRoofPoint(b);
+      tripMove={x:tr.tx,z:tr.tz};
+     }
+    }
+   }else if(tr.phase==="toExit"){
+    tripMove={x:Ld.exitX,z:Ld.exitZ};
+    if(Math.hypot(b.pos.x-Ld.exitX,b.pos.z-Ld.exitZ)<.55){
+     tr.phase="down";b.climb=Ld;b.y=Ld.top-.02;tr.t=0;}
+   }
+  }
+ }
+ if(tripMove&&tripMove!=="climb"){
+  moveTarget=new THREE.Vector3(tripMove.x,0,tripMove.z);
+  var desT=Math.atan2(tripMove.x-b.pos.x,tripMove.z-b.pos.z);
+  var dyT=desT-b.yaw;
+  while(dyT>Math.PI)dyT-=Math.PI*2;while(dyT<-Math.PI)dyT+=Math.PI*2;
+  b.yaw+=clamp(dyT,-4*dt,4*dt);
+ }else if(tripMove==="climb")moveTarget=null;
  if(moveTarget){
   var dx=moveTarget.x-b.pos.x,dz=moveTarget.z-b.pos.z;
   var len=Math.hypot(dx,dz);
   if(len>.4){
    var vx=dx/len*moveSpeed,vz=dz/len*moveSpeed;
    b.pos.x+=vx*dt;b.pos.z+=vz*dt;
-   collide(b.pos,.55);
+   collide(b.pos,.55,b.y);
    b.walkPhase+=dt*moveSpeed*2.1;
   }
  }
  /* pulo ocasional em combate */
- if((humanEnt||foe)&&b.y===0&&Math.random()<dt*.25)b.vy=5.2;
- if(b.y>0||b.vy>0){b.vy-=16*dt;b.y=Math.max(0,b.y+b.vy*dt);if(b.y===0)b.vy=0;}
+ if((humanEnt||foe)&&b.grounded&&!b.climb&&Math.random()<dt*.25){
+  b.vy=5.2;b.grounded=false;}
+ if(!b.climb)applyGravity(b,dt,16);
  var g=b.mesh.group;
  g.position.set(b.pos.x,b.y+Math.abs(Math.sin(b.walkPhase))*.06,b.pos.z);
  g.rotation.y=b.yaw;
  var swing=Math.sin(b.walkPhase)*.65;
  b.mesh.legL.rotation.x=swing;b.mesh.legR.rotation.x=-swing;
- b.mesh.armL.rotation.x=-1.25+Math.sin(b.walkPhase)*.08;
- b.mesh.armR.rotation.x=-1.35-Math.sin(b.walkPhase)*.08;
+ if(b.climbVis){
+  b.mesh.armL.rotation.x=-2.7+Math.sin(b.walkPhase*1.6)*.5;
+  b.mesh.armR.rotation.x=-2.7-Math.sin(b.walkPhase*1.6)*.5;
+ }else{
+  b.mesh.armL.rotation.x=-1.25+Math.sin(b.walkPhase)*.08;
+  b.mesh.armR.rotation.x=-1.35-Math.sin(b.walkPhase)*.08;
+ }
  var flash=b.flashT>0;
  g.traverse(function(o){if(o.isMesh&&o.material&&o.material.emissive){
    o.material=o.material;}});
@@ -5943,50 +6227,75 @@ function setBotEmissive(b,hex){
    o.material.emissive.setHex(hex);
   }});
 }
-function pickSpawnFar(){
- var s=SPAWNS[Math.floor(Math.random()*SPAWNS.length)];
- for(var i=0;i<8;i++){
-  var ok=Math.hypot(s[0]-G.player.pos.x,s[1]-G.player.pos.z)>=14;
-  remoteList().forEach(function(r){if(r.alive&&Math.hypot(s[0]-r.pos.x,s[1]-r.pos.z)<14)ok=false;});
-  if(ok)break;
-  s=SPAWNS[Math.floor(Math.random()*SPAWNS.length)];
- }
- return s;
+/* renascer em lugar aleatório seguro do mapa: sorteia vários
+   pontos (nascimentos, rotas e pontos livres), descarta os que
+   caem dentro de parede/caixa/rio e prefere os longe de inimigo */
+function spawnPointSafe(x,z){
+ if(Math.abs(x)>ARENA-2||Math.abs(z)>ARENA-2)return false;
+ for(var i=0;i<colliders.length;i++){var c=colliders[i];
+  if(c.y0||c.h<=.6)continue;
+  if(x>c.minX-.8&&x<c.maxX+.8&&z>c.minZ-.8&&z<c.maxZ+.8)return false;}
+ if(currentMap==="selva"&&z>RIVER.zMin-.5&&z<RIVER.zMax+.5&&Math.abs(x)>2.6)
+  return false; /* não nasce dentro do rio */
+ return true;
+}
+function pickSafeSpawn(placed){
+ var cands=[];
+ SPAWNS.concat(WAYPOINTS).forEach(function(sp){
+  cands.push([sp[0]+rand(-2.5,2.5),sp[1]+rand(-2.5,2.5)]);});
+ for(var i=0;i<12;i++)cands.push([rand(-40,40),rand(-40,40)]);
+ var best=null,bestScore=-1,good=[];
+ cands.forEach(function(cd){
+  if(!spawnPointSafe(cd[0],cd[1]))return;
+  var minEnemy=1e9,minAny=1e9;
+  (placed||[]).forEach(function(o){
+   var d=Math.hypot(cd[0]-o.x,cd[1]-o.z);
+   if(d<minAny)minAny=d;
+   if(o.enemy&&d<minEnemy)minEnemy=d;});
+  var score=Math.min(minEnemy,42)+Math.min(minAny,10)*.6;
+  if(minEnemy>=17&&minAny>=3.5)good.push(cd);
+  if(score>bestScore){bestScore=score;best=cd;}
+ });
+ if(good.length)return good[Math.floor(Math.random()*good.length)];
+ return best||SPAWNS[Math.floor(Math.random()*SPAWNS.length)];
+}
+/* quem já está no mapa (pra nascer longe de inimigo) */
+function placedFighters(team,self){
+ var out=[];
+ function add(ent,entTeam){
+  if(!ent||ent===self||!ent.alive)return;
+  out.push({x:ent.pos.x,z:ent.pos.z,enemy:isQuad()?entTeam!==team:true});}
+ add(G.player,G.player.team);
+ bots.forEach(function(b){if(b.active)add(b,b.team);});
+ remoteList().forEach(function(r){if(r.inMatch)add(r,r.team);});
+ return out;
 }
 function respawnRemote(r){
- if(isQuad()){
-  var bs=teamBasePos(r.team,r.slot||0);
-  r.pos.set(bs[0],0,bs[1]);
-  r.yaw=Math.atan2(-bs[0],-bs[1]);r.targetYaw=r.yaw;
- }else{
-  var s=pickSpawnFar();
-  r.pos.set(s[0]+rand(-2,2),0,s[1]+rand(-2,2));
- }
- r.targetPos.copy(r.pos);r.y=0;r.hp=100;r.armor=ARMOR_MAX;r.alive=true;r.respawnT=0;
+ var s=pickSafeSpawn(placedFighters(r.team,r));
+ r.pos.set(s[0],0,s[1]);
+ r.yaw=Math.atan2(-s[0],-s[1]);r.targetYaw=r.yaw;
+ r.targetPos.copy(r.pos);r.y=0;r.climbVis=false;
+ r.hp=100;r.armor=ARMOR_MAX;r.alive=true;r.respawnT=0;
  r.downed=false;r.downT=0;r.reviveT=0;r.revivePct=0;r.mesh.group.rotation.x=0;
  r.mesh.group.visible=true;giveShield(r);
  burst(r.pos.x,1.2,r.pos.z,16,isQuad()?TEAMS[r.team].color:r.color,2.6,2.6,.6);
  forceSnapshot();
 }
 function respawnBot(b){
- if(isQuad()&&b.team>=0){
-  var bs=teamBasePos(b.team,b.slot||0);
-  b.pos.set(bs[0],0,bs[1]);
-  b.yaw=Math.atan2(-bs[0],-bs[1]);
- }else{
-  var s=pickSpawnFar();
-  b.pos.set(s[0]+rand(-2,2),0,s[1]+rand(-2,2));
- }
+ var s=pickSafeSpawn(placedFighters(b.team,b));
+ b.pos.set(s[0],0,s[1]);
+ b.yaw=Math.atan2(-s[0],-s[1]);
  b.targetPos.copy(b.pos);b.targetYaw=b.yaw;
+ b.climb=null;b.climbVis=false;b.roofTrip=null;b.grounded=true;
  b.hp=100;b.armor=ARMOR_MAX;b.alive=true;b.y=0;b.vy=0;b.shootT=rand(.8,1.6);
  b.mesh.group.visible=true;giveShield(b);botPickTarget(b);
  burst(b.pos.x,1.2,b.pos.z,16,isQuad()&&b.team>=0?TEAMS[b.team].color:b.color,2.6,2.6,.6);
 }
 function respawnPlayer(){
  var p=G.player;
- var s=isQuad()?teamBasePos(p.team,p.slot||0):
-  SPAWNS[Math.floor(Math.random()*SPAWNS.length)];
- p.pos.set(s[0],0,s[1]);p.y=0;p.vy=0;p.hp=100;p.armor=ARMOR_MAX;p.alive=true;p.crouch=false;
+ var s=pickSafeSpawn(placedFighters(p.team,p));
+ p.pos.set(s[0],0,s[1]);p.y=0;p.vy=0;p.climb=null;p.climbVis=false;
+ p.grounded=true;p.hp=100;p.armor=ARMOR_MAX;p.alive=true;p.crouch=false;
  p.downed=false;p.downT=0;p.reviveT=0;
  p.yaw=Math.atan2(-s[0],-s[1])+Math.PI;
  $("respawn").className="hud";
@@ -6037,7 +6346,8 @@ function resetMatch(){
   p.pos.set(bs[0],0,bs[1]);
   p.yaw=Math.atan2(-bs[0],-bs[1])+Math.PI;
  }else{p.pos.set(0,0,34);p.yaw=0;}
- p.pitch=0;p.y=0;p.vy=0;p.hp=100;p.armor=ARMOR_MAX;p.alive=true;
+ p.pitch=0;p.y=0;p.vy=0;p.climb=null;p.climbVis=false;p.grounded=true;
+ p.hp=100;p.armor=ARMOR_MAX;p.alive=true;
  p.kills=0;p.deaths=0;p.dmg=0;p.headshots=0;p.shots=0;p.hits=0;p.crouch=false;
  p.grenades=3;p.smokes=1;p.injection=1;p.furyCharge=0;p.furyT=0;p.swingT=0;
  p.downed=false;p.downT=0;p.reviveT=0;p.respawnT=0;
@@ -6058,6 +6368,7 @@ function resetMatch(){
  rankBoxSig="";
  bots.forEach(function(b){
   b.kills=0;b.deaths=0;b.dmg=0;b.hp=100;b.armor=ARMOR_MAX;b.alive=true;b.y=0;b.vy=0;
+  b.climb=null;b.climbVis=false;b.roofTrip=null;b.grounded=true;
   b.respawnT=0;b.tag.style.display="none";b.mesh.group.rotation.x=0;
   giveShield(b); /* domo no início da partida */
  });
@@ -6207,11 +6518,19 @@ function startNextRound(){
  G.round.winner=null;G.round.deadFill={};
  G.specYaw=null;G.specPitch=null;
  var p=G.player;
- if(isQuad()){
-  var bs=teamBasePos(p.team,p.slot||0);
-  p.pos.set(bs[0],0,bs[1]);p.yaw=Math.atan2(-bs[0],-bs[1])+Math.PI;
- }else{p.pos.set(0,0,34);p.yaw=0;}
- p.pitch=0;p.y=0;p.vy=0;p.hp=100;p.armor=ARMOR_MAX;p.alive=true;p.crouch=false;
+ /* round novo: todo mundo renasce em lugar aleatório seguro,
+    longe dos inimigos já colocados (um por um) */
+ var placed=[];
+ function placeRandom(team,key){
+  var s=pickSafeSpawn(placed.map(function(o){
+   return{x:o.x,z:o.z,enemy:isQuad()?o.team!==team:o.key!==key};}));
+  placed.push({x:s[0],z:s[1],team:team,key:key});
+  return s;
+ }
+ var ps=placeRandom(p.team,roundKeyOf(p,false));
+ p.pos.set(ps[0],0,ps[1]);p.yaw=Math.atan2(-ps[0],-ps[1])+Math.PI;
+ p.pitch=0;p.y=0;p.vy=0;p.climb=null;p.climbVis=false;p.grounded=true;
+ p.hp=100;p.armor=ARMOR_MAX;p.alive=true;p.crouch=false;
  p.downed=false;p.downT=0;p.reviveT=0;p.respawnT=0;p.furyT=0;p.swingT=0;giveShield(p);
  G.ads=false;G.firing=false;G.reloading=0;G.aimTarget=null;
  WEAPONS.forEach(function(w){w.ammo=w.mag;}); /* munição volta; granada/smoke/injeção são da partida */
@@ -6222,14 +6541,9 @@ function startNextRound(){
  $("cross").style.display="block";$("scope").className="hud";
  $("rangeWarn").className="hud";$("cross").classList.remove("lock");
  participantRemotes().forEach(function(r,i){
-  if(isQuad()){
-   var b2=teamBasePos(r.team,r.slot||0);
-   r.pos.set(b2[0],0,b2[1]);r.yaw=Math.atan2(-b2[0],-b2[1]);
-  }else{
-   var s=SPAWNS[(i+3)%SPAWNS.length];
-   r.pos.set(s[0]+rand(-2,2),0,s[1]+rand(-2,2));
-  }
-  r.targetPos.copy(r.pos);r.targetYaw=r.yaw;r.y=0;
+  var s=placeRandom(r.team,roundKeyOf(r,false));
+  r.pos.set(s[0],0,s[1]);r.yaw=Math.atan2(-s[0],-s[1]);
+  r.targetPos.copy(r.pos);r.targetYaw=r.yaw;r.y=0;r.climbVis=false;
   r.hp=100;r.armor=ARMOR_MAX;r.alive=true;r.respawnT=0;
   r.downed=false;r.downT=0;r.reviveT=0;r.revivePct=0;
   r.mesh.group.rotation.x=0;r.mesh.group.visible=true;r.tag.style.display="none";giveShield(r);
@@ -6237,21 +6551,17 @@ function startNextRound(){
  });
  bots.forEach(function(b,i){
   if(!b.active)return;
-  if(isQuad()&&b.team>=0){
-   var b3=teamBasePos(b.team,b.slot||0);
-   b.pos.set(b3[0],0,b3[1]);b.yaw=Math.atan2(-b3[0],-b3[1]);
-  }else{
-   var s2=SPAWNS[(i+1)%SPAWNS.length];
-   b.pos.set(s2[0]+rand(-2,2),0,s2[1]+rand(-2,2));
-  }
+  var s2=placeRandom(b.team,roundKeyOf(b,true));
+  b.pos.set(s2[0],0,s2[1]);b.yaw=Math.atan2(-s2[0],-s2[1]);
   b.targetPos.copy(b.pos);b.targetYaw=b.yaw;b.y=0;b.vy=0;
+  b.climb=null;b.climbVis=false;b.roofTrip=null;b.grounded=true;
   b.hp=100;b.armor=ARMOR_MAX;b.alive=true;b.respawnT=0;b.shootT=rand(.8,1.6);
   b.mesh.group.rotation.x=0;b.mesh.group.visible=true;giveShield(b);botPickTarget(b);
   burst(b.pos.x,1.2,b.pos.z,14,isQuad()&&b.team>=0?TEAMS[b.team].color:b.color,2.4,2.4,.5);
  });
  burst(p.pos.x,1.2,p.pos.z,20,isQuad()?TEAMS[p.team].color:0xffd60a,2.6,2.6,.6);
  banner("🥊 ROUND "+G.round.num+" — VALENDO!",
-  roundScoreText()+" · primeiro a "+ROUND_GOAL+" rounds vence · morreu, só volta no próximo!");
+  roundScoreText()+" · todo mundo renasceu em lugar aleatório · morreu, só volta no próximo!");
  SFX.ui();forceSnapshot();updateHUD();
 }
 /* companheiro vivo pra assistir: amigo primeiro, depois bot do time */
@@ -6456,7 +6766,10 @@ $("weaponBar").addEventListener("pointerdown",function(e){
  if(G.state==="playing")selectWeapon(parseInt(slot.getAttribute("data-weapon"),10));
 });
 function doJump(){var p=G.player;
- if(G.state==="playing"&&p.alive&&p.y===0){p.vy=6.4;p.crouch=false;SFX.jump();}}
+ if(G.state!=="playing"||!p.alive)return;
+ if(p.climb){var L=p.climb;p.climb=null;p.climbVis=false;
+  p.vy=5.6;p.pos.x+=L.nx*.7;p.pos.z+=L.nz*.7;SFX.jump();return;}
+ if(p.grounded){p.vy=6.4;p.grounded=false;p.crouch=false;SFX.jump();}}
 function toggleCrouch(){var p=G.player;if(G.state!=="playing")return;
  p.crouch=!p.crouch;}
 /* teclado */
@@ -8798,7 +9111,7 @@ function hostMessage(topic,msg){
    /* 4 TIMES: guarda a cor preferida; a separação automática ao
       iniciar coloca 1 pessoa em cada time de qualquer jeito */
    r.team=validTeam(msg.team);
-   var sp=pickSpawnFar();
+   var sp=pickSafeSpawn(placedFighters(r.team,r));
    r.pos.set(sp[0],0,sp[1]);r.targetPos.copy(r.pos);
    r.ready=false;r.inMatch=false;
    /* chegou com partida andando (ou na contagem): espera no lobby
@@ -8844,14 +9157,14 @@ function hostMessage(topic,msg){
  }
  if(msg.t==="input"){
   if(!NET.started||!guest.inMatch||!guest.alive)return;
-  var x=clamp(+msg.x||0,-ARENA,ARENA),y=clamp(+msg.y||0,0,3),z=clamp(+msg.z||0,-ARENA,ARENA);
+  var x=clamp(+msg.x||0,-ARENA,ARENA),y=clamp(+msg.y||0,0,14),z=clamp(+msg.z||0,-ARENA,ARENA);
   var alvo=new THREE.Vector3(x,y,z);
   var now=Date.now(),dtIn=clamp((now-(guest.lastInputAt||now))/1000,.05,2);
   guest.lastInputAt=now;
   var passoMax=15*dtIn+6,distAlvo=guest.targetPos.distanceTo(alvo);
   if(guest.alive&&distAlvo>passoMax)
    alvo=guest.targetPos.clone().add(alvo.sub(guest.targetPos).multiplyScalar(passoMax/distAlvo));
-  guest.targetPos.copy(alvo);
+  guest.targetPos.copy(alvo);guest.climbVis=!!msg.cl;
   guest.targetYaw=+msg.yaw||0;guest.pitch=clamp(+msg.pitch||0,-1.35,1.35);
   guest.weapon=clamp(msg.weapon|0,0,4);
  }
@@ -8889,7 +9202,7 @@ function hostMessage(topic,msg){
   if(!NET.started||!guest.alive||!guest.inMatch)return;
   var kind=msg.kind==="smoke"?"smoke":"gren";
   if(kind==="gren"&&shielded(guest))return; /* no domo não joga granada */
-  var pos=new THREE.Vector3(clamp(+msg.pos[0]||0,-50,50),clamp(+msg.pos[1]||1,0,6),clamp(+msg.pos[2]||0,-50,50));
+  var pos=new THREE.Vector3(clamp(+msg.pos[0]||0,-50,50),clamp(+msg.pos[1]||1,0,16),clamp(+msg.pos[2]||0,-50,50));
   var vel=new THREE.Vector3(+msg.vel[0]||0,+msg.vel[1]||0,+msg.vel[2]||0);
   if(vel.length()>26)vel.setLength(26);
   if(pos.distanceTo(guest.pos)>9)pos.copy(guest.pos).y=1.6;
@@ -8926,7 +9239,8 @@ function snapshotMsg(){
    alive:G.player.alive,kills:G.player.kills,deaths:G.player.deaths,
    down:!!G.player.downed,rp:+clamp((G.player.reviveT||0)/3,0,1).toFixed(2),
    rt:+Math.max(0,G.player.downed?G.player.downT:G.player.respawnT).toFixed(1),
-   sh:+clamp(G.player.shieldT||0,0,SHIELD_TIME).toFixed(2),w:G.weapon}];
+   sh:+clamp(G.player.shieldT||0,0,SHIELD_TIME).toFixed(2),w:G.weapon,
+   cl:G.player.climbVis?1:0}];
  participantRemotes().forEach(function(r){
   players.push({id:r.id,name:r.name,ci:r.colorIdx,pet:r.pet?1:0,
    team:validTeam(r.team),dmg:Math.round(r.dmg||0),
@@ -8936,7 +9250,8 @@ function snapshotMsg(){
    alive:r.alive,kills:r.kills,deaths:r.deaths,
    down:!!r.downed,rp:+clamp((r.reviveT||0)/3,0,1).toFixed(2),
    rt:+Math.max(0,r.downed?r.downT:r.respawnT).toFixed(1),
-   sh:+clamp(r.shieldT||0,0,SHIELD_TIME).toFixed(2),w:r.weapon});
+   sh:+clamp(r.shieldT||0,0,SHIELD_TIME).toFixed(2),w:r.weapon,
+   cl:r.climbVis?1:0});
  });
  return {t:"snap",mid:NET.matchId,map:NET.map,gm:NET.gameMode,qt:NET.quadTeams,
   time:+Math.max(0,G.timeLeft).toFixed(1),
@@ -8948,7 +9263,8 @@ function snapshotMsg(){
    yaw:+b.yaw.toFixed(3),hp:Math.max(0,Math.round(b.hp)),ar:Math.max(0,Math.round(armorOf(b))),
    team:b.team,dmg:Math.round(b.dmg||0),deaths:b.deaths||0,
    alive:b.alive,active:b.active,
-   sh:+clamp(b.shieldT||0,0,SHIELD_TIME).toFixed(2),kills:b.kills};})};
+   sh:+clamp(b.shieldT||0,0,SHIELD_TIME).toFixed(2),kills:b.kills,
+   cl:b.climbVis?1:0};})};
 }
 function forceSnapshot(){
  if(isHost()&&NET.started){transmit(snapshotMsg());NET.lastSnapSentAt=Date.now();}
@@ -9260,6 +9576,7 @@ function applySnapshot(msg){
    if(pl.alive&&!wasAlive){
     /* voltou: é o round novo começando (nunca renasce no mesmo round) */
     p.pos.set(pl.x,0,pl.z);p.y=pl.y||0;p.vy=0;p.yaw=pl.yaw;p.pitch=0;
+    p.climb=null;p.climbVis=false;p.grounded=true;
     p.alive=true;p.hp=pl.hp;p.downed=false;p.crouch=false;
     G.specYaw=null;G.specPitch=null;
     $("respawn").className="hud";$("specBar").className="hud";
@@ -9272,7 +9589,7 @@ function applySnapshot(msg){
     $("scope").className="hud";$("cross").style.display="none";
     $("rangeWarn").className="hud";$("cross").classList.remove("lock");
     $("respawn").className="hud";
-    burst(p.pos.x,1.3,p.pos.z,30,0xffd60a,4,3,.8);
+    burst(p.pos.x,1.3+p.y,p.pos.z,30,0xffd60a,4,3,.8);
     SFX.hurt();
     if(G.round.phase==="playing")
      banner("💀 VOCÊ MORREU!","Assistindo seu companheiro — você volta no próximo round");
@@ -9316,7 +9633,7 @@ function applySnapshot(msg){
   if(typeof pl.sh==="number")r.shieldT=clamp(pl.sh,0,SHIELD_TIME);
   if(!r.alive){r.armor=0;r.shieldT=0;}
   r.downed=false;r.revivePct=0;r.reviveT=0;
-  r.respawnT=0;r.weapon=pl.w|0;
+  r.respawnT=0;r.weapon=pl.w|0;r.climbVis=!!pl.cl;
   r.mesh.group.visible=r.alive;
   if(!r.alive)r.tag.style.display="none";
  });
@@ -9331,7 +9648,7 @@ function applySnapshot(msg){
   b.team=(typeof bs.team==="undefined")?-1:(bs.team<0?-1:validTeam(bs.team));
   b.dmg=Math.max(0,Math.round(+bs.dmg||0));b.deaths=bs.deaths|0;
   if(b.active)refreshEntLook(b);
-  b.targetPos.set(bs.x,bs.y||0,bs.z);b.targetYaw=bs.yaw;
+  b.targetPos.set(bs.x,bs.y||0,bs.z);b.targetYaw=bs.yaw;b.climbVis=!!bs.cl;
   if(justStarted){b.pos.copy(b.targetPos);b.y=bs.y||0;b.yaw=bs.yaw;}
   b.mesh.group.visible=b.active&&b.alive;
   if(!b.active||!b.alive)b.tag.style.display="none";
@@ -9353,8 +9670,13 @@ function animateFighterMesh(ent,dt,moved){
  ent._swingAmp=clamp((ent._swingAmp||0)+((moved>.02?1:0)-(ent._swingAmp||0))*Math.min(1,dt*8),0,1);
  var swing=Math.sin(ent.walkPhase)*.65*ent._swingAmp;
  ent.mesh.legL.rotation.x=swing;ent.mesh.legR.rotation.x=-swing;
- ent.mesh.armL.rotation.x=-1.25+Math.sin(ent.walkPhase)*.08*ent._swingAmp;
- ent.mesh.armR.rotation.x=-1.35-Math.sin(ent.walkPhase)*.08*ent._swingAmp;
+ if(ent.climbVis){
+  ent.mesh.armL.rotation.x=-2.7+Math.sin(ent.walkPhase*1.6)*.5;
+  ent.mesh.armR.rotation.x=-2.7-Math.sin(ent.walkPhase*1.6)*.5;
+ }else{
+  ent.mesh.armL.rotation.x=-1.25+Math.sin(ent.walkPhase)*.08*ent._swingAmp;
+  ent.mesh.armR.rotation.x=-1.35-Math.sin(ent.walkPhase)*.08*ent._swingAmp;
+ }
  ent.flashT=Math.max(0,(ent.flashT||0)-dt);
  var flash=ent.flashT>0;
  if(flash&&!ent._flashOn){ent._flashOn=true;setBotEmissive(ent,0x661111);}
@@ -9455,7 +9777,8 @@ function netTick(dt){
     NET.lastInputAt=now;
     toHost({t:"input",
      x:+G.player.pos.x.toFixed(2),y:+G.player.y.toFixed(2),z:+G.player.pos.z.toFixed(2),
-     yaw:+G.player.yaw.toFixed(3),pitch:+G.player.pitch.toFixed(3),weapon:G.weapon});
+     yaw:+G.player.yaw.toFixed(3),pitch:+G.player.pitch.toFixed(3),weapon:G.weapon,
+     cl:G.player.climbVis?1:0});
    }
    if(NET.lastSnapAt&&now-NET.lastSnapAt>8000)
     hostLost("A conexão com a sala "+NET.code+" caiu (o anfitrião precisa ficar no jogo). Crie uma sala ou entre em outra.");
@@ -10059,11 +10382,12 @@ function step(dt){
   }
   gunGroup.visible=false;
   bots.forEach(function(b){if(b.alive){b.mesh.group.visible=true;b.thinkT-=dt;
+    b.y=0;b.climb=null;b.climbVis=false;b.roofTrip=null;
     if(b.thinkT<=0){b.thinkT=rand(2,4);botPickTarget(b);}
     var navM=navPoint(b.pos,b.target,b);
     var dx=navM.x-b.pos.x,dz=navM.z-b.pos.z,len=Math.hypot(dx,dz);
     if(len>1){b.yaw=Math.atan2(dx,dz);b.pos.x+=dx/len*2.2*dt;b.pos.z+=dz/len*2.2*dt;
-      collide(b.pos,.55);b.walkPhase+=dt*5;}
+      collide(b.pos,.55,0);b.walkPhase+=dt*5;}
     b.mesh.group.position.set(b.pos.x,Math.abs(Math.sin(b.walkPhase))*.06,b.pos.z);
     b.mesh.group.rotation.y=b.yaw;
     b.mesh.legL.rotation.x=Math.sin(b.walkPhase)*.6;
@@ -10143,10 +10467,41 @@ function step(dt){
   var sin=Math.sin(p.yaw),cos=Math.cos(p.yaw);
   var vx=(-sin*-mz+cos*mx)*speed;
   var vz=(-cos*-mz-sin*mx)*speed;
-  p.pos.x+=vx*dt;p.pos.z+=vz*dt;
-  collide(p.pos,.55);
-  if(mlen>.15&&p.y===0)G.bobT+=dt*(sprint?11:8.5);
-  if(p.y>0||p.vy>0){p.vy-=17*dt;p.y=Math.max(0,p.y+p.vy*dt);if(p.y===0)p.vy=0;}
+  var mdx=mlen>.12?vx/speed:0,mdz=mlen>.12?vz/speed:0;
+  /* escada colada na casa: empurra o movimento contra a parede pra
+     subir, puxa pra fora pra descer; no topo sai no telhado/varanda
+     e de lá empurra pra fora, perto da saída, pra descer de novo */
+  if(!p.climb&&mlen>.12){
+   var lads=LADDERS[currentMap];
+   for(var li=0;li<lads.length;li++){var Ld=lads[li];
+    var relx=p.pos.x-Ld.x,relz=p.pos.z-Ld.z;
+    var outD=relx*Ld.nx+relz*Ld.nz,latD=relx*(-Ld.nz)+relz*Ld.nx;
+    var toward=-(mdx*Ld.nx+mdz*Ld.nz);
+    if(p.y<Ld.top-.35&&toward>.45&&outD>.05&&outD<1.3&&Math.abs(latD)<.85){
+     p.climb=Ld;break;}
+    if(p.grounded&&Math.abs(p.y-Ld.top)<.35&&toward<-.4&&
+       Math.hypot(p.pos.x-Ld.exitX,p.pos.z-Ld.exitZ)<1.3){
+     p.climb=Ld;p.y=Ld.top-.02;break;}
+   }
+  }
+  if(p.climb){
+   var Lc=p.climb;
+   p.pos.x+=(Lc.bx-p.pos.x)*Math.min(1,dt*14);
+   p.pos.z+=(Lc.bz-p.pos.z)*Math.min(1,dt*14);
+   var tw=-(mdx*Lc.nx+mdz*Lc.nz);
+   p.y+=tw*3.5*dt;p.vy=0;p.grounded=false;p.climbVis=true;
+   if(mlen>.12)G.bobT+=dt*7;
+   if(p.y>=Lc.top){p.pos.x=Lc.exitX;p.pos.z=Lc.exitZ;p.y=Lc.top;
+    p.climb=null;p.climbVis=false;p.grounded=true;}
+   else if(p.y<=0){p.y=0;p.climb=null;p.climbVis=false;p.grounded=true;
+    p.pos.x=Lc.x+Lc.nx*1.15;p.pos.z=Lc.z+Lc.nz*1.15;}
+  }else{
+   p.climbVis=false;
+   p.pos.x+=vx*dt;p.pos.z+=vz*dt;
+   collide(p.pos,.55,p.y);
+   if(mlen>.15&&p.grounded)G.bobT+=dt*(sprint?11:8.5);
+   applyGravity(p,dt,17);
+  }
   /* vida só volta com a injeção (1 por partida) ou renascendo */
   p.furyT=Math.max(0,p.furyT-dt);
   if(p.furyT<=0&&p.furyCharge<1){p.furyCharge=clamp(p.furyCharge+dt/25,0,1);updateSkull();}
@@ -10158,9 +10513,8 @@ function step(dt){
    G.round.overT=Math.max(0,G.round.overT-dt); /* contagem local entre snapshots */
  }else{
   p.respawnT-=dt;
-  setText("respawnSub",isQuad()?
-   "Renasce na base do time "+TEAMS[p.team].name+" em "+Math.max(1,Math.ceil(p.respawnT))+"…":
-   "Voltando em "+Math.max(1,Math.ceil(p.respawnT))+"…");
+  setText("respawnSub",
+   "Renasce em lugar aleatório em "+Math.max(1,Math.ceil(p.respawnT))+"…");
   if(p.respawnT<=0)respawnPlayer();
  }
  /* tiro automático: mirou no inimigo dentro do alcance, atira sozinho */
