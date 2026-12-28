@@ -1,7 +1,7 @@
 {
   "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/v1.9.0/arena-lago-azul-v5.apk",
-  "build": 19,
+  "build": 20,
   "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
-  "novidades": "Lobby limpo: so sala, codigo, bonecos com nick e maisinho transparente.",
-  "versao": "1.12.6"
+  "novidades": "Maisinho centralizado no totem, nick completo e botoes sem cortar.",
+  "versao": "1.12.7"
 }

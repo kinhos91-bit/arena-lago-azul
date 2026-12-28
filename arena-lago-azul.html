@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.12.6";
-var ALA_BUILD=19;
+var ALA_VERSAO="1.12.7";
+var ALA_BUILD=20;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -1553,6 +1553,40 @@ body.paused .ctl{display:none!important}
   padding:7px 6px;min-height:42px}
  #stage #lobbyScreen .lobbyBtns .bigBtn{flex-basis:132px;font-size:15px}
 }
+/* ============ LOBBY: + NO CENTRO DO TOTEM (1.12.7) ============
+   Os espaços do lobby viram camada sobre a cena: cada célula é
+   posicionada por projeção do centro do pódio 3D (positionLobbySlots),
+   então o + fica exatamente no meio do totem vazio e o nick inteiro
+   logo abaixo do boneco, em qualquer tamanho de tela. Os botões de
+   baixo nunca cortam nas pontas: fonte acompanha a largura da tela
+   e, se não couber, quebra de linha em vez de vazar. */
+#stage #lobbyScreen .lobbyPanel{position:relative}
+#stage #lobbyScreen .lobbyHead,#stage #lobbyScreen #lobbyHint,
+#stage #lobbyScreen .lobbyBtns{position:relative;z-index:2}
+#stage #lobbyScreen #lobbySlots{position:absolute;inset:0;width:auto!important;
+ max-width:none;margin:0;pointer-events:none;z-index:1}
+#stage #lobbyScreen .slotCell{position:absolute;left:50%;top:62%;
+ flex:none;width:auto;margin:0;padding:0;transform:translate(-50%,18px)}
+#stage #lobbyScreen .slotCell.empty{transform:translate(-50%,-50%)}
+#stage #lobbyScreen .slotNick{width:max-content;max-width:42vmax;margin:0 auto;
+ overflow:visible;text-overflow:clip;white-space:nowrap;text-align:center;
+ font-size:clamp(10px,1.45vmax,12.5px)}
+#stage #lobbyScreen .slotPlus{pointer-events:auto;display:flex;align-items:center;
+ justify-content:center;padding:0;transform:none;
+ width:clamp(34px,4.8vmax,42px);height:clamp(34px,4.8vmax,42px);
+ font-size:clamp(22px,3.2vmax,28px);line-height:1}
+#stage #lobbyScreen .slotPlus:active{transform:scale(.94)}
+#stage #lobbyScreen .lobbyBtns{flex-wrap:wrap;gap:5px;padding:6px;width:100%}
+#stage #lobbyScreen .lobbyBtns button{flex:1 1 auto;min-width:max-content;
+ font-size:clamp(11px,1.45vmax,14px);padding:8px 6px;min-height:44px}
+#stage #lobbyScreen .lobbyBtns .bigBtn{flex:1.2 1 auto;
+ font-size:clamp(12px,1.8vmax,16.5px)}
+/* celular em pé (tela girada): vence as regras antigas de botão
+   grande que faziam CONVIDAR AMIGOS e INICIAR JOGO vazarem */
+#stage.rot #lobbyScreen .lobbyBtns .backBtn{font-size:clamp(11px,1.45vmax,14px);
+ padding:8px 6px;min-height:44px}
+#stage.rot #lobbyScreen .lobbyBtns .bigBtn{font-size:clamp(12px,1.8vmax,16.5px);
+ padding:8px 8px;min-height:44px}
 </style>
 </head>
 <body>
@@ -1914,8 +1948,8 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.12.6";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||19;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.12.7";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||20;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 window.addEventListener("error",function(e){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Erro: "+(e.message||e.type);}});
@@ -6262,6 +6296,27 @@ function slotStageVisible(){
  return !$("menuScreen").classList.contains("hidden")||
   !$("lobbyScreen").classList.contains("hidden");
 }
+/* + exatamente no centro de cada totem vazio e nick embaixo do
+   boneco: projeta o centro do pódio 3D pra tela a cada quadro,
+   então não depende de largura fixa nem da faixa segura do aparelho */
+var slotProjV=null;
+function positionLobbySlots(){
+ var bar=$("lobbySlots");if(!bar||bar.children.length<4)return;
+ if(!slotProjV)slotProjV=new THREE.Vector3();
+ camera.updateMatrixWorld();
+ var ox=0,oy=0,el=bar.offsetParent;
+ while(el&&el!==stage){ox+=el.offsetLeft;oy+=el.offsetTop;el=el.offsetParent;}
+ var w=stage.clientWidth,h=stage.clientHeight;
+ for(var i=0;i<4;i++){
+  slotProjV.set(SLOT_X[i],.16,SLOT_Z).project(camera);
+  var x=(slotProjV.x*.5+.5)*w-ox,y=(-slotProjV.y*.5+.5)*h-oy;
+  var cell=bar.children[i];
+  if(Math.abs((cell._slotX||0)-x)>.5||Math.abs((cell._slotY||0)-y)>.5){
+   cell._slotX=x;cell._slotY=y;
+   cell.style.left=x+"px";cell.style.top=y+"px";
+  }
+ }
+}
 /* bonecos em pé nos espaços, câmera fixa olhando pra fila */
 function updateSlotStage(dt){
  ensureSlotPodiums();slotPodiums.visible=true;
@@ -6296,6 +6351,7 @@ function updateSlotStage(dt){
  camera.position.set(0,2.05,SLOT_Z+8.8);
  camera.lookAt(0,1.02,SLOT_Z);
  if(Math.abs(camera.fov-44)>.1){camera.fov=44;camera.updateProjectionMatrix();}
+ if(inLobby)positionLobbySlots();
  gunGroup.visible=false;
  updateTags(stage.clientWidth,stage.clientHeight);
 }
