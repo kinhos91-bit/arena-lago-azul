@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.14.1";
-var ALA_BUILD=25;
+var ALA_VERSAO="1.15.0";
+var ALA_BUILD=26;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -2107,11 +2107,11 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
  <button class="ctl btn rightSide" id="btnInject" aria-label="Injeção: recupera toda a vida (1 por partida)"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M30 6l12 12M26 10l12 12M32 16L16 32l-6 10 10-6L36 20" /><path d="M12 28l8 8" stroke="#51e07a"/></svg><span class="cnt" id="injectCnt">1</span></button>
  <button class="ctl btn" id="btnPause" aria-label="Pausar">❚❚</button>
  <div class="ctl" id="weaponBar">
-  <button class="slot" data-weapon="0" aria-label="FUZIL"><svg viewBox="0 0 56 30" fill="#22303c"><path d="M2 12h26l4-4h8l2 4h12v4H38l-2 8h-6l1-8H18l-3 7h-5l2-7H6l-4 5z"/><rect x="24" y="3" width="10" height="5" rx="2"/></svg><span class="nm">FUZIL</span><span class="pw">380 <small>45m</small></span></button>
-  <button class="slot" data-weapon="1" aria-label="PISTOLA"><svg viewBox="0 0 56 30" fill="#22303c"><path d="M8 8h34l2 6H26l-2 12h-9l3-12H8z"/><rect x="38" y="8" width="10" height="5" fill="#ffc400"/></svg><span class="nm">PISTOLA</span><span class="pw">551 <small>28m</small></span></button>
+  <button class="slot" data-weapon="0" aria-label="FUZIL"><svg viewBox="0 0 56 30" fill="#22303c"><path d="M2 12h26l4-4h8l2 4h12v4H38l-2 8h-6l1-8H18l-3 7h-5l2-7H6l-4 5z"/><rect x="24" y="3" width="10" height="5" rx="2"/></svg><span class="nm">FUZIL</span><span class="pw">380 <small>54m</small></span></button>
+  <button class="slot" data-weapon="1" aria-label="PISTOLA"><svg viewBox="0 0 56 30" fill="#22303c"><path d="M8 8h34l2 6H26l-2 12h-9l3-12H8z"/><rect x="38" y="8" width="10" height="5" fill="#ffc400"/></svg><span class="nm">PISTOLA</span><span class="pw">551 <small>34m</small></span></button>
   <button class="slot" data-weapon="2" aria-label="BASTÃO"><svg viewBox="0 0 56 30" fill="none"><path d="M8 24L40 6c4-2 9 2 7 6L18 27c-3 2-12 0-10-3z" fill="#d9a05b" stroke="#7a4a1f" stroke-width="2"/><path d="M6 26l-3 3" stroke="#22303c" stroke-width="4" stroke-linecap="round"/></svg><span class="nm">BASTÃO</span><span class="pw">620 <small>2,5m</small></span></button>
   <button class="slot" data-weapon="3" aria-label="SNIPER"><svg viewBox="0 0 56 30" fill="#22303c"><path d="M1 14h30l3-3h6l2 3h13v3H40l-2 7h-6l1-7H16l-3 6h-5l2-6H5l-4 4z"/><rect x="20" y="4" width="14" height="6" rx="3"/></svg><span class="nm">SNIPER</span><span class="pw">456 <small>120m</small></span></button>
-  <button class="slot" data-weapon="4" aria-label="ESCOPETA 12"><svg viewBox="0 0 56 30" fill="#22303c"><path d="M2 12h24l4-3h9l2 3h13v5H39l-2 7h-6l1-7H17l-3 7h-6l3-7H6l-4 5z"/><circle cx="30" cy="19" r="2.4" fill="#e63946"/><circle cx="36" cy="19" r="2.4" fill="#e63946"/></svg><span class="nm">ESCOPETA 12</span><span class="pw">456 <small>15m</small></span></button>
+  <button class="slot" data-weapon="4" aria-label="ESCOPETA 12"><svg viewBox="0 0 56 30" fill="#22303c"><path d="M2 12h24l4-3h9l2 3h13v5H39l-2 7h-6l1-7H17l-3 7h-6l3-7H6l-4 5z"/><circle cx="30" cy="19" r="2.4" fill="#e63946"/><circle cx="36" cy="19" r="2.4" fill="#e63946"/></svg><span class="nm">ESCOPETA 12</span><span class="pw">456 <small>16m</small></span></button>
  </div>
 
  <div class="screen hidden" id="menuScreen">
@@ -2446,8 +2446,8 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.14.1";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||25;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.15.0";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||26;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 /* ============ SERVIDOR DEDICADO (preparado, 1.14.0) ============
@@ -2832,15 +2832,15 @@ function sharpTexture(tex){
 var scene=new THREE.Scene();
 scene.background=new THREE.Color(0x8ecfee);
 /* névoa só bem ao fundo: o outro lado do mapa fica nítido */
-scene.fog=new THREE.Fog(0xa8d8f0,100,280);
-var camera=new THREE.PerspectiveCamera(75,1.7,.12,460);
+scene.fog=new THREE.Fog(0xa8d8f0,120,350);
+var camera=new THREE.PerspectiveCamera(75,1.7,.12,560);
 scene.add(camera);
 var hemi=new THREE.HemisphereLight(0xcfeaff,0x7a9a5a,.95);scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xfff2d8,2.0);
 sun.position.set(45,70,25);sun.castShadow=true;
 sun.shadow.mapSize.set(isTouch?1024:2048,isTouch?1024:2048);
-sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;
-sun.shadow.camera.far=180;sun.shadow.bias=-0.0006;
+sun.shadow.camera.left=-84;sun.shadow.camera.right=84;sun.shadow.camera.top=84;sun.shadow.camera.bottom=-84;
+sun.shadow.camera.far=240;sun.shadow.bias=-0.0006;
 scene.add(sun);
 
 var MATS={};
@@ -3278,7 +3278,7 @@ var RIVER={zMin:11,zMax:21,bridgeX:0};
 var NAV_GRIDS={};
 function navGridFor(id,cols){
  if(NAV_GRIDS[id])return NAV_GRIDS[id];
- var n=46,cell=2,min=-45,blocked=new Uint8Array(n*n);
+ var n=66,cell=2,min=-65,blocked=new Uint8Array(n*n);
  for(var j=0;j<n;j++)for(var i=0;i<n;i++){
   var x=min+i*cell+cell/2,z=min+j*cell+cell/2;
   for(var k=0;k<cols.length;k++){var c=cols[k];
@@ -3289,7 +3289,7 @@ function navGridFor(id,cols){
  return NAV_GRIDS[id];
 }
 function segClearNav(x1,z1,x2,z2,cols){
- var dist=Math.hypot(x2-x1,z2-z1),steps=Math.max(1,Math.ceil(dist/1));
+ var dist=Math.hypot(x2-x1,z2-z1),steps=Math.max(1,Math.ceil(dist/1.3));
  var loX=Math.min(x1,x2)-.62,hiX=Math.max(x1,x2)+.62;
  var loZ=Math.min(z1,z2)-.62,hiZ=Math.max(z1,z2)+.62;
  for(var s=1;s<steps;s++){
@@ -3353,7 +3353,7 @@ function navFindPath(grid,sx,sz,tx,tz){
  var dirs=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],
   [1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
  var found=false,guard=0;
- while(heapI.length&&guard++<6000){
+ while(heapI.length&&guard++<12000){
   var cur=heapPop();
   if(cur===gi){found=true;break;}
   if(closed[cur])continue;closed[cur]=1;
@@ -3392,17 +3392,20 @@ function navFindPath(grid,sx,sz,tx,tz){
 }
 function navPoint(pos,target,bot){
  if(currentMap==="selva"){
-  var pz=pos.z,tz=target.z;
+  var pz=pos.z,tz=target.z,mid=(RIVER.zMin+RIVER.zMax)/2;
   if((pz<RIVER.zMin&&tz>RIVER.zMax)||(pz>RIVER.zMax&&tz>RIVER.zMin)){
-   if(Math.abs(pos.x-RIVER.bridgeX)>2.4)return{x:RIVER.bridgeX,z:pz<16?8:24};
-   return{x:RIVER.bridgeX,z:tz<16?8:24};
+   if(Math.abs(pos.x-RIVER.bridgeX)>3.4)
+    return{x:RIVER.bridgeX,z:pz<mid?RIVER.zMin-4.2:RIVER.zMax+4.2};
+   return{x:RIVER.bridgeX,z:tz<mid?RIVER.zMin-4.2:RIVER.zMax+4.2};
   }
-  if(pz>=RIVER.zMin&&pz<=RIVER.zMax&&Math.abs(pos.x-RIVER.bridgeX)>2.4)
-   return{x:RIVER.bridgeX,z:16};
+  if(pz>=RIVER.zMin&&pz<=RIVER.zMax&&
+     Math.abs(pos.x-RIVER.bridgeX)>3.4)
+   return{x:RIVER.bridgeX,z:mid};
   return target;
  }
- if(currentMap!=="base"&&currentMap!=="deserto")return target;
- var cols=currentMap==="base"?collidersBase:collidersDeserto;
+ /* Vila, Base e Deserto: rota calculada na grade de colisões */
+ var cols=currentMap==="base"?collidersBase:
+  currentMap==="deserto"?collidersDeserto:collidersVila;
  /* caminho livre em linha reta: confere no maximo 4x por segundo
     por bot (a rota guardada cobre o resto, sem pesar no celular) */
  var now=Date.now();
@@ -4629,6 +4632,36 @@ function addRotatedCollider(x,z,len,dep,h,ry){
  I.build();
  worldParent=null;buildColliders=collidersVila;buildMapKey="vila";
 })();
+/* ============ MAPAS MAIORES (1.15.0) ============
+   Os 4 mapas crescem 40% no plano (de ~92m pra ~124m de lado):
+   inimigos nascem e lutam bem mais longe um do outro. Cenário,
+   colisões, plataformas, escadas, nascimentos, rotas dos bots,
+   bases dos times e o rio escalam JUNTOS, então nada dessincroniza.
+   A altura não muda: telhado, varanda e escada ficam na mesma
+   altura de sempre. */
+var MAP_SCALE=1.4;
+(function(){
+ var S=MAP_SCALE;
+ [villageGroup,jungleGroup,baseGroup,desertGroup].forEach(function(g){
+  g.scale.set(S,1,S);});
+ [collidersVila,collidersSelva,collidersBase,collidersDeserto]
+ .forEach(function(list){
+  list.forEach(function(c){
+   c.minX*=S;c.maxX*=S;c.minZ*=S;c.maxZ*=S;});});
+ ["vila","selva","base","deserto"].forEach(function(k){
+  PLATFORMS[k].forEach(function(pl){
+   pl.minX*=S;pl.maxX*=S;pl.minZ*=S;pl.maxZ*=S;});
+  LADDERS[k].forEach(function(L){
+   L.x*=S;L.z*=S;L.exitX*=S;L.exitZ*=S;L.bx*=S;L.bz*=S;});
+ });
+ [SPAWNS_VILA,SPAWNS_SELVA,SPAWNS_BASE,SPAWNS_DESERTO,
+  WAYPOINTS_VILA,WAYPOINTS_SELVA,WAYPOINTS_BASE,WAYPOINTS_DESERTO]
+ .forEach(function(list){
+  list.forEach(function(p){p[0]*=S;p[1]*=S;});});
+ TEAMS.forEach(function(t){t.base[0]*=S;t.base[1]*=S;});
+ RIVER.zMin*=S;RIVER.zMax*=S;
+ ARENA=62; /* meio-lado jogável no mapa maior */
+})();
 /* caixa baixa vira chão (pula em cima de caixote, contêiner,
    bloco rosado, pedra) e as escadas/varandas entram instanciadas */
 (function(){
@@ -4670,22 +4703,22 @@ function applyMap(id){
   id==="deserto"?WAYPOINTS_DESERTO:WAYPOINTS_VILA;
  if(id==="selva"){
   scene.background.set(0xf3cd96);
-  scene.fog.color.set(0xb7c48f);scene.fog.near=78;scene.fog.far=245;
+  scene.fog.color.set(0xb7c48f);scene.fog.near=95;scene.fog.far=310;
   hemi.color.set(0xffe6bb);hemi.groundColor.set(0x2e5d33);hemi.intensity=.9;
   sun.color.set(0xffb066);sun.intensity=2.15;sun.position.set(-52,40,24);
  }else if(id==="base"){
   scene.background.set(0x87cdea);
-  scene.fog.color.set(0xbfe0f2);scene.fog.near=110;scene.fog.far=300;
+  scene.fog.color.set(0xbfe0f2);scene.fog.near=130;scene.fog.far=370;
   hemi.color.set(0xcfeaff);hemi.groundColor.set(0x9a8f7a);hemi.intensity=.95;
   sun.color.set(0xfff2d8);sun.intensity=2.05;sun.position.set(50,75,30);
  }else if(id==="deserto"){
   scene.background.set(0xa8d8f0);
-  scene.fog.color.set(0xe8cf9f);scene.fog.near=85;scene.fog.far=260;
+  scene.fog.color.set(0xe8cf9f);scene.fog.near=105;scene.fog.far=330;
   hemi.color.set(0xffe9c4);hemi.groundColor.set(0xc2a06b);hemi.intensity=1;
   sun.color.set(0xffe3b3);sun.intensity=2.25;sun.position.set(-45,70,-35);
  }else{
   scene.background.set(0x8ecfee);
-  scene.fog.color.set(0xa8d8f0);scene.fog.near=100;scene.fog.far=280;
+  scene.fog.color.set(0xa8d8f0);scene.fog.near=120;scene.fog.far=350;
   hemi.color.set(0xcfeaff);hemi.groundColor.set(0x7a9a5a);hemi.intensity=.95;
   sun.color.set(0xfff2d8);sun.intensity=2.0;sun.position.set(45,70,25);
  }
@@ -5304,7 +5337,7 @@ BOT_DEFS.forEach(function(def,i){
   _lookKey:lookToWire(look).join(","),tag:tag,tagBar:tag.querySelector(".bar i"),tagArmor:tag.querySelector(".armorBar i"),
   pos:new THREE.Vector3(),yaw:rand(0,6.28),hp:100,armor:50,alive:true,respawnT:0,kills:0,deaths:0,slot:0,
   target:new THREE.Vector3(),thinkT:rand(0,.4),shootT:rand(.6,1.6),burstLeft:0,strafeDir:1,strafeT:0,
-  walkPhase:rand(0,6),speed:rand(3.4,4.3),flashT:0,vy:0,y:0,lastHurtBy:null,
+  walkPhase:rand(0,6),speed:rand(3.9,4.8),flashT:0,vy:0,y:0,lastHurtBy:null,
   /* arma própria (som e cadência diferentes) + kit do bot esperto */
   weaponIdx:[0,0,1,0,4,3,0][i%7],grenades:2,smokes:1,injection:1,
   grenT:rand(3,7),smokeT:rand(2,5),fleeT:0,healT:0
@@ -5657,10 +5690,14 @@ function netPhase(){
 
 /* ============ ESTADO ============ */
 bots.forEach(function(b){b.active=true;b.targetPos=b.pos.clone();b.targetYaw=b.yaw;b._tagPct=-1;});
-var DIFFS=[ /* dano dos bots um pouco menor: a luta dura mais */
- {botDmg:4,botAcc:.30,botReact:1.15,botSpeed:.9},
- {botDmg:6,botAcc:.42,botReact:.85,botSpeed:1},
- {botDmg:8,botAcc:.55,botReact:.55,botSpeed:1.12}
+var DIFFS=[ /* Fácil / Médio / Difícil: reação, mira, visão, audição
+   e esperteza (flanco, cobertura, granada) mudam de verdade */
+ {botDmg:4,botAcc:.30,botReact:1.15,botSpeed:.9,
+  sight:44,hear:24,head:.10,think:.5,flank:.15,cover:.3,skill:.35},
+ {botDmg:6,botAcc:.42,botReact:.85,botSpeed:1,
+  sight:52,hear:34,head:.20,think:.32,flank:.45,cover:.6,skill:.65},
+ {botDmg:8,botAcc:.55,botReact:.55,botSpeed:1.12,
+  sight:62,hear:44,head:.34,think:.2,flank:.75,cover:.9,skill:1}
 ];
 var G={
  state:"menu",diff:1,timeLeft:180,goal:20,shake:0,slowmo:0,gameMode:"quad",quadTeams:[0,1,2,3],
@@ -5673,11 +5710,11 @@ var G={
  sens:1,elapsed:0
 };
 var WEAPONS=[
- {name:"FUZIL",power:380,range:45,mag:30,ammo:30,rate:.115,dmg:13,headMul:2,reload:1.5,spread:.012,kick:.011,sfx:"shot",zoom:46,muzzle:[0,.035,-1.06],label:"▸"},
- {name:"PISTOLA",power:551,range:28,mag:12,ammo:12,rate:.30,dmg:24,headMul:2,reload:1.2,spread:.01,kick:.02,sfx:"pistol",zoom:50,muzzle:[0,.03,-.52],label:"▸"},
+ {name:"FUZIL",power:380,range:54,mag:30,ammo:30,rate:.115,dmg:13,headMul:2,reload:1.5,spread:.012,kick:.011,sfx:"shot",zoom:46,muzzle:[0,.035,-1.06],label:"▸"},
+ {name:"PISTOLA",power:551,range:34,mag:12,ammo:12,rate:.30,dmg:24,headMul:2,reload:1.2,spread:.01,kick:.02,sfx:"pistol",zoom:50,muzzle:[0,.03,-.52],label:"▸"},
  {name:"BASTÃO",power:620,range:2.6,mag:Infinity,ammo:Infinity,rate:.55,dmg:110,headMul:1,reload:0,spread:0,kick:.03,sfx:"batSwing",zoom:0,muzzle:[0,0,-.6],label:"🏏",melee:true},
  {name:"SNIPER",power:456,range:120,mag:5,ammo:5,rate:.95,dmg:75,headMul:1.6,reload:2.2,spread:.0006,kick:.05,sfx:"sniper",zoom:26,muzzle:[0,.03,-1.36],label:"◎"},
- {name:"ESCOPETA 12",power:456,range:15,mag:6,ammo:6,rate:.85,dmg:10,pellets:8,headMul:1.4,reload:2.0,spread:.045,kick:.045,sfx:"shotgun",zoom:52,muzzle:[0,.045,-.98],label:"✸"}
+ {name:"ESCOPETA 12",power:456,range:16,mag:6,ammo:6,rate:.85,dmg:10,pellets:8,headMul:1.4,reload:2.0,spread:.045,kick:.045,sfx:"shotgun",zoom:52,muzzle:[0,.045,-.98],label:"✸"}
 ];
 var grenades=[];
 var grenGeo=new THREE.SphereGeometry(.13,10,8);
@@ -5918,6 +5955,16 @@ function damageBot(b,dmg,attacker,head,weaponLabel,countHit){
  if(shielded(b)||shielded(attacker)){shieldBlockFx(b,attacker);return;}
  creditDamage(attacker,b,dmg);
  b.hp-=applyArmor(b,dmg);b.flashT=.12;
+ if(attacker&&attacker.pos&&b.hp>0){
+  b.lastHurtT=G.elapsed;b.hurtFrom=attacker;
+  b.mem={x:attacker.pos.x,z:attacker.pos.z,y:attacker.y||0};
+  b.memT=G.elapsed;b.aiT=Math.min(b.aiT||0,.03);
+  var mateH=botTeammate(b);
+  if(mateH&&bots.indexOf(mateH)>=0&&!mateH.enemy){
+   mateH.mem={x:attacker.pos.x,z:attacker.pos.z,y:0};
+   mateH.memT=G.elapsed;mateH.aiT=Math.min(mateH.aiT||0,.05);
+  }
+ }
  burst(b.pos.x,1.4+b.y,b.pos.z,head?14:8,head?0xffd60a:0xff8fa3,2.6,1.6,.45);
  if(attacker===G.player){if(countHit!==false)G.player.hits++;hitmarker(head);SFX.hit(head);
   if(head&&countHit!==false){G.player.headshots++;missionProgress("head",1);}}
@@ -5978,6 +6025,12 @@ function damagePlayer(dmg,attacker){
  if(shielded(p)||shielded(attacker))return; /* domo: não toma dano */
  creditDamage(attacker,p,dmg);
  p.hp-=applyArmor(p,dmg);p.lastHurt=G.elapsed;G.shake=Math.min(.5,G.shake+.16);
+ if(attacker&&bots.indexOf(attacker)>=0&&isQuad())
+  bots.forEach(function(mb){
+   if(mb.active&&mb.alive&&mb.team===p.team){
+    mb.mem={x:attacker.pos.x,z:attacker.pos.z,y:0};
+    mb.memT=G.elapsed;mb.aiT=Math.min(mb.aiT||0,.04);
+   }});
  var v=$("dmgVin");v.style.transition="none";v.style.opacity="1";
  requestAnimationFrame(function(){v.style.transition="opacity .55s";v.style.opacity="0";});
  SFX.hurt();
@@ -6062,6 +6115,7 @@ function playerShoot(target){
  if(w.ammo<=0){SFX.dry();startReload();return;}
  w.ammo--;p.shots++;G.recoil=Math.min(.09,G.recoil+w.kick);G.shake=Math.min(.35,G.shake+w.kick*.9);
  SFX[w.sfx]();
+ botHearShot(p.pos.x,p.pos.z,p,G.weapon); /* bot perto ouve o tiro */
  var origin=eyePos();
  var baseDir=new THREE.Vector3();
  if(target&&target.ent.alive){
@@ -6129,6 +6183,7 @@ function meleeSwing(target){
  var p=G.player,w=WEAPONS[2];
  if(G.swapT>0||!p.alive||shielded(p))return; /* no domo não bate */
  p.shots++;p.swingT=.32;G.recoil=Math.min(.09,G.recoil+w.kick);
+ botHearShot(p.pos.x,p.pos.z,p,2);
  var hitEnt=null,hitKind=null,hitId=null,hitDist=Infinity;
  function consider(ent,kind,id){
   if(!ent.alive)return;
@@ -6210,6 +6265,7 @@ function explodeGrenade(gr){
  boomFx(pos);
  var distMe=G.player.pos.distanceTo(pos);
  boomAt(pos.x,pos.z); /* explosão com direção e distância no fone */
+ botHearShot(pos.x,pos.z,gr.owner,3); /* explosão chama atenção */
  if(distMe<9)G.shake=Math.min(.6,G.shake+.25*(1-distMe/10));
  if(gr.visualOnly)return; /* dano só na cópia do anfitrião (ou no solo) */
  var owner=gr.owner||G.player;
@@ -6275,20 +6331,112 @@ function useFury(){
  updateHUD();
 }
 
-/* ============ IA DOS BOTS ============ */
-/* WAYPOINTS do mapa ativo (trocado em applyMap) */
+/* ============ IA DOS BOTS (1.15.0) ============
+   Bot com percepção (visão com campo de visão + audição de tiros),
+   memória da última posição do inimigo e decisão por situação:
+   avançar, manter distância, flanquear em dupla, buscar cobertura
+   e espiar (peek), recuar com vida baixa, caçar quem sumiu, ajudar
+   o companheiro, vigiar do telhado e patrulhar atravessando o mapa
+   maior. Troca de arma pela distância, mira na cabeça às vezes,
+   granada em agrupado/escondido/no telhado, smoke pra fugir ou
+   atravessar área aberta e injeção escondido atrás de cobertura.
+   A dificuldade muda reação, mira, audição, visão e esperteza.
+   Percepção e decisão rodam em intervalos (não a cada quadro),
+   pra não pesar no celular. */
+var lastFight={x:0,z:0,t:-99}; /* onde foi o último tiroteio */
+function angDiff(a,b){
+ var d=a-b;
+ while(d>Math.PI)d-=Math.PI*2;
+ while(d<-Math.PI)d+=Math.PI*2;
+ return d;
+}
+function botIdealDist(b){
+ var base=b.weaponIdx===4?7:b.weaponIdx===3?30:b.weaponIdx===1?13:18;
+ if(b.role==="rusher")base-=2;
+ if(b.role==="sniper")base+=4;
+ return base;
+}
+function botResetAI(b){
+ var prim=b.primaryWeapon!==undefined?b.primaryWeapon:b.weaponIdx;
+ b.primaryWeapon=prim;b.weaponIdx=prim;
+ b.arsenal=prim===0?[0,1]:prim===1?[1,4]:prim===4?[4,0]:[3,1];
+ b.role=prim===3?"sniper":prim===4?"rusher":prim===1?"flanker":"assault";
+ b.aiState="patrol";b.stateT=0;b.aiT=rand(0,.3);b.percT=rand(0,.12);
+ b.enemy=null;b.enemyKind=null;b.enemyDist=1e9;b.enemySeenT=-99;
+ b.enemyVel={x:0,z:0};b.mem=null;b.memT=-99;b.hearT=-99;
+ b.reactT=0;b.swapT=0;b.swapCd=0;b.meleeT=0;b.swingT=0;b.dashT=0;
+ b.flankT=0;b.flankSide=Math.random()<.5?-1:1;
+ b.goal=null;b.coverPt=null;b.peekPt=null;b.peekT=0;b.peekOn=true;
+ b.moveMul=1;b.zigPhase=rand(0,6.28);b.zigFreq=rand(1.7,2.7);
+ b.lastHurtT=-99;b.hurtFrom=null;b.scanYaw=b.yaw;b._spd=0;
+}
+function botIsEnemy(b,ent){
+ if(!ent||ent===b)return false;
+ if(isQuad())return ent.team!==b.team;
+ if(isOnline())return ent===G.player||!!ent.isRemote;
+ return true; /* solo clássico: cada um por si */
+}
+function botTeammate(b){
+ if(isQuad()){
+  if(G.player.alive&&G.player.team===b.team)return G.player;
+  var mate=null;
+  bots.forEach(function(o){
+   if(o!==b&&o.active&&o.alive&&o.team===b.team)mate=o;});
+  if(mate)return mate;
+  remoteList().forEach(function(r){
+   if(r.alive&&r.inMatch&&r.team===b.team)mate=r;});
+  return mate;
+ }
+ if(isOnline()){
+  var m2=null,bd=1e9;
+  bots.forEach(function(o){
+   if(o!==b&&o.active&&o.alive){
+    var d=Math.hypot(o.pos.x-b.pos.x,o.pos.z-b.pos.z);
+    if(d<bd){bd=d;m2=o;}}});
+  return m2;
+ }
+ return null;
+}
+function botNearestLadder(b,maxD){
+ var lads=LADDERS[currentMap],best=null,bd=maxD||1e9;
+ lads.forEach(function(L){
+  var d=Math.hypot(L.x-b.pos.x,L.z-b.pos.z);
+  if(d<bd){bd=d;best=L;}});
+ return best;
+}
+/* patrulha com rumo: vai pro tiroteio recente, acompanha o jogador
+   se for o companheiro dele, ou atravessa o mapa rumo ao centro */
 function botPickTarget(b){
- var wp=WAYPOINTS[Math.floor(Math.random()*WAYPOINTS.length)];
- var j=(currentMap==="base"||currentMap==="deserto")?1.6:3;
- b.target.set(wp[0]+rand(-j,j),0,wp[1]+rand(-j,j));
+ var wp=null,r=Math.random();
+ var mate=(typeof G!=="undefined"&&G)?botTeammate(b):null;
+ if(mate&&mate===G.player&&r<.5){
+  wp=[G.player.pos.x+rand(-17,17),G.player.pos.z+rand(-17,17)];
+ }else if(typeof G!=="undefined"&&G&&G.elapsed-lastFight.t<14&&r<.48){
+  wp=[lastFight.x+rand(-15,15),lastFight.z+rand(-15,15)];
+ }else{
+  var best=null,bs=-1e9;
+  for(var k=0;k<4;k++){
+   var c=WAYPOINTS[Math.floor(Math.random()*WAYPOINTS.length)];
+   var score=rand(0,34)-Math.hypot(c[0],c[1])*.32+
+    Math.min(46,Math.hypot(c[0]-b.pos.x,c[1]-b.pos.z))*.55;
+   if(score>bs){bs=score;best=c;}
+  }
+  wp=best;
+ }
+ var j=(currentMap==="base"||currentMap==="deserto")?1.8:3.2;
+ b.target.set(clamp(wp[0]+rand(-j,j),-ARENA+2,ARENA-2),0,
+              clamp(wp[1]+rand(-j,j),-ARENA+2,ARENA-2));
  b._nav=null;
- /* bot sobe a escada pra atirar do telhado com frequência
-    (o de sniper, quase sempre que pode) */
- if(!b.roofTrip&&!b.climb&&b.y<.4&&typeof G!=="undefined"&&
-    G.state==="playing"&&Math.random()<(b.weaponIdx===3?.7:.45)){
-  var lads=LADDERS[currentMap];
-  if(lads.length)b.roofTrip={lad:lads[Math.floor(Math.random()*lads.length)],
-   phase:"go",t:0,stay:0,tx:0,tz:0};
+ /* sobe no telhado pra vigiar: o sniper quase sempre que pode */
+ if(!b.roofTrip&&!b.climb&&b.y<.4&&typeof G!=="undefined"&&G&&
+    G.state==="playing"){
+  var diff=DIFFS[G.diff];
+  var chance=(b.role==="sniper"?.78:b.role==="rusher"?.16:.34)*
+   (.45+diff.skill*.75);
+  if(Math.random()<chance){
+   var lad=botNearestLadder(b,36);
+   if(lad)b.roofTrip={lad:lad,phase:"go",t:0,stay:0,tx:0,tz:0};
+  }
  }
 }
 function botRoofPoint(b){
@@ -6298,31 +6446,352 @@ function botRoofPoint(b){
  var mz=Math.min(.85,Math.max(.1,(pl.maxZ-pl.minZ)/2-.2));
  tr.tx=rand(pl.minX+mx,pl.maxX-mx);tr.tz=rand(pl.minZ+mz,pl.maxZ-mz);
 }
-function botShootAt(b,targetPos,victimKind,victimEnt){
- if(shielded(b))return; /* no domo o bot não atira */
- if(victimKind==="player"?shielded(G.player):shielded(victimEnt))return;
+/* ouviu tiro: quem não está em combate investiga o lugar do barulho
+   (com erro maior de longe e no Fácil) */
+function botHearShot(x,z,shooter,wi){
+ if(typeof G==="undefined"||!G||G.state!=="playing"||isGuest())return;
+ lastFight.x=x;lastFight.z=z;lastFight.t=G.elapsed;
+ var diff=DIFFS[G.diff];
+ bots.forEach(function(b){
+  if(!b.active||!b.alive||b===shooter)return;
+  if(shooter&&!botIsEnemy(b,shooter))return;
+  var d=Math.hypot(b.pos.x-x,b.pos.z-z);
+  var hear=diff.hear*(wi===3?1.55:wi===2?.45:1);
+  if(d>hear)return;
+  if(b.enemy&&G.elapsed-b.enemySeenT<.5)return; /* já em combate */
+  if(G.elapsed-b.hearT<1.2)return;
+  b.hearT=G.elapsed;
+  var noise=clamp(d*.14,1,6.5)*(1.15-diff.skill*.6);
+  b.mem={x:x+rand(-noise,noise),z:z+rand(-noise,noise),y:0};
+  b.memT=G.elapsed;b.aiT=Math.min(b.aiT||0,.05);
+ });
+}
+/* percepção: enxerga dentro do campo de visão e com linha livre;
+   escolhe alvo por distância, vida baixa, quem o machucou e o
+   alvo do companheiro (fogo concentrado da dupla) */
+function botPerceive(b){
+ var diff=DIFFS[G.diff],now=G.elapsed,eye=botEye(b);
+ var sight=diff.sight+(b.weaponIdx===3?22:0)+(b.y>2.4?10:0);
+ var mate=botTeammate(b);
+ var mateBot=(mate&&bots.indexOf(mate)>=0)?mate:null;
+ var best=null,bestKind=null,bestScore=1e9,bestDist=1e9;
+ function consider(ent,kind){
+  if(!botIsEnemy(b,ent)||!ent.alive||shielded(ent))return;
+  if(kind==="bot"&&!ent.active)return;
+  if(kind==="remote"&&!ent.inMatch)return;
+  var d=Math.hypot(ent.pos.x-b.pos.x,ent.pos.z-b.pos.z);
+  if(d>sight)return;
+  if(d>9){ /* de costas só percebe de bem perto */
+   var fx=Math.sin(b.yaw),fz=Math.cos(b.yaw);
+   var dot=((ent.pos.x-b.pos.x)*fx+(ent.pos.z-b.pos.z)*fz)/(d||1);
+   if(dot<-.25&&!(b.roofTrip&&b.roofTrip.phase==="roof"))return;
+  }
+  if(!hasLOS(eye,new THREE.Vector3(ent.pos.x,1.45+(ent.y||0),ent.pos.z)))
+   return;
+  var score=d-(100-Math.max(0,ent.hp))*.14;
+  if(ent===b.hurtFrom&&now-b.lastHurtT<4)score-=15;
+  if(mateBot&&mateBot.enemy===ent)score-=17;
+  if(mate===G.player&&G.aimTarget&&G.aimTarget.ent===ent)score-=19;
+  if(score<bestScore){bestScore=score;best=ent;bestKind=kind;bestDist=d;}
+ }
+ consider(G.player,"player");
+ remoteList().forEach(function(r){consider(r,"remote");});
+ bots.forEach(function(o){if(o!==b)consider(o,"bot");});
+ if(best){
+  var isNew=b.enemy!==best||now-b.enemySeenT>1.1;
+  if(b.mem&&b.enemy===best&&now-b.enemySeenT<1){
+   var dtm=Math.max(.05,now-b.enemySeenT);
+   b.enemyVel={x:(best.pos.x-b.mem.x)/dtm,z:(best.pos.z-b.mem.z)/dtm};
+   var vl=Math.hypot(b.enemyVel.x,b.enemyVel.z);
+   if(vl>9){b.enemyVel.x*=9/vl;b.enemyVel.z*=9/vl;}
+  }else b.enemyVel={x:0,z:0};
+  b.enemy=best;b.enemyKind=bestKind;b.enemyDist=bestDist;
+  b.enemySeenT=now;
+  b.mem={x:best.pos.x,z:best.pos.z,y:best.y||0};b.memT=now;
+  if(isNew){ /* tempo de reação antes do primeiro tiro */
+   b.reactT=diff.botReact*rand(.65,1.15)*(bestDist>38?1.35:1);
+   b.burstLeft=0;b.shootT=0;b.aiT=Math.min(b.aiT||0,.04);
+  }
+ }
+}
+/* ponto atrás de uma caixa/parede, escondido do inimigo */
+function botCoverPoint(b,ex,ez,maxD){
+ var best=null,bestScore=1e9;
+ for(var i=0;i<colliders.length;i++){
+  var c=colliders[i];
+  if(c.h<1.05||c.y0)continue;
+  var w=c.maxX-c.minX,d=c.maxZ-c.minZ;
+  if(w>26||d>26)continue;
+  var cx=(c.minX+c.maxX)/2,cz=(c.minZ+c.maxZ)/2;
+  if(Math.hypot(cx-b.pos.x,cz-b.pos.z)>(maxD||17))continue;
+  var dx=cx-ex,dz=cz-ez,dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
+  var off=Math.abs(dx)*w/2+Math.abs(dz)*d/2+1.1;
+  var px=cx+dx*off,pz=cz+dz*off;
+  if(Math.abs(px)>ARENA-1.5||Math.abs(pz)>ARENA-1.5)continue;
+  if(!spawnPointSafe(px,pz))continue;
+  var score=Math.hypot(px-b.pos.x,pz-b.pos.z)+
+   Math.max(0,10-dl)*.4+(c.h<1.5?4:0);
+  if(score<bestScore){bestScore=score;best={x:px,z:pz};}
+ }
+ return best;
+}
+function botSetCover(b,cp,ex,ez){
+ b.aiState="cover";b.stateT=G.elapsed;b.goal=cp;b.moveMul=1.12;
+ var dx=ex-cp.x,dz=ez-cp.z,dl=Math.hypot(dx,dz)||1;
+ b.peekPt={x:cp.x+(-dz/dl)*1.8*b.flankSide+dx/dl*.7,
+           z:cp.z+(dx/dl)*1.8*b.flankSide+dz/dl*.7};
+ b.peekOn=true;b.peekT=rand(.8,1.4);
+}
+function botFlankPoint(b,ex,ez){
+ var dx=ex-b.pos.x,dz=ez-b.pos.z,dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
+ var side=b.flankSide;
+ return{
+  x:clamp(ex+(-dz*side)*rand(13,18)-dx*rand(2,7),-ARENA+2,ARENA-2),
+  z:clamp(ez+(dx*side)*rand(13,18)-dz*rand(2,7),-ARENA+2,ARENA-2)};
+}
+function botGrenadeDanger(b){
+ for(var i=0;i<grenades.length;i++){
+  var gr=grenades[i];
+  if(!gr.active||gr.kind!=="gren"||gr.visualOnly)continue;
+  if(gr.owner&&!botIsEnemy(b,gr.owner))continue;
+  var lx=gr.mesh.position.x+gr.vel.x*gr.life;
+  var lz=gr.mesh.position.z+gr.vel.z*gr.life;
+  if(Math.hypot(b.pos.x-lx,b.pos.z-lz)<6.5)return{x:lx,z:lz};
+ }
+ return null;
+}
+/* granada e smoke com critério (não gasta à toa) */
+function botUseUtility(b,vis,ex,ez,dist){
+ var diff=DIFFS[G.diff],now=G.elapsed;
+ if(shielded(b))return;
+ if(b.grenades>0&&b.grenT<=0&&dist>10&&dist<31&&b.aiState!=="retreat"){
+  var use=false,gx=ex,gz=ez;
+  if(vis){
+   var grouped=0;
+   function conta(ent){
+    if(ent&&ent.alive&&botIsEnemy(b,ent)&&ent!==b.enemy&&
+       Math.hypot(ent.pos.x-ex,ent.pos.z-ez)<6.5)grouped++;}
+   conta(G.player);remoteList().forEach(conta);bots.forEach(conta);
+   if(grouped>0||(b.enemy.y||0)>2.2||
+      (dist>17&&Math.random()<.25+diff.skill*.55))use=true;
+   if(b.enemyVel){
+    var ft=clamp(dist/13,.7,1.5);
+    gx+=b.enemyVel.x*ft*.65;gz+=b.enemyVel.z*ft*.65;
+   }
+  }else if(now-b.memT<3.4&&Math.random()<diff.skill){
+   use=true; /* escondido atrás da cobertura: granada por cima */
+  }
+  if(use){
+   b.grenades--;b.grenT=rand(8,14);
+   var spread=G.diff===2?.9:G.diff===1?1.7:2.8;
+   botThrow(b,"gren",gx+rand(-spread,spread),gz+rand(-spread,spread));
+  }else b.grenT=rand(1.6,3.2);
+ }
+ if(b.smokes>0&&b.smokeT<=0&&vis&&dist>19&&dist<40&&G.diff>0&&
+    b.aiState!=="retreat"){
+  var dangerEye=(b.enemy.y||0)>2.4||b.enemy.weaponIdx===3||
+   (b.enemy===G.player&&G.weapon===3);
+  if(dangerEye&&Math.random()<diff.skill*.8){
+   b.smokes--;b.smokeT=rand(9,15);
+   botThrow(b,"smoke",(b.pos.x+ex)/2,(b.pos.z+ez)/2);
+  }else b.smokeT=rand(2,4);
+ }
+}
+/* a decisão: roda algumas vezes por segundo, conforme a dificuldade */
+function botThink(b){
+ var diff=DIFFS[G.diff],now=G.elapsed;
+ if(b.climb)return;
+ var mate=botTeammate(b);
+ var mateBot=(mate&&bots.indexOf(mate)>=0)?mate:null;
+ var vis=b.enemy&&b.enemy.alive&&now-b.enemySeenT<.4;
+ var memFresh=b.mem&&now-b.memT<7;
+ var ex=vis?b.enemy.pos.x:(memFresh?b.mem.x:0);
+ var ez=vis?b.enemy.pos.z:(memFresh?b.mem.z:0);
+ var dist=(vis||memFresh)?Math.hypot(ex-b.pos.x,ez-b.pos.z):1e9;
+ var fleeHp=G.diff===0?20:34;
+ b.moveMul=1;
+ /* granada caindo perto: sai da área da explosão */
+ var danger=botGrenadeDanger(b);
+ if(danger&&!b.roofTrip){
+  b.aiState="retreat";b.stateT=now;b.moveMul=1.3;
+  var ddx=b.pos.x-danger.x,ddz=b.pos.z-danger.z;
+  var ddl=Math.hypot(ddx,ddz)||1;
+  b.goal={x:clamp(b.pos.x+ddx/ddl*9,-ARENA+2,ARENA-2),
+          z:clamp(b.pos.z+ddz/ddl*9,-ARENA+2,ARENA-2)};
+  return;
+ }
+ if((vis||memFresh)&&!b.roofTrip)botUseUtility(b,vis,ex,ez,dist);
+ /* no telhado: vigia e atira de cima; machucado, desce e foge */
+ if(b.roofTrip&&b.roofTrip.phase==="roof"){
+  if(vis&&b.hp<=fleeHp&&dist<20){
+   b.roofTrip.phase="toExit";b.roofTrip.t=0;
+   b.aiState="retreat";b.stateT=now;b.moveMul=1.24;
+   var cpR=botCoverPoint(b,ex,ez,20);
+   b.goal=cpR||{x:clamp(b.pos.x+(b.pos.x-ex),-ARENA+2,ARENA-2),
+                z:clamp(b.pos.z+(b.pos.z-ez),-ARENA+2,ARENA-2)};
+  }else b.aiState=vis?"engage":"patrol";
+  return;
+ }
+ /* vida baixa: recua pra cobertura, solta smoke e tenta o telhado */
+ if((b.hp<=fleeHp&&dist<28)||(b.hp<=14&&dist<44)){
+  if(b.aiState!=="retreat"||!b.goal||now-b.stateT>4){
+   b.aiState="retreat";b.stateT=now;
+   var cp=botCoverPoint(b,ex,ez,20);
+   if(cp)b.goal=cp;
+   else{
+    var ax=b.pos.x-ex,az=b.pos.z-ez,al=Math.hypot(ax,az)||1;
+    b.goal={x:clamp(b.pos.x+ax/al*17,-ARENA+2,ARENA-2),
+            z:clamp(b.pos.z+az/al*17,-ARENA+2,ARENA-2)};
+   }
+   if(b.smokes>0&&b.smokeT<=0&&vis&&dist<22&&G.diff>0){
+    b.smokes--;b.smokeT=rand(7,12);
+    botThrow(b,"smoke",b.pos.x+(ex-b.pos.x)*.35,
+     b.pos.z+(ez-b.pos.z)*.35);
+   }
+   if(!b.roofTrip&&b.y<.4&&G.diff>0&&Math.random()<.6){
+    var lad=botNearestLadder(b,15);
+    if(lad)b.roofTrip={lad:lad,phase:"go",t:0,stay:0,tx:0,tz:0};
+   }
+  }
+  b.moveMul=1.24;return;
+ }
+ if(vis){
+  var ideal=botIdealDist(b);
+  var mateOn=mateBot&&mateBot.enemy===b.enemy&&
+   now-mateBot.enemySeenT<1.2;
+  var playerOn=mate===G.player&&G.aimTarget&&
+   G.aimTarget.ent===b.enemy;
+  /* mantém o flanco/cobertura até a manobra terminar */
+  if(b.aiState==="flank"&&b.goal&&now-b.stateT<5.5&&
+     Math.hypot(b.goal.x-b.pos.x,b.goal.z-b.pos.z)>4.5){
+   b.moveMul=1.16;return;}
+  if(b.aiState==="cover"&&b.goal&&now-b.stateT<4.5&&
+     (b.hp<72||now-b.lastHurtT<3)){b.moveMul=1.1;return;}
+  /* dupla: um segura o inimigo, o outro chega pelo lado */
+  if(b.role!=="sniper"&&b.flankT<=0&&dist>12&&dist<44&&
+     (mateOn||playerOn||(b.hp>58&&Math.random()<diff.flank*.45))){
+   if(Math.random()<diff.flank+.15){
+    b.aiState="flank";b.stateT=now;b.flankT=rand(10,16);
+    b.flankSide=Math.random()<.5?-1:1;
+    b.goal=botFlankPoint(b,ex,ez);b.moveMul=1.16;return;
+   }
+   b.flankT=rand(3,6);
+  }
+  /* machucado ou tomando tiro: cobertura e peek */
+  if((b.hp<60||(now-b.lastHurtT<2&&b.hp<78))&&
+     Math.random()<diff.cover+.3){
+   var cp2=botCoverPoint(b,ex,ez,16);
+   if(cp2){botSetCover(b,cp2,ex,ez);return;}
+  }
+  if(dist>ideal+7){
+   b.aiState="advance";b.stateT=now;b.goal={x:ex,z:ez};
+   b.moveMul=dist>34?1.2:1.1;return;
+  }
+  if(dist<ideal-6&&b.weaponIdx!==4){
+   var cp3=botCoverPoint(b,ex,ez,13);
+   if(cp3&&Math.random()<diff.cover+.2){
+    botSetCover(b,cp3,ex,ez);return;}
+  }
+  b.aiState="engage";b.stateT=now;b.goal=null;return;
+ }
+ if(memFresh){
+  if(dist<3.5&&now-b.memT>2.2)b.mem=null;
+  else{
+   b.aiState="hunt";b.stateT=now;b.goal={x:b.mem.x,z:b.mem.z};
+   b.moveMul=dist>26?1.14:.94;return;
+  }
+ }
+ /* companheiro em combate: corre pra ajudar pelo outro lado */
+ if(mateBot&&mateBot.mem&&now-mateBot.memT<6){
+  var md=Math.hypot(mateBot.mem.x-b.pos.x,mateBot.mem.z-b.pos.z);
+  if(md>17){
+   var mx=mateBot.mem.x-mateBot.pos.x;
+   var mz=mateBot.mem.z-mateBot.pos.z;
+   var ml=Math.hypot(mx,mz)||1;
+   b.aiState="support";b.stateT=now;b.moveMul=1.16;
+   b.goal={x:clamp(mateBot.mem.x+(-mz/ml)*8*b.flankSide,
+            -ARENA+2,ARENA-2),
+           z:clamp(mateBot.mem.z+(mx/ml)*8*b.flankSide,
+            -ARENA+2,ARENA-2)};
+   return;
+  }
+ }
+ /* companheiro do jogador: fica por perto, sem grudar */
+ if(mate===G.player&&G.player.alive){
+  var pd=Math.hypot(G.player.pos.x-b.pos.x,G.player.pos.z-b.pos.z);
+  if(pd>25){
+   b.aiState="support";b.stateT=now;b.moveMul=1.18;
+   var px2=G.player.pos.x,pz2=G.player.pos.z;
+   var toC=Math.hypot(px2,pz2)||1;
+   b.goal={x:px2-px2/toC*11,z:pz2-pz2/toC*11};return;
+  }
+ }
+ /* patrulha atravessando o mapa (e telhado pra vigiar) */
+ if(b.aiState!=="patrol"||!b.goal||
+    Math.hypot(b.goal.x-b.pos.x,b.goal.z-b.pos.z)<3.2){
+  botPickTarget(b);
+  b.aiState="patrol";b.stateT=now;
+  b.goal={x:b.target.x,z:b.target.z};
+ }
+ b.moveMul=1.02;
+}
+function botDesiredWeapon(b,dist){
+ function has(w){return b.arsenal.indexOf(w)>=0;}
+ if(dist<7.5&&has(4))return 4;
+ if(dist<10&&has(1)&&b.role==="sniper")return 1;
+ if(dist>36&&has(3))return 3;
+ if(has(0))return 0;
+ return b.weaponIdx;
+}
+function botShootAt(b,victimKind,victimEnt){
+ if(shielded(b)||shielded(victimEnt))return;
+ var diff=DIFFS[G.diff];
+ /* às vezes mira na cabeça: dano maior, acerto mais difícil */
+ var head=Math.random()<diff.head*
+  (b.weaponIdx===3?1.5:b.weaponIdx===4?.4:1);
+ var tp=new THREE.Vector3(victimEnt.pos.x,
+  (head?1.92:1.28)+(victimEnt.y||0),victimEnt.pos.z);
  var from=botEye(b);from.y-=.15;
- var dist=from.distanceTo(targetPos);
- shotSound(b.weaponIdx||0,b.pos.x,b.pos.z); /* som da arma, com direção */
- var end=targetPos.clone();
- var acc=DIFFS[G.diff].botAcc*(victimKind==="bot"?.8:1);
- var hit=Math.random()<acc*clamp(1.25-dist/55,.35,1);
- if(!hit){end.x+=rand(-1.6,1.6);end.y+=rand(-.7,.9);end.z+=rand(-1.6,1.6);}
- var muzzle=new THREE.Vector3(b.pos.x+Math.sin(b.yaw)*.8,1.48+b.y,b.pos.z+Math.cos(b.yaw)*.8);
- var tracerCor=[0xff9a7a,0xffd27a,0xffffff,0x9fe8ff,0xffb26b][b.weaponIdx||0];
+ var dist=from.distanceTo(tp);
+ /* adianta a mira em alvo correndo de lado (mais no Difícil) */
+ if(b.enemyVel&&dist>16){
+  tp.x+=b.enemyVel.x*dist/95*diff.skill;
+  tp.z+=b.enemyVel.z*dist/95*diff.skill;
+ }
+ shotSound(b.weaponIdx||0,b.pos.x,b.pos.z);
+ botHearShot(b.pos.x,b.pos.z,b,b.weaponIdx);
+ var end=tp.clone();
+ var acc=diff.botAcc*(victimKind==="bot"?.82:1);
+ acc*=clamp(1.32-dist/72,.32,1);
+ if(head)acc*=.72;
+ var vSpeed=b.enemyVel?Math.hypot(b.enemyVel.x,b.enemyVel.z):0;
+ acc*=clamp(1.12-vSpeed*.055,.55,1.05);
+ if(b.aiState==="advance"||b.aiState==="flank")acc*=.85;
+ var hit=Math.random()<acc;
+ if(!hit){
+  end.x+=rand(-1.6,1.6);end.y+=rand(-.7,.9);end.z+=rand(-1.6,1.6);
+ }
+ var muzzle=new THREE.Vector3(b.pos.x+Math.sin(b.yaw)*.8,1.48+b.y,
+  b.pos.z+Math.cos(b.yaw)*.8);
+ var tracerCor=[0xff9a7a,0xffd27a,0xffffff,0x9fe8ff,0xffb26b]
+  [b.weaponIdx||0];
  tracer(muzzle,end,tracerCor);
  burst(muzzle.x,muzzle.y,muzzle.z,3,0xffc266,1.2,.4,.2);
  if(isHost())transmit({t:"fx",kind:"shot",w:b.weaponIdx||0,
-   a:[+muzzle.x.toFixed(2),+muzzle.y.toFixed(2),+muzzle.z.toFixed(2)],
-   b:[+end.x.toFixed(2),+end.y.toFixed(2),+end.z.toFixed(2)],c:tracerCor});
+  a:[+muzzle.x.toFixed(2),+muzzle.y.toFixed(2),+muzzle.z.toFixed(2)],
+  b:[+end.x.toFixed(2),+end.y.toFixed(2),+end.z.toFixed(2)],
+  c:tracerCor});
  if(hit){
-  /* sniper do bot bate forte e devagar; escopeta só de perto */
-  var dmgMul=b.weaponIdx===3?1.7:b.weaponIdx===4?(dist<9?1.5:.55):
-   b.weaponIdx===1?.85:1;
-  var dmgBot=Math.round(DIFFS[G.diff].botDmg*dmgMul);
+  var dmgMul=b.weaponIdx===3?1.7:
+   b.weaponIdx===4?(dist<9?1.5:.55):b.weaponIdx===1?.85:1;
+  if(head)dmgMul*=1.65;
+  var dmgBot=Math.round(diff.botDmg*dmgMul);
+  var label=head?"◎":"▸";
   if(victimKind==="player")damagePlayer(dmgBot,b);
-  else if(victimKind==="remote")damageRemote(victimEnt,dmgBot,b,false,"▸");
-  else if(victimEnt)damageBot(victimEnt,rand(7,12)*dmgMul,b,false,"▸");
+  else if(victimKind==="remote")
+   damageRemote(victimEnt,dmgBot,b,head,label);
+  else if(victimEnt)
+   damageBot(victimEnt,rand(7,12)*dmgMul,b,head,label);
  }else{
   burst(end.x,Math.max(.2,end.y),end.z,4,0xd9c9a8,1.4,1,.35);
  }
@@ -6334,16 +6803,14 @@ function botThrow(b,kind,tx,tz){
  var pos=new THREE.Vector3(b.pos.x,1.6+b.y,b.pos.z);
  var vel=new THREE.Vector3(dx/t,(0.5*15*t*t-1.2)/t,dz/t);
  spawnGrenade(kind,pos,vel,b,false);
- if(isHost())transmit({t:"throwfx",owner:"bot"+bots.indexOf(b),kind:kind,
+ if(isHost())transmit({t:"throwfx",owner:"bot"+bots.indexOf(b),
+  kind:kind,
   pos:[+pos.x.toFixed(2),+pos.y.toFixed(2),+pos.z.toFixed(2)],
   vel:[+vel.x.toFixed(2),+vel.y.toFixed(2),+vel.z.toFixed(2)]});
 }
-/* ============ BOTS ESPERTOS (1.14.0) ============
-   Granada em inimigo agrupado/longe, smoke pra fugir ou atravessar,
-   fuga com vida baixa (pro telhado ou pra longe), injeção escondido
-   e telhado com mais frequência. No Fácil eles fazem isso bem menos. */
 function updateBot(b,dt){
- if(!b.active){b.mesh.group.visible=false;b.tag.style.display="none";return;}
+ if(!b.active){
+  b.mesh.group.visible=false;b.tag.style.display="none";return;}
  if(!b.alive){
   b.climb=null;b.climbVis=false;b.roofTrip=null;
   if(!isOnline()){ /* solo renasce; online só no próximo round */
@@ -6352,158 +6819,117 @@ function updateBot(b,dt){
   }
   return;
  }
- if(isOnline()&&G.round.phase!=="playing")return; /* round acabou: bots param */
- var p=G.player,diff=DIFFS[G.diff];
+ if(isOnline()&&G.round.phase!=="playing")return;
+ var diff=DIFFS[G.diff],now=G.elapsed;
+ if(b.aiState===undefined)botResetAI(b);
  b.flashT=Math.max(0,b.flashT-dt);
- var eye=botEye(b);
- var distP=b.pos.distanceTo(p.pos);
- var seesPlayer=p.alive&&!shielded(p)&&distP<40&&(!isQuad()||b.team!==p.team)&&hasLOS(eye,eyePos());
- /* humano mais perto na mira: anfitrião ou convidado, sem preferência */
- var humanKind=seesPlayer?"player":null,humanEnt=seesPlayer?p:null,humanDist=seesPlayer?distP:Infinity;
- remoteList().forEach(function(r){if(!r.alive||!r.inMatch||shielded(r))return;
-   if(isQuad()&&r.team===b.team)return; /* companheiro de time */
-   var d=b.pos.distanceTo(r.pos);
-   if(d<40&&d<humanDist&&hasLOS(eye,new THREE.Vector3(r.pos.x,1.62+r.y,r.pos.z))){
-     humanKind="remote";humanEnt=r;humanDist=d;}});
- seesPlayer=humanKind==="player";
- /* alvo alternativo: outro bot perto */
- var foe=null,foeDist=26;
- /* online clássico os bots são o time inimigo: não brigam entre si.
-    Solo clássico e 4 TIMES: bot briga com bot de outro time. */
- if(!isOnline()||isQuad())bots.forEach(function(o){
-  if(o!==b&&o.alive&&o.active&&!shielded(o)&&(!isQuad()||o.team!==b.team)){
-   var d=b.pos.distanceTo(o.pos);
-   if(d<foeDist+(isQuad()?14:0)&&hasLOS(eye,botEye(o))){foe=o;foeDist=d;}}});
- /* 4 TIMES: inimigo bem mais perto (mesmo sendo bot) vira o alvo */
- if(isQuad()&&foe&&(!humanEnt||foeDist<humanDist*.55)){
-  humanKind="bot";humanEnt=foe;humanDist=foeDist;seesPlayer=false;
- }
- var moveTarget=null,moveSpeed=b.speed*diff.botSpeed;
- var enemyEnt=humanEnt||foe,enemyDist=humanEnt?humanDist:foeDist;
  b.grenT=Math.max(0,(b.grenT||0)-dt);
  b.smokeT=Math.max(0,(b.smokeT||0)-dt);
- b.fleeT=Math.max(0,(b.fleeT||0)-dt);
- /* vida baixa + inimigo perto: foge (e solta smoke pra sumir) */
- var fleeHp=G.diff===0?22:36;
- if(enemyEnt&&b.hp<=fleeHp&&enemyDist<24&&!b.climb)b.fleeT=Math.max(b.fleeT,2.6);
- var fleeing=b.fleeT>0&&b.hp<=fleeHp+14;
- if(fleeing){
-  moveSpeed*=1.2;
-  if(b.smokes>0&&b.smokeT<=0&&enemyEnt&&G.diff>0){
-   b.smokes--;b.smokeT=rand(6,10);
-   botThrow(b,"smoke",b.pos.x+(enemyEnt.pos.x-b.pos.x)*.35,
-    b.pos.z+(enemyEnt.pos.z-b.pos.z)*.35);
-  }
-  /* fugindo, tenta o telhado mais perto pra se esconder lá em cima */
-  if(!b.roofTrip&&!b.climb&&b.y<.4&&Math.random()<dt*.5){
-   var ladsF=LADDERS[currentMap],bestLad=null,bestD=1e9;
-   ladsF.forEach(function(L){
-    var d=Math.hypot(L.x-b.pos.x,L.z-b.pos.z);
-    if(d<bestD){bestD=d;bestLad=L;}});
-   if(bestLad&&bestD<17)b.roofTrip={lad:bestLad,phase:"go",t:0,stay:0,tx:0,tz:0};
+ b.reactT=Math.max(0,b.reactT-dt);
+ b.swapT=Math.max(0,b.swapT-dt);
+ b.swapCd=Math.max(0,b.swapCd-dt);
+ b.meleeT=Math.max(0,b.meleeT-dt);
+ b.swingT=Math.max(0,b.swingT-dt);
+ b.flankT=Math.max(0,b.flankT-dt);
+ b.dashT=Math.max(0,b.dashT-dt);
+ b.percT-=dt;
+ if(b.percT<=0){b.percT=.12;botPerceive(b);}
+ b.aiT-=dt;
+ if(b.aiT<=0){b.aiT=diff.think*rand(.8,1.25);botThink(b);}
+ var vis=b.enemy&&b.enemy.alive&&now-b.enemySeenT<.4&&
+  !shielded(b.enemy);
+ var enemyDist=vis?Math.hypot(b.enemy.pos.x-b.pos.x,
+  b.enemy.pos.z-b.pos.z):1e9;
+ if(vis)b.enemyDist=enemyDist;
+ /* troca de arma pela distância (com tempo de troca) */
+ if(vis&&b.swapCd<=0&&!b.climb){
+  var dw=botDesiredWeapon(b,enemyDist);
+  if(dw!==b.weaponIdx){
+   b.weaponIdx=dw;b.swapT=.45;b.swapCd=2.4;b.burstLeft=0;
+   var ss=soundAt(b.pos.x,b.pos.z);
+   if(ss.dist<18)tone(700,420,.07,"square",.05*ss.vol,ss.pan);
   }
  }
- /* escondido e machucado: usa a injeção (1 por vida, até 75 de vida) */
- if(!enemyEnt&&b.injection>0&&b.hp<58&&!shielded(b)){
+ /* escondido e machucado: injeção atrás da cobertura */
+ if(!vis&&b.injection>0&&b.hp<58&&!shielded(b)&&
+    (now-b.memT>2.5||b.aiState==="cover")){
   b.healT=(b.healT||0)+dt;
-  if(b.healT>1.4){
-   b.injection--;b.healT=0;b.hp=Math.min(75,b.hp+45);
+  if(b.healT>1.1){
+   b.injection--;b.healT=0;b.hp=Math.min(78,b.hp+48);
    burst(b.pos.x,1.2+b.y,b.pos.z,22,0x51e07a,2,3,.7);
    var sHeal=soundAt(b.pos.x,b.pos.z);
    if(sHeal.dist<22)tone(520,880,.2,"sine",.1*sHeal.vol,sHeal.pan);
   }
  }else b.healT=0;
- /* granada: inimigo a média distância, agrupado ou atrás de cobertura */
- if(enemyEnt&&b.grenades>0&&b.grenT<=0&&!shielded(b)&&!fleeing&&
-    enemyDist>10&&enemyDist<28&&(G.diff>0||Math.random()<.35)){
-  var agrupados=0;
-  function contaPerto(ent){
-   if(ent&&ent.alive&&ent!==enemyEnt&&
-      Math.hypot(ent.pos.x-enemyEnt.pos.x,ent.pos.z-enemyEnt.pos.z)<6)agrupados++;
-  }
-  if(G.player!==enemyEnt)contaPerto(G.player);
-  remoteList().forEach(contaPerto);
-  bots.forEach(function(o){if(o!==b&&o.active&&(!isQuad()||o.team!==b.team))contaPerto(o);});
-  if(agrupados>0||enemyDist>16||Math.random()<.4){
-   b.grenades--;b.grenT=rand(7,13);
-   var spread=G.diff===2?.8:G.diff===1?1.6:2.6;
-   botThrow(b,"gren",enemyEnt.pos.x+rand(-spread,spread),
-    enemyEnt.pos.z+rand(-spread,spread));
-  }else b.grenT=rand(2,4);
+ /* bastão de perto, se o inimigo encostar */
+ if(vis&&enemyDist<2.6&&b.meleeT<=0&&!shielded(b)&&b.swapT<=0&&
+    (b.role==="rusher"||G.diff>0)){
+  b.meleeT=1.15;b.swingT=.34;
+  shotSound(2,b.pos.x,b.pos.z);
+  burst(b.enemy.pos.x,1.5+(b.enemy.y||0),b.enemy.pos.z,14,
+   0xffd60a,3,2,.45);
+  var mdmg=Math.round(20+G.diff*5);
+  if(b.enemyKind==="player")damagePlayer(mdmg,b);
+  else if(b.enemyKind==="remote")
+   damageRemote(b.enemy,mdmg,b,false,"🏏");
+  else damageBot(b.enemy,mdmg,b,false,"🏏");
+  b.strafeDir*=-1;
  }
- /* smoke pra atravessar área aberta com inimigo olhando */
- if(enemyEnt&&b.smokes>0&&b.smokeT<=0&&!fleeing&&G.diff===2&&
-    enemyDist>18&&enemyDist<34&&Math.random()<dt*.12){
-  b.smokes--;b.smokeT=rand(8,14);
-  botThrow(b,"smoke",(b.pos.x+enemyEnt.pos.x)/2,(b.pos.z+enemyEnt.pos.z)/2);
- }
- /* travado num tronco/pedra/cabana? escolhe outra rota */
- b.stuckT=(b.stuckT||0)+dt;
- if(b.stuckT>2.5){b.stuckT=0;
-  if(!b.roofTrip&&!b.climb&&b._lastX!==undefined&&
-     Math.hypot(b.pos.x-b._lastX,b.pos.z-b._lastZ)<.8)
-   botPickTarget(b);
-  b._lastX=b.pos.x;b._lastZ=b.pos.z;}
- b.thinkT-=dt;
- if(humanEnt||foe){
-  var tp=humanEnt?humanEnt.pos:foe.pos;
-  var dist=humanEnt?humanDist:foeDist;
-  var desired=Math.atan2(tp.x-b.pos.x,tp.z-b.pos.z);
-  var dy=desired-b.yaw;
-  while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
-  b.yaw+=clamp(dy,-6*dt,6*dt);
-  /* strafe + manter distância */
+ /* destino do movimento conforme a decisão */
+ var moveTarget=null;
+ var moveSpeed=b.speed*diff.botSpeed*(b.moveMul||1);
+ if(b.aiState==="engage"&&vis&&!b.roofTrip){
+  var ideal=botIdealDist(b);
   b.strafeT-=dt;
-  if(b.strafeT<=0){b.strafeT=rand(.7,1.6);b.strafeDir=Math.random()<.5?-1:1;}
-  var ideal=b.weaponIdx===4?7:b.weaponIdx===3?26:b.weaponIdx===1?13:17;
-  var fwd=fleeing?-1.25:(dist>ideal+3?1:(dist<ideal-5?-0.7:0));
-  moveTarget=new THREE.Vector3(
-    b.pos.x+Math.sin(b.yaw)*fwd*4+Math.cos(b.yaw)*b.strafeDir*3.4,0,
-    b.pos.z+Math.cos(b.yaw)*fwd*4-Math.sin(b.yaw)*b.strafeDir*3.4);
-  /* inimigo do outro lado do rio: atravessa pela ponte pra engajar */
-  var navC=navPoint(b.pos,tp,b);
-  if(navC!==tp&&!fleeing)moveTarget=new THREE.Vector3(navC.x,0,navC.z);
-  /* atirar em rajadas */
-  b.shootT-=dt;
-  if(shielded(b))b.shootT=Math.max(b.shootT,.3); /* espera o domo acabar pra atirar */
-  if(b.shootT<=0&&Math.abs(dy)<.5&&!shielded(b)&&(!fleeing||dist<9)){
-   if(b.burstLeft<=0){
-    b.burstLeft=b.weaponIdx===3||b.weaponIdx===4?1:
-     b.weaponIdx===1?2+Math.floor(Math.random()*2):
-     3+Math.floor(Math.random()*3);
-    b.shootT=diff.botReact*rand(.8,1.3);
-   }else{
-    b.burstLeft--;
-    b.shootT=b.weaponIdx===3?1.5:b.weaponIdx===4?.95:
-     b.weaponIdx===1?.34:.17;
-    if(humanKind==="player")botShootAt(b,eyePos(),"player",p);
-    else if(humanKind==="bot")botShootAt(b,botCenter(humanEnt),"bot",humanEnt);
-    else if(humanKind==="remote")botShootAt(b,new THREE.Vector3(humanEnt.pos.x,1.35+humanEnt.y,humanEnt.pos.z),"remote",humanEnt);
-    else botShootAt(b,botCenter(foe),"bot",foe);
-    if(b.burstLeft<=0)b.shootT=diff.botReact*rand(.9,1.5);
+  if(b.strafeT<=0){
+   b.strafeT=rand(.55,1.3)/(.7+diff.skill*.6);
+   b.strafeDir=Math.random()<.5?-1:1;
+   if(diff.skill>.8&&Math.random()<.4)b.dashT=.38;
+  }
+  var dxe=b.enemy.pos.x-b.pos.x,dze=b.enemy.pos.z-b.pos.z;
+  var dl=Math.hypot(dxe,dze)||1;dxe/=dl;dze/=dl;
+  var radial=clamp((enemyDist-ideal)*.55,-4.5,4.5);
+  moveTarget={x:b.pos.x+dxe*radial+(-dze)*b.strafeDir*3.6,
+              z:b.pos.z+dze*radial+dxe*b.strafeDir*3.6};
+ }else if(b.goal){
+  var atCover=b.aiState==="cover"&&
+   Math.hypot(b.goal.x-b.pos.x,b.goal.z-b.pos.z)<1.4;
+  if(atCover){
+   /* peek: espia pra atirar, volta pra cobertura pra recarregar */
+   b.peekT-=dt;
+   if(b.peekT<=0){
+    b.peekOn=!b.peekOn;
+    b.peekT=b.peekOn?rand(.7,1.4):rand(.6,1.2)/(.6+diff.skill);
+   }
+   moveTarget=(b.peekOn&&b.peekPt)?b.peekPt:null;
+  }else{
+   var nav=navPoint(b.pos,b.goal,b);
+   moveTarget=(nav===b.goal)?b.goal:{x:nav.x,z:nav.z};
+   /* zigue-zague pra não andar em linha reta previsível */
+   if(vis&&diff.skill>.4){
+    var mdx=moveTarget.x-b.pos.x,mdz=moveTarget.z-b.pos.z;
+    var ml=Math.hypot(mdx,mdz);
+    if(ml>2){
+     var amp=(b.aiState==="retreat"?.95:.65)*diff.skill;
+     var s=Math.sin(now*b.zigFreq*2.2+b.zigPhase)*amp;
+     moveTarget={x:moveTarget.x+(-mdz/ml)*s,
+                 z:moveTarget.z+(mdx/ml)*s};
+    }
    }
   }
- }else{
-  if(b.thinkT<=0){b.thinkT=rand(1.5,3);if(b.pos.distanceTo(b.target)<3||Math.random()<.4)botPickTarget(b);}
-  var navW=navPoint(b.pos,b.target,b);
-  moveTarget=(navW===b.target)?b.target:new THREE.Vector3(navW.x,0,navW.z);
-  var des2=Math.atan2(moveTarget.x-b.pos.x,moveTarget.z-b.pos.z);
-  var dy2=des2-b.yaw;
-  while(dy2>Math.PI)dy2-=Math.PI*2;while(dy2<-Math.PI)dy2+=Math.PI*2;
-  b.yaw+=clamp(dy2,-3.2*dt,3.2*dt);
  }
- /* escada: o bot vai até o pé, sobe, passeia/atira lá de cima e
-    desce pela mesma escada; se cair do telhado, volta ao normal */
+ /* escada/telhado: sobe, vigia, atira de cima e desce */
  var tripMove=null;
  if(b.roofTrip){
   var tr=b.roofTrip,Ld=tr.lad;tr.t+=dt;
-  if((humanEnt||foe)&&(tr.phase==="go"||tr.phase==="toExit")){
-   if(tr.phase==="go"&&!fleeing)b.roofTrip=null; /* fugindo, sobe mesmo assim */
-   else{tr.phase="roof";tr.stay=Math.max(tr.stay,3);}
+  if(vis&&tr.phase==="go"&&b.aiState!=="retreat")b.roofTrip=null;
+  else if(vis&&tr.phase==="toExit"&&b.aiState!=="retreat"){
+   tr.phase="roof";tr.stay=Math.max(tr.stay,3);
   }
   if(b.roofTrip){
-   if(tr.t>16&&tr.phase!=="roof"){b.roofTrip=null;b.climb=null;b.climbVis=false;}
-   else if(tr.phase==="go"){
+   if(tr.t>18&&tr.phase!=="roof"){
+    b.roofTrip=null;b.climb=null;b.climbVis=false;
+   }else if(tr.phase==="go"){
     tripMove={x:Ld.x+Ld.nx*1.5,z:Ld.z+Ld.nz*1.5};
     if(Math.hypot(b.pos.x-tripMove.x,b.pos.z-tripMove.z)<.95){
      tr.phase="up";b.climb=Ld;tr.t=0;}
@@ -6516,16 +6942,19 @@ function updateBot(b,dt){
     if(tr.phase==="up"&&b.y>=Ld.top){
      b.pos.x=Ld.exitX;b.pos.z=Ld.exitZ;b.y=Ld.top;
      b.climb=null;b.climbVis=false;b.grounded=true;
-     tr.phase="roof";tr.t=0;tr.stay=rand(5,10);botRoofPoint(b);
+     tr.phase="roof";tr.t=0;
+     tr.stay=b.role==="sniper"?rand(8,14):rand(4.5,9);
+     b.scanYaw=b.yaw;botRoofPoint(b);
     }else if(tr.phase==="down"&&b.y<=0){
      b.y=0;b.climb=null;b.climbVis=false;b.grounded=true;
-     b.pos.x=Ld.x+Ld.nx*1.5;b.pos.z=Ld.z+Ld.nz*1.5;b.roofTrip=null;
-     botPickTarget(b);
+     b.pos.x=Ld.x+Ld.nx*1.5;b.pos.z=Ld.z+Ld.nz*1.5;
+     b.roofTrip=null;botPickTarget(b);
+     b.aiState="patrol";b.goal={x:b.target.x,z:b.target.z};
     }
     tripMove="climb";
    }else if(tr.phase==="roof"){
     if(b.y<Ld.top-2)b.roofTrip=null; /* caiu do telhado */
-    else if(humanEnt||foe)tripMove=null; /* combate manda: atira de cima */
+    else if(vis)tripMove=null; /* combate manda: atira de cima */
     else{
      tr.stay-=dt;
      if(tr.stay<=0){tr.phase="toExit";tr.t=0;}
@@ -6541,42 +6970,104 @@ function updateBot(b,dt){
    }
   }
  }
- if(tripMove&&tripMove!=="climb"){
-  moveTarget=new THREE.Vector3(tripMove.x,0,tripMove.z);
-  var desT=Math.atan2(tripMove.x-b.pos.x,tripMove.z-b.pos.z);
-  var dyT=desT-b.yaw;
-  while(dyT>Math.PI)dyT-=Math.PI*2;while(dyT<-Math.PI)dyT+=Math.PI*2;
-  b.yaw+=clamp(dyT,-4*dt,4*dt);
- }else if(tripMove==="climb")moveTarget=null;
- if(moveTarget){
+ if(tripMove&&tripMove!=="climb")moveTarget=tripMove;
+ else if(tripMove==="climb")moveTarget=null;
+ /* travado num tronco/pedra/parede? pula e muda a rota */
+ b.stuckT=(b.stuckT||0)+dt;
+ if(b.stuckT>2.2){
+  b.stuckT=0;
+  if(!b.roofTrip&&!b.climb&&b._lastX!==undefined&&moveTarget&&
+     Math.hypot(b.pos.x-b._lastX,b.pos.z-b._lastZ)<.7){
+   if(b.grounded){b.vy=5.4;b.grounded=false;}
+   b.flankSide*=-1;b._nav=null;
+   if(b.aiState==="patrol"){
+    botPickTarget(b);b.goal={x:b.target.x,z:b.target.z};
+   }else if(b.goal){
+    b.goal={x:clamp(b.goal.x+rand(-7,7),-ARENA+2,ARENA-2),
+            z:clamp(b.goal.z+rand(-7,7),-ARENA+2,ARENA-2)};
+   }
+  }
+  b._lastX=b.pos.x;b._lastZ=b.pos.z;
+ }
+ /* olhar: pro inimigo, pra última posição dele, varrendo o
+    telhado ou pra onde está andando */
+ var desiredYaw=null;
+ if(vis)desiredYaw=Math.atan2(b.enemy.pos.x-b.pos.x,
+  b.enemy.pos.z-b.pos.z);
+ else if(b.mem&&now-b.memT<4&&
+    Math.hypot(b.mem.x-b.pos.x,b.mem.z-b.pos.z)<30)
+  desiredYaw=Math.atan2(b.mem.x-b.pos.x,b.mem.z-b.pos.z);
+ else if(b.roofTrip&&b.roofTrip.phase==="roof"&&!moveTarget)
+  desiredYaw=b.scanYaw+Math.sin(now*.5+b.zigPhase)*1.15;
+ else if(moveTarget)
+  desiredYaw=Math.atan2(moveTarget.x-b.pos.x,
+   moveTarget.z-b.pos.z);
+ if(desiredYaw!==null&&!b.climb){
+  var turn=(4.2+diff.skill*3.2)*dt;
+  b.yaw+=clamp(angDiff(desiredYaw,b.yaw),-turn,turn);
+ }
+ if(moveTarget&&!b.climb){
   var dx=moveTarget.x-b.pos.x,dz=moveTarget.z-b.pos.z;
   var len=Math.hypot(dx,dz);
-  if(len>.4){
-   var vx=dx/len*moveSpeed,vz=dz/len*moveSpeed;
-   b.pos.x+=vx*dt;b.pos.z+=vz*dt;
+  if(len>.35){
+   var sp=moveSpeed*(b.dashT>0?1.32:1);
+   b.pos.x+=dx/len*sp*dt;b.pos.z+=dz/len*sp*dt;
    collide(b.pos,.55,b.y);
-   b.walkPhase+=dt*moveSpeed*2.1;
+   b.walkPhase+=dt*sp*2.1;b._spd=sp;
+  }else b._spd=0;
+ }else b._spd=0;
+ /* atirar em rajadas, depois do tempo de reação */
+ b.shootT-=dt;
+ if(vis&&b.reactT<=0&&b.swapT<=0&&!shielded(b)&&b.shootT<=0&&
+    (b.aiState!=="retreat"||enemyDist<9)&&
+    !(b.aiState==="cover"&&!b.peekOn)&&
+    Math.abs(angDiff(Math.atan2(b.enemy.pos.x-b.pos.x,
+     b.enemy.pos.z-b.pos.z),b.yaw))<.55){
+  if(b.burstLeft<=0){
+   b.burstLeft=b.weaponIdx===3||b.weaponIdx===4?1:
+    b.weaponIdx===1?2+Math.floor(Math.random()*2):
+    3+Math.floor(Math.random()*(2+diff.skill*2));
+  }
+  if(!hasLOS(botEye(b),new THREE.Vector3(b.enemy.pos.x,
+      1.35+(b.enemy.y||0),b.enemy.pos.z))){
+   b.burstLeft=0;b.shootT=.3; /* parede no meio: não gasta tiro */
+  }else{
+   b.burstLeft--;
+   botShootAt(b,b.enemyKind,b.enemy);
+   b.shootT=b.burstLeft>0?
+    (b.weaponIdx===3?1.6:b.weaponIdx===4?.95:
+     b.weaponIdx===1?.32:.16):
+    diff.botReact*rand(.9,1.6)/(.7+diff.skill*.5);
   }
  }
- /* pulo ocasional em combate */
- if((humanEnt||foe)&&b.grounded&&!b.climb&&Math.random()<dt*.25){
-  b.vy=5.2;b.grounded=false;}
+ /* pulo pra desviar quando toma tiro ou no meio do strafe */
+ if(vis&&b.grounded&&!b.climb&&
+    ((now-b.lastHurtT<1.2&&
+      Math.random()<dt*(.25+diff.skill*.85))||
+     (b.aiState==="engage"&&Math.random()<dt*.12*diff.skill))){
+  b.vy=5.3;b.grounded=false;
+ }
  if(!b.climb)applyGravity(b,dt,16);
  var g=b.mesh.group;
- g.position.set(b.pos.x,b.y+Math.abs(Math.sin(b.walkPhase))*.06,b.pos.z);
+ g.position.set(b.pos.x,b.y+Math.abs(Math.sin(b.walkPhase))*.06,
+  b.pos.z);
  g.rotation.y=b.yaw;
  var swing=Math.sin(b.walkPhase)*.65;
  b.mesh.legL.rotation.x=swing;b.mesh.legR.rotation.x=-swing;
  if(b.climbVis){
   b.mesh.armL.rotation.x=-2.7+Math.sin(b.walkPhase*1.6)*.5;
   b.mesh.armR.rotation.x=-2.7-Math.sin(b.walkPhase*1.6)*.5;
+ }else if(b.swingT>0){
+  var sw2=1-b.swingT/.34;
+  b.mesh.armR.rotation.x=-1.35-Math.sin(sw2*Math.PI)*1.5;
+  b.mesh.armL.rotation.x=-1.1;
+ }else if(b.swapT>0){
+  b.mesh.armL.rotation.x=-.55;b.mesh.armR.rotation.x=-.7;
  }else{
   b.mesh.armL.rotation.x=-1.25+Math.sin(b.walkPhase)*.08;
   b.mesh.armR.rotation.x=-1.35-Math.sin(b.walkPhase)*.08;
  }
  var flash=b.flashT>0;
- g.traverse(function(o){if(o.isMesh&&o.material&&o.material.emissive){
-   o.material=o.material;}});
  if(flash&&!b._flashOn){b._flashOn=true;setBotEmissive(b,0x661111);}
  if(!flash&&b._flashOn){b._flashOn=false;setBotEmissive(b,0x000000);}
 }
@@ -6596,7 +7087,7 @@ function spawnPointSafe(x,z){
  for(var i=0;i<colliders.length;i++){var c=colliders[i];
   if(c.y0||c.h<=.6)continue;
   if(x>c.minX-.8&&x<c.maxX+.8&&z>c.minZ-.8&&z<c.maxZ+.8)return false;}
- if(currentMap==="selva"&&z>RIVER.zMin-.5&&z<RIVER.zMax+.5&&Math.abs(x)>2.6)
+ if(currentMap==="selva"&&z>RIVER.zMin-.5&&z<RIVER.zMax+.5&&Math.abs(x)>3.9)
   return false; /* não nasce dentro do rio */
  return true;
 }
@@ -6604,7 +7095,7 @@ function pickSafeSpawn(placed){
  var cands=[];
  SPAWNS.concat(WAYPOINTS).forEach(function(sp){
   cands.push([sp[0]+rand(-2.5,2.5),sp[1]+rand(-2.5,2.5)]);});
- for(var i=0;i<12;i++)cands.push([rand(-40,40),rand(-40,40)]);
+ for(var i=0;i<16;i++)cands.push([rand(-(ARENA-7),ARENA-7),rand(-(ARENA-7),ARENA-7)]);
  var best=null,bestScore=-1,good=[];
  cands.forEach(function(cd){
   if(!spawnPointSafe(cd[0],cd[1]))return;
@@ -6613,8 +7104,8 @@ function pickSafeSpawn(placed){
    var d=Math.hypot(cd[0]-o.x,cd[1]-o.z);
    if(d<minAny)minAny=d;
    if(o.enemy&&d<minEnemy)minEnemy=d;});
-  var score=Math.min(minEnemy,42)+Math.min(minAny,10)*.6;
-  if(minEnemy>=17&&minAny>=3.5)good.push(cd);
+  var score=Math.min(minEnemy,58)+Math.min(minAny,10)*.6;
+  if(minEnemy>=24&&minAny>=4)good.push(cd);
   if(score>bestScore){bestScore=score;best=cd;}
  });
  if(good.length)return good[Math.floor(Math.random()*good.length)];
@@ -6650,7 +7141,7 @@ function respawnBot(b){
  b.climb=null;b.climbVis=false;b.roofTrip=null;b.grounded=true;
  b.hp=100;b.armor=ARMOR_MAX;b.alive=true;b.y=0;b.vy=0;b.shootT=rand(.8,1.6);
  b.grenades=2;b.smokes=1;b.injection=1;b.grenT=rand(3,7);b.fleeT=0;
- b.mesh.group.visible=true;giveShield(b);botPickTarget(b);
+ b.mesh.group.visible=true;giveShield(b);botResetAI(b);botPickTarget(b);
  burst(b.pos.x,1.2,b.pos.z,16,isQuad()&&b.team>=0?TEAMS[b.team].color:b.color,2.6,2.6,.6);
 }
 function respawnPlayer(){
@@ -6707,7 +7198,7 @@ function resetMatch(){
   var bs=teamBasePos(p.team,p.slot);
   p.pos.set(bs[0],0,bs[1]);
   p.yaw=Math.atan2(-bs[0],-bs[1])+Math.PI;
- }else{p.pos.set(0,0,34);p.yaw=0;}
+ }else{p.pos.set(0,0,34*MAP_SCALE);p.yaw=0;}
  p.pitch=0;p.y=0;p.vy=0;p.climb=null;p.climbVis=false;p.grounded=true;
  p.hp=100;p.armor=armorMaxOf(p);p.alive=true;
  p.kills=0;p.deaths=0;p.dmg=0;p.headshots=0;p.shots=0;p.hits=0;p.crouch=false;
@@ -6734,7 +7225,7 @@ function resetMatch(){
   b.climb=null;b.climbVis=false;b.roofTrip=null;b.grounded=true;
   b.respawnT=0;b.tag.style.display="none";b.mesh.group.rotation.x=0;
   b.grenades=2;b.smokes=1;b.injection=1;b.grenT=rand(3,7);b.fleeT=0;
-  giveShield(b); /* domo no início da partida */
+  botResetAI(b);giveShield(b); /* domo no início da partida */
  });
  if(isQuad()&&!isGuest()){
   assignQuadBots();
@@ -6921,7 +7412,7 @@ function startNextRound(){
   b.climb=null;b.climbVis=false;b.roofTrip=null;b.grounded=true;
   b.hp=100;b.armor=ARMOR_MAX;b.alive=true;b.respawnT=0;b.shootT=rand(.8,1.6);
   b.grenades=2;b.smokes=1;b.injection=1;b.grenT=rand(3,7);b.fleeT=0;
-  b.mesh.group.rotation.x=0;b.mesh.group.visible=true;giveShield(b);botPickTarget(b);
+  b.mesh.group.rotation.x=0;b.mesh.group.visible=true;giveShield(b);botResetAI(b);botPickTarget(b);
   burst(b.pos.x,1.2,b.pos.z,14,isQuad()&&b.team>=0?TEAMS[b.team].color:b.color,2.4,2.4,.5);
  });
  burst(p.pos.x,1.2,p.pos.z,20,isQuad()?TEAMS[p.team].color:0xffd60a,2.6,2.6,.6);
@@ -11192,7 +11683,7 @@ function updateTags(w,h){
   if(isMate){
    /* companheiro de time: nome/marcador verde sempre visível,
       mesmo atrás de parede, pra se encontrarem e reviver */
-   if(dist>90){ent.tag.style.display="none";return;}
+   if(dist>125){ent.tag.style.display="none";return;}
    tagV.set(ent.pos.x,2.55+ent.y,ent.pos.z).project(camera);
    if(tagV.z>1||tagV.z<-1){ent.tag.style.display="none";return;}
    var cx=clamp(tagV.x,-.92,.92),cy=clamp(tagV.y,-.88,.88);
@@ -11208,7 +11699,7 @@ function updateTags(w,h){
    tagArmor(ent);
    return;
   }
-  if(dist>55){ent.tag.style.display="none";return;}
+  if(dist>72){ent.tag.style.display="none";return;}
   /* inimigo: nome e marcador só com linha de visão livre —
      parede, caixa ou fumaça no meio esconde */
   var head=new THREE.Vector3(ent.pos.x,2.1+ent.y,ent.pos.z);

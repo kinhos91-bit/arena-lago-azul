@@ -1,7 +1,7 @@
 {
   "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/v1.9.0/arena-lago-azul-v5.apk",
-  "build": 25,
+  "build": 26,
   "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
-  "novidades": "Placar dos times bem menor em cima no centro.",
-  "versao": "1.14.1"
+  "novidades": "Bots com IA mais inteligente e mapas maiores, inimigos mais distantes.",
+  "versao": "1.15.0"
 }
