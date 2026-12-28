@@ -1,7 +1,7 @@
 {
   "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/v1.9.0/arena-lago-azul-v5.apk",
-  "build": 15,
+  "build": 16,
   "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
-  "novidades": "Musica de abertura corrigida: uma so, volume mais baixo, para quando a partida comeca.",
-  "versao": "1.12.2"
+  "novidades": "Missoes rolando, botao VOLTAR fixo e INVENTARIO no lugar do botao de som.",
+  "versao": "1.12.3"
 }

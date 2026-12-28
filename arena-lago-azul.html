@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.12.2";
-var ALA_BUILD=15;
+var ALA_VERSAO="1.12.3";
+var ALA_BUILD=16;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -1169,8 +1169,8 @@ body:not(.touch) .touchOnly{display:none!important}
 .homeSide .bigBtn{font-size:19px;padding:11px 22px;min-height:52px;min-width:216px;text-align:center}
 #btnAccount{background:linear-gradient(180deg,#ffb340,#e07b1f);box-shadow:0 6px 0 #8a4a0d,0 12px 24px rgba(0,0,0,.4)}
 #btnAccount:active{box-shadow:0 2px 0 #8a4a0d}
-#btnMenuSound{background:linear-gradient(180deg,#5a6b7d,#33414f);box-shadow:0 6px 0 #1c262f,0 12px 24px rgba(0,0,0,.4)}
-#btnMenuSound:active{box-shadow:0 2px 0 #1c262f}
+#btnHomeInventory{background:linear-gradient(180deg,#2ee6c8,#0e8f7a);color:#04382e;box-shadow:0 6px 0 #075e50,0 12px 24px rgba(0,0,0,.4)}
+#btnHomeInventory:active{box-shadow:0 2px 0 #075e50}
 #btnPlay.playBig{background:linear-gradient(180deg,#ffe14d,#ffb800);color:#4a2c00;
  font-size:clamp(38px,8vmin,58px);padding:20px 72px;min-height:92px;border-radius:18px;
  border:4px solid #fff;box-shadow:0 8px 0 #a86e00,0 18px 34px rgba(0,0,0,.5);letter-spacing:2px}
@@ -1262,26 +1262,26 @@ body:not(.touch) .touchOnly{display:none!important}
 #stage.rot .missionsTitle{font-size:24px}
 #stage.rot .missionItem{padding:6px 10px;margin:5px 0}
 #stage.rot .missionName{font-size:15px}
-#stage.rot #petCard{padding:8px 10px}
+#stage.rot .petCardBox{padding:8px 10px}
 #stage.rot .petIcon{font-size:32px}
-#petCard{margin:10px 0 4px;background:rgba(20,14,40,.72);border:2px solid #7a5cff;
+.petCardBox{margin:10px 0 4px;background:rgba(20,14,40,.72);border:2px solid #7a5cff;
  border-radius:16px;padding:12px;cursor:pointer;text-align:left}
-#petCard.locked{border-color:#5a6472}
+.petCardBox.locked{border-color:#5a6472}
 .petTop{display:flex;align-items:center;gap:12px}
 .petIcon{font-size:44px;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
-#petCard.locked .petIcon{filter:grayscale(1) brightness(.35)}
+.petCardBox.locked .petIcon{filter:grayscale(1) brightness(.35)}
 .petName{font-size:20px;font-weight:900;color:#fff;letter-spacing:.5px}
 .petBuff{font-size:14px;font-weight:800;color:#7dff9a}
-#petCard.locked .petBuff{color:#aeb9c6}
+.petCardBox.locked .petBuff{color:#aeb9c6}
 .petState{margin-left:auto;font-size:13px;font-weight:900;color:#ffd60a;text-align:right}
 .petDesc{display:none;margin-top:10px;font-size:14px;line-height:1.45;color:#e8eef7}
 .petDesc.on{display:block}
 .petDesc b{color:#ffd60a}
-#btnPetEquip{margin-top:10px;width:100%;padding:12px;font-size:17px;font-weight:900;
+.btnPetEquip{margin-top:10px;width:100%;padding:12px;font-size:17px;font-weight:900;
  border-radius:12px;border:3px solid #fff;cursor:pointer;
  background:linear-gradient(180deg,#7dff9a,#22b84f);color:#06340f}
-#btnPetEquip.off{background:linear-gradient(180deg,#ffb3b3,#e04848);color:#4a0505}
-#btnPetEquip:disabled{background:#3a4350;color:#aeb9c6;border-color:#5a6472;cursor:default}
+.btnPetEquip.off{background:linear-gradient(180deg,#ffb3b3,#e04848);color:#4a0505}
+.btnPetEquip:disabled{background:#3a4350;color:#aeb9c6;border-color:#5a6472;cursor:default}
 .missionsTitle{font-size:clamp(30px,6.5vmin,44px);font-weight:900;font-style:italic;color:#ffd60a;
  text-shadow:3px 3px 0 #c1272d,6px 6px 0 rgba(0,0,0,.35);letter-spacing:1px}
 #missionsTotal{font-size:19px;font-weight:900;font-style:italic;color:#ffd60a;
@@ -1410,6 +1410,59 @@ body.paused .ctl{display:none!important}
  #hpNum{font-size:20px}
  .howto{display:none}
 }
+
+/* ============ TELAS ROLÁVEIS COM VOLTAR FIXO (1.12.3) ============
+   Missões, inventário, amigos e conta: o conteúdo rola numa área
+   própria e a barra com VOLTAR fica fixa embaixo, sempre visível.
+   Sem rolagem aninhada: a lista inteira (missões + pet + registro)
+   rola de uma vez até o fim. */
+#stage .screen.scrollScreen:not(.hidden){display:flex;flex-direction:column;
+ overflow:hidden;padding:0;align-items:stretch;justify-content:flex-start}
+.scrollPanel{flex:1 1 auto;min-height:0;width:100%;margin:0 auto;
+ overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+ overscroll-behavior:contain;padding:10px 12px 18px}
+.screenBackBar{flex:none;display:flex;gap:10px;justify-content:center;
+ align-items:center;flex-wrap:wrap;z-index:5;
+ padding:9px 12px calc(9px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ background:rgba(6,18,34,.9);border-top:2.5px solid rgba(255,255,255,.3)}
+.screenBackBar .backBtn{font-size:18px;padding:12px 36px;min-height:54px;
+ background:linear-gradient(180deg,#ff5964,#d90429);border:3px solid #fff;
+ box-shadow:0 5px 0 #7a0c1d}
+.screenBackBar .backBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #7a0c1d}
+.screenBackBar .bigBtn{font-size:20px;padding:10px 32px;min-height:54px}
+.screenBackBar .onlineStatus{flex:1 1 100%;margin:0;min-height:0;text-align:center}
+.screenBackBar .onlineStatus:empty{display:none}
+#missionsList{max-height:none;overflow:visible}
+#stage.rot #missionsList{max-height:none}
+#missionsLog{max-height:none;overflow:visible}
+.friendsList{max-height:none;overflow:visible}
+#stage.rot .friendsList{max-height:none}
+.invSectionTitle{font-weight:900;color:#ffd60a;letter-spacing:.5px;
+ text-align:left;margin-top:14px;font-size:16px;
+ text-shadow:1.5px 1.5px 0 rgba(0,0,0,.6)}
+.invHint{font-size:15px;font-weight:800;line-height:1.5;margin:6px 0 4px;
+ text-shadow:1.5px 1.5px 0 rgba(0,0,0,.65)}
+#inventoryScreen .panel{max-width:640px}
+/* inventário no lobby: bem visível, do lado das missões */
+#btnInventory{background:linear-gradient(180deg,#2ee6c8,#0e8f7a);color:#04382e;
+ border:3px solid #fff;border-radius:14px;font-size:19px;font-style:italic;
+ padding:11px 26px;min-height:54px;box-shadow:0 6px 0 #075e50,0 12px 24px rgba(0,0,0,.45)}
+#btnInventory:active{transform:translateY(3px);box-shadow:0 3px 0 #075e50}
+#stage.rot #btnInventory{font-size:16px;padding:8px 18px;min-height:46px}
+/* paisagem curta de verdade: tela em bloco rola sem cortar o topo
+   (esta regra vem depois da .screen, então vale de verdade) */
+@media (max-height:430px){
+ .screen{display:block}
+ .panel{margin:0 auto}
+ #stage .screen.scrollScreen:not(.hidden){display:flex}
+ #stage #customScreen:not(.hidden){display:flex}
+}
+/* celular em pé (jogo girado): a rolagem por toque é feita por
+   código (arrastar), então o navegador não pode roubar o gesto */
+#stage.rot .screen,#stage.rot .scrollPanel,#stage.rot #customRows,
+#stage.rot .roster{touch-action:none}
+#stage.rot .screenBackBar{padding-right:calc(66px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#stage.rot .scrollPanel{padding-right:calc(66px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 </style>
 </head>
 <body>
@@ -1464,7 +1517,7 @@ body.paused .ctl{display:none!important}
      <button class="bigBtn" id="btnCustomize">🎨 PERSONALIZAR</button>
      <button class="bigBtn" id="btnFriends">👥 AMIGOS</button>
      <button class="bigBtn" id="btnAccount">👤 CONTA</button>
-     <button class="bigBtn" id="btnMenuSound">🔊 SOM: LIGADO</button>
+     <button class="bigBtn" id="btnHomeInventory">🎒 INVENTÁRIO</button>
     <button class="bigBtn" id="btnHomeMissions">🏆 MISSÕES · 0</button>
     </div>
     <button class="bigBtn playBig" id="btnPlay">▶ JOGAR</button>
@@ -1505,8 +1558,8 @@ body.paused .ctl{display:none!important}
   </div>
  </div>
 
- <div class="screen hidden" id="authScreen">
-  <div class="panel onlinePanel">
+ <div class="screen hidden scrollScreen" id="authScreen">
+  <div class="panel onlinePanel scrollPanel">
    <div class="studioLine"><span class="mark">A</span> ANDRADE <span class="games">GAMES</span> · ARENA LAGO AZUL</div>
    <div class="onlineTitle">🌐 SUA CONTA</div>
    <div class="onlineSub">Entre ou crie sua conta pra jogar online<br>e adicionar amigos pelo ID.</div>
@@ -1519,17 +1572,17 @@ body.paused .ctl{display:none!important}
     <input class="txtInput" id="authPass" type="password" maxlength="32" autocomplete="current-password" placeholder="SENHA">
     <input class="txtInput" id="authPass2" type="password" maxlength="32" autocomplete="new-password" placeholder="CONFIRMAR SENHA" style="display:none">
    </div>
-   <div class="onlineBtns">
-    <button class="backBtn" id="btnAuthBack">← VOLTAR</button>
-    <button class="bigBtn" id="btnAuthSubmit">ENTRAR ▸</button>
-   </div>
-   <div class="onlineStatus" id="authStatus"></div>
    <div class="authNote">🔒 A conta fica salva neste celular.</div>
+  </div>
+  <div class="screenBackBar">
+   <div class="onlineStatus" id="authStatus"></div>
+   <button class="backBtn" id="btnAuthBack">← VOLTAR</button>
+   <button class="bigBtn" id="btnAuthSubmit">ENTRAR ▸</button>
   </div>
  </div>
 
- <div class="screen hidden" id="friendsScreen">
-  <div class="panel onlinePanel">
+ <div class="screen hidden scrollScreen" id="friendsScreen">
+  <div class="panel onlinePanel scrollPanel">
    <div class="onlineTitle">👥 AMIGOS</div>
    <div class="onlineSub">Seu ID pra passar pros amigos:</div>
    <div id="myIdBox"><span id="myIdText">--------</span><button class="miniBtn" id="btnCopyMyId">COPIAR ID</button></div>
@@ -1541,11 +1594,11 @@ body.paused .ctl{display:none!important}
    </div>
    <div class="friendsList" id="friendsList"></div>
    <div class="friendsNote">🟢 Verde = amigo com o jogo aberto agora. Offline: o convite fica guardado por 15 minutos e aparece ao abrir o jogo — fechado, nenhum aviso chega no celular dele.</div>
+  </div>
+  <div class="screenBackBar">
    <div class="onlineStatus" id="friendsStatus"></div>
-   <div class="onlineBtns">
-    <button class="backBtn" id="btnFriendsBack">← VOLTAR</button>
-    <button class="backBtn" id="btnLogout2">TROCAR DE CONTA</button>
-   </div>
+   <button class="backBtn" id="btnFriendsBack">← VOLTAR</button>
+   <button class="backBtn" id="btnLogout2">TROCAR DE CONTA</button>
   </div>
  </div>
 
@@ -1610,17 +1663,31 @@ body.paused .ctl{display:none!important}
   </div>
  </div>
 
- <div class="screen hidden" id="missionsScreen">
-  <div class="panel">
+ <div class="screen hidden scrollScreen" id="missionsScreen">
+  <div class="panel scrollPanel">
    <div class="missionsTitle">🏆 MISSÕES</div>
    <div id="missionsTotal">🏆 0 troféus</div>
-    <div id="missionsList"></div>
-    <div id="petCardWrap">
-     <div class="logTitle">🎒 INVENTÁRIO</div>
-     <div id="petCard"></div>
-    </div>
-    <div id="missionsLog"></div>
-   <div class="modeBack"><button class="backBtn" id="btnMissionsBack">← VOLTAR</button></div>
+   <div id="missionsList"></div>
+   <div id="petCardWrap">
+    <div class="invSectionTitle">🎒 INVENTÁRIO</div>
+    <div class="petCardBox" id="petCard"></div>
+   </div>
+   <div id="missionsLog"></div>
+  </div>
+  <div class="screenBackBar">
+   <button class="backBtn" id="btnMissionsBack">← VOLTAR</button>
+  </div>
+ </div>
+
+ <div class="screen hidden scrollScreen" id="inventoryScreen">
+  <div class="panel scrollPanel">
+   <div class="missionsTitle">🎒 INVENTÁRIO</div>
+   <div class="invHint">Seu pet fica aqui 👇 Toque nele pra ver o buff.</div>
+   <div class="petCardBox" id="petCardInv"></div>
+  </div>
+  <div class="screenBackBar">
+   <button class="backBtn" id="btnInventoryBack">← VOLTAR</button>
+   <button class="backBtn" id="btnInvMissions">🏆 MISSÕES</button>
   </div>
  </div>
 
@@ -1730,14 +1797,14 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    A versão/build moram no script de atualização automática no
    <head> (ALA_VERSAO / ALA_BUILD); aqui só lemos de lá. Ao abrir, o
    jogo confere o versao.json fixo no GitHub neste formato:
-   {"versao":"1.12.2","build":15,"apk":"https://.../arena.apk",
+   {"versao":"1.12.3","build":16,"apk":"https://.../arena.apk",
     "html":"https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
     "novidades":"texto curto"}
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.12.2";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||15;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.12.3";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||16;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 window.addEventListener("error",function(e){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Erro: "+(e.message||e.type);}});
@@ -5396,10 +5463,13 @@ function inviteFriend(f){
 }
 
 /* ============ ONLINE: telas ============ */
-var ONLINE_SCREENS=["menuScreen","modeScreen","authScreen","roomScreen","lobbyScreen","friendsScreen","customScreen","missionsScreen"];
+var ONLINE_SCREENS=["menuScreen","modeScreen","authScreen","roomScreen","lobbyScreen","friendsScreen","customScreen","missionsScreen","inventoryScreen"];
 function showOnlyScreen(id){
  if(customizing&&id!=="customScreen")closeCustomizeCleanup();
  ONLINE_SCREENS.forEach(function(s){$(s).classList.toggle("hidden",s!==id);});
+ var scr=$(id); /* toda tela abre do topo, com o VOLTAR fixo à vista */
+ if(scr){scr.scrollTop=0;
+  var sp=scr.querySelector(".scrollPanel");if(sp)sp.scrollTop=0;}
  if(id==="menuScreen"||id==="modeScreen"||id==="lobbyScreen"){
   G.state="menu";document.body.classList.add("inMenu");}
  if(id==="menuScreen"||id==="lobbyScreen")renderSlots();
@@ -5408,7 +5478,7 @@ function showOnlyScreen(id){
  updateMusic(true);
 }
 function hideOnlineScreens(){
- ["modeScreen","authScreen","roomScreen","lobbyScreen","friendsScreen","customScreen","missionsScreen"].forEach(function(s){
+ ["modeScreen","authScreen","roomScreen","lobbyScreen","friendsScreen","customScreen","missionsScreen","inventoryScreen"].forEach(function(s){
   $(s).classList.add("hidden");});
 }
 function genRoomCode(){
@@ -5645,9 +5715,13 @@ function petMissingText(st){
 }
 function renderPetCard(st){
  st=st||loadMissionState();
- var card=$("petCard");if(!card)return;
+ renderPetInto($("petCard"),st);    /* dentro das missões */
+ renderPetInto($("petCardInv"),st); /* tela própria do inventário */
+}
+function renderPetInto(card,st){
+ if(!card)return;
  var unlocked=petUnlocked(st),equipped=unlocked&&st.petEquipped!==false;
- card.className=unlocked?"":"locked";
+ card.className="petCardBox"+(unlocked?"":" locked");
  card.innerHTML="";
  var top=document.createElement("div");top.className="petTop";
  var icon=document.createElement("div");icon.className="petIcon";
@@ -5662,7 +5736,8 @@ function renderPetCard(st){
  state.textContent=unlocked?(equipped?"✅ EQUIPADO":"DESEQUIPADO"):"🔒 BLOQUEADO";
  top.appendChild(icon);top.appendChild(mid);top.appendChild(state);
  card.appendChild(top);
- var desc=document.createElement("div");desc.className="petDesc";
+ var desc=document.createElement("div");
+ desc.className="petDesc"+(unlocked?"":" on"); /* bloqueado já mostra o que falta */
  if(unlocked){
   desc.innerHTML="<b>Ceifador</b> — o ceifadorzinho que flutua do seu lado "+
    "no lobby e durante a partida. Equipado, ele aumenta <b>todo o seu "+
@@ -5675,9 +5750,9 @@ function renderPetCard(st){
    "10, 50 e 100 headshots.<br>Falta: "+petMissingText(st).join(" · ");
  }
  card.appendChild(desc);
- var btn=document.createElement("button");btn.id="btnPetEquip";
+ var btn=document.createElement("button");btn.className="btnPetEquip";
  if(!unlocked){btn.disabled=true;btn.textContent="🔒 COMPLETE TODAS AS MISSÕES";}
- else if(equipped){btn.className="off";btn.textContent="DESEQUIPAR";}
+ else if(equipped){btn.className+=" off";btn.textContent="DESEQUIPAR";}
  else btn.textContent="EQUIPAR ☠️";
  btn.addEventListener("click",function(ev){
   ev.stopPropagation();audio();togglePetEquip();});
@@ -7847,18 +7922,21 @@ $("btnMissions").addEventListener("click",function(){
  audio();renderMissions();showOnlyScreen("missionsScreen");SFX.ui();});
 $("btnHomeMissions").addEventListener("click",function(){
  audio();renderMissions();showOnlyScreen("missionsScreen");SFX.ui();});
-$("btnInventory").addEventListener("click",function(){
- audio();renderMissions();showOnlyScreen("missionsScreen");SFX.ui();
- var card=$("petCard");
- if(card&&card.scrollIntoView)card.scrollIntoView({block:"center"});
-});
-$("btnMissionsBack").addEventListener("click",function(){
+function openInventory(){
+ audio();renderMissions();showOnlyScreen("inventoryScreen");SFX.ui();}
+$("btnInventory").addEventListener("click",openInventory);
+$("btnHomeInventory").addEventListener("click",openInventory);
+function backToMenuOrLobby(){
  audio();
  if(isOnline()&&NET.code){
   showOnlyScreen("lobbyScreen");lobbyUI();
   renderRoster(isHost()?rosterArray():NET.roster);
  }else showOnlyScreen("menuScreen");
-});
+}
+$("btnMissionsBack").addEventListener("click",backToMenuOrLobby);
+$("btnInventoryBack").addEventListener("click",backToMenuOrLobby);
+$("btnInvMissions").addEventListener("click",function(){
+ audio();renderMissions();showOnlyScreen("missionsScreen");SFX.ui();});
 $("btnRewardOk").addEventListener("click",function(){
  audio();SFX.ui();
  if(rewardTimer)clearTimeout(rewardTimer);
@@ -8076,7 +8154,6 @@ $("btnQuit").addEventListener("click",function(){
 function syncSoundBtns(){
  var txt=soundOn?"🔊 SOM: LIGADO":"🔇 SOM: DESLIGADO";
  $("btnSound").textContent=txt;
- var ms=$("btnMenuSound");if(ms)ms.textContent=txt;
 }
 function toggleSound(){
  soundOn=!soundOn;syncSoundBtns();
@@ -8085,9 +8162,73 @@ function toggleSound(){
  updateAmbient(0); /* rio da selva obedece o botão na hora */
 }
 $("btnSound").addEventListener("click",toggleSound);
-$("btnMenuSound").addEventListener("click",toggleSound);
 $("sensRange").addEventListener("input",function(){
  G.sens=this.value/100;$("sensVal").textContent=this.value+"%";});
+
+
+/* ============ ROLAGEM POR TOQUE NAS TELAS (1.12.3) ============
+   Com o celular em pé o jogo gira a tela 90° e a rolagem nativa
+   do navegador não acompanha o dedo (o eixo fica trocado): as
+   missões não desciam e o VOLTAR, no fim da lista, nunca
+   aparecia. Aqui o arrastar rola por código, no eixo certo do
+   jogo, em qualquer área rolável (missões, inventário, amigos,
+   conta, personalizar, lobby). Arrastou, o clique é cancelado
+   pra não apertar botão sem querer ao rolar. */
+(function(){
+ var drag=null,suppressClick=false,suppressTimer=null;
+ function scrollable(el){
+  while(el&&el!==stage){
+   if(el.nodeType===1){
+    var oy=getComputedStyle(el).overflowY;
+    if((oy==="auto"||oy==="scroll")&&el.scrollHeight>el.clientHeight+2)
+     return el;
+   }
+   el=el.parentElement;
+  }
+  return null;
+ }
+ stage.addEventListener("pointerdown",function(e){
+  if(!rotated)return; /* deitado de verdade: rolagem nativa */
+  if(e.target.closest&&e.target.closest("input,textarea,select"))return;
+  var sc=scrollable(e.target);
+  if(!sc)return;
+  drag={id:e.pointerId,sc:sc,x:e.clientX,moved:false};
+ },{passive:true});
+ stage.addEventListener("pointermove",function(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  /* girado 90°: o "pra cima" do jogo é o +x do aparelho */
+  var dx=e.clientX-drag.x;
+  if(!drag.moved&&Math.abs(dx)<7)return;
+  drag.moved=true;
+  var el=drag.sc,rest=dx;
+  while(el&&rest!==0){
+   var before=el.scrollTop;
+   el.scrollTop=before+rest;
+   rest-=(el.scrollTop-before);
+   el=rest?scrollable(el.parentElement):null;
+  }
+  drag.x=e.clientX;
+  if(e.cancelable)e.preventDefault();
+ },{passive:false});
+ function endDrag(e){
+  if(drag&&e.pointerId===drag.id){
+   if(drag.moved){
+    suppressClick=true;
+    if(suppressTimer)clearTimeout(suppressTimer);
+    suppressTimer=setTimeout(function(){suppressClick=false;},400);
+   }
+   drag=null;
+  }
+ }
+ stage.addEventListener("pointerup",endDrag,{passive:true});
+ stage.addEventListener("pointercancel",endDrag,{passive:true});
+ stage.addEventListener("click",function(e){
+  if(suppressClick){
+   suppressClick=false;
+   e.preventDefault();e.stopPropagation();
+  }
+ },true);
+})();
 
 /* ============ TAMANHO / GIRO PRA PAISAGEM ============ */
 /* Qualidade automática: começa nítido (pixel ratio 1.35 no celular,
