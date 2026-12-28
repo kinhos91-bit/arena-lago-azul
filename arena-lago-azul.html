@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.12.3";
-var ALA_BUILD=16;
+var ALA_VERSAO="1.12.4";
+var ALA_BUILD=17;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -1449,6 +1449,57 @@ body.paused .ctl{display:none!important}
  padding:11px 26px;min-height:54px;box-shadow:0 6px 0 #075e50,0 12px 24px rgba(0,0,0,.45)}
 #btnInventory:active{transform:translateY(3px);box-shadow:0 3px 0 #075e50}
 #stage.rot #btnInventory{font-size:16px;padding:8px 18px;min-height:46px}
+/* ============ RESGATE DE CÓDIGO (1.12.4) ============
+   Botão no topo da tela inicial + tela de resgate pra todos os
+   jogadores, e campinho discreto de código admin em missões e
+   inventário. Os dois caminhos usam o mesmo sistema de códigos. */
+#btnRedeemHome{align-self:center;pointer-events:auto;cursor:pointer;
+ border:3px solid #fff;background:linear-gradient(180deg,#b388ff,#7c3aed);
+ color:#fff;font-family:inherit;font-weight:900;font-style:italic;
+ font-size:18px;letter-spacing:.5px;border-radius:999px;
+ padding:10px 26px;min-height:50px;margin:0 auto 8px;
+ box-shadow:0 6px 0 #4c1d95,0 12px 24px rgba(0,0,0,.45)}
+#btnRedeemHome:active{transform:translateY(3px);box-shadow:0 3px 0 #4c1d95}
+/* celular em pé (girado): canto de cima, sem apertar o menu */
+#stage.rot #btnRedeemHome{position:absolute;left:12px;top:34px;margin:0;
+ font-size:13px;padding:7px 14px;min-height:40px;z-index:6}
+#redeemScreen .panel{max-width:560px}
+.redeemForm{display:flex;flex-direction:column;align-items:center;
+ gap:14px;margin-top:16px}
+#redeemCode{width:min(380px,88vw)}
+#btnRedeemSubmit{font-size:26px;padding:12px 44px;min-height:60px;
+ background:linear-gradient(180deg,#b388ff,#7c3aed);
+ box-shadow:0 6px 0 #4c1d95,0 12px 24px rgba(0,0,0,.4)}
+#btnRedeemSubmit:active{box-shadow:0 2px 0 #4c1d95}
+.redeemStatus{min-height:24px;font-weight:900;font-size:16px;line-height:1.45;
+ text-shadow:1.5px 1.5px 0 rgba(0,0,0,.65);max-width:520px;text-align:center}
+.redeemStatus.ok{color:#7bf1a8}
+.redeemStatus.warn{color:#ffe14d}
+.redeemStatus.err{color:#ff8fa3}
+.adminCodeBox{margin:18px auto 4px;max-width:520px;padding:10px 12px;
+ border:2px dashed rgba(255,255,255,.35);border-radius:14px;
+ background:rgba(8,22,40,.55);text-align:center}
+.adminCodeLabel{font-size:12px;font-weight:900;letter-spacing:2px;
+ opacity:.75;margin-bottom:8px;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.6)}
+.adminCodeRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.adminCodeInput{pointer-events:auto;width:min(230px,62vw);
+ font-family:inherit;font-size:16px;font-weight:900;text-align:center;
+ text-transform:uppercase;color:#10233a;background:#fff;
+ border:3px solid rgba(255,255,255,.7);border-radius:11px;
+ padding:9px 10px;min-height:46px;outline:none}
+.adminCodeInput:focus{border-color:#b388ff}
+.btnAdminCode{pointer-events:auto;cursor:pointer;border:2.5px solid #fff;
+ background:linear-gradient(180deg,#b388ff,#7c3aed);color:#fff;
+ font-family:inherit;font-weight:900;font-style:italic;font-size:15px;
+ border-radius:11px;padding:9px 18px;min-height:46px;
+ box-shadow:0 4px 0 #4c1d95}
+.btnAdminCode:active{transform:translateY(2px);box-shadow:0 2px 0 #4c1d95}
+.adminCodeBox .redeemStatus{font-size:14px;margin:8px auto 0;min-height:0}
+.adminCodeBox .redeemStatus:empty{display:none}
+.redeemRemaining{font-weight:900;font-size:15px;color:#ffe14d;margin-top:10px;
+ text-shadow:1.5px 1.5px 0 rgba(0,0,0,.65);text-align:center}
+.redeemRemaining.none{color:#ff8fa3}
+.adminCodeBox .redeemRemaining{font-size:12.5px;margin-top:8px;opacity:.9}
 /* paisagem curta de verdade: tela em bloco rola sem cortar o topo
    (esta regra vem depois da .screen, então vale de verdade) */
 @media (max-height:430px){
@@ -1508,6 +1559,7 @@ body.paused .ctl{display:none!important}
 
  <div class="screen hidden" id="menuScreen">
   <div class="panel">
+   <button id="btnRedeemHome">🎁 RESGATE SEU CÓDIGO</button>
    <div class="studioLine"><span class="mark">A</span> ANDRADE <span class="games">GAMES</span></div>
    <img class="menuLogo" data-ala-nome alt="Arena Lago Azul">
    <div class="tagline" id="menuTagline">🛡️ Todo mundo de <b>colete</b> · toque em <b>JOGAR</b> e escolha: contra bots ou online com amigos!</div>
@@ -1673,6 +1725,15 @@ body.paused .ctl{display:none!important}
     <div class="petCardBox" id="petCard"></div>
    </div>
    <div id="missionsLog"></div>
+   <div class="adminCodeBox">
+    <div class="adminCodeLabel">🔑 CÓDIGO ADMIN</div>
+    <div class="adminCodeRow">
+     <input class="adminCodeInput" id="adminCodeMissions" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="CÓDIGO ADMIN">
+     <button class="btnAdminCode" id="btnAdminMissions">APLICAR</button>
+    </div>
+    <div class="redeemRemaining" id="adminRemainingMissions"></div>
+    <div class="redeemStatus" id="adminStatusMissions" role="status"></div>
+   </div>
   </div>
   <div class="screenBackBar">
    <button class="backBtn" id="btnMissionsBack">← VOLTAR</button>
@@ -1684,10 +1745,35 @@ body.paused .ctl{display:none!important}
    <div class="missionsTitle">🎒 INVENTÁRIO</div>
    <div class="invHint">Seu pet fica aqui 👇 Toque nele pra ver o buff.</div>
    <div class="petCardBox" id="petCardInv"></div>
+   <div class="adminCodeBox">
+    <div class="adminCodeLabel">🔑 CÓDIGO ADMIN</div>
+    <div class="adminCodeRow">
+     <input class="adminCodeInput" id="adminCodeInv" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="CÓDIGO ADMIN">
+     <button class="btnAdminCode" id="btnAdminInv">APLICAR</button>
+    </div>
+    <div class="redeemRemaining" id="adminRemainingInv"></div>
+    <div class="redeemStatus" id="adminStatusInv" role="status"></div>
+   </div>
   </div>
   <div class="screenBackBar">
    <button class="backBtn" id="btnInventoryBack">← VOLTAR</button>
    <button class="backBtn" id="btnInvMissions">🏆 MISSÕES</button>
+  </div>
+ </div>
+
+ <div class="screen hidden scrollScreen" id="redeemScreen">
+  <div class="panel scrollPanel">
+   <div class="missionsTitle">🎁 RESGATE SEU CÓDIGO</div>
+   <div class="invHint">Tem um código de recompensa? Digite aqui e toque em RESGATAR — vale pra conta atual, pra qualquer jogador, e fica salvo neste aparelho.</div>
+   <div class="redeemRemaining" id="redeemRemaining"></div>
+   <div class="redeemForm">
+    <input class="txtInput" id="redeemCode" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="DIGITE O CÓDIGO">
+    <button class="bigBtn" id="btnRedeemSubmit">🎁 RESGATAR</button>
+    <div class="redeemStatus" id="redeemStatus" role="status"></div>
+   </div>
+  </div>
+  <div class="screenBackBar">
+   <button class="backBtn" id="btnRedeemBack">← VOLTAR AO MENU</button>
   </div>
  </div>
 
@@ -1797,14 +1883,14 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    A versão/build moram no script de atualização automática no
    <head> (ALA_VERSAO / ALA_BUILD); aqui só lemos de lá. Ao abrir, o
    jogo confere o versao.json fixo no GitHub neste formato:
-   {"versao":"1.12.3","build":16,"apk":"https://.../arena.apk",
+   {"versao":"1.12.4","build":17,"apk":"https://.../arena.apk",
     "html":"https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
     "novidades":"texto curto"}
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.12.3";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||16;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.12.4";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||17;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 window.addEventListener("error",function(e){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Erro: "+(e.message||e.type);}});
@@ -5463,7 +5549,7 @@ function inviteFriend(f){
 }
 
 /* ============ ONLINE: telas ============ */
-var ONLINE_SCREENS=["menuScreen","modeScreen","authScreen","roomScreen","lobbyScreen","friendsScreen","customScreen","missionsScreen","inventoryScreen"];
+var ONLINE_SCREENS=["menuScreen","modeScreen","authScreen","roomScreen","lobbyScreen","friendsScreen","customScreen","missionsScreen","inventoryScreen","redeemScreen"];
 function showOnlyScreen(id){
  if(customizing&&id!=="customScreen")closeCustomizeCleanup();
  ONLINE_SCREENS.forEach(function(s){$(s).classList.toggle("hidden",s!==id);});
@@ -5478,7 +5564,7 @@ function showOnlyScreen(id){
  updateMusic(true);
 }
 function hideOnlineScreens(){
- ["modeScreen","authScreen","roomScreen","lobbyScreen","friendsScreen","customScreen","missionsScreen","inventoryScreen"].forEach(function(s){
+ ["modeScreen","authScreen","roomScreen","lobbyScreen","friendsScreen","customScreen","missionsScreen","inventoryScreen","redeemScreen"].forEach(function(s){
   $(s).classList.add("hidden");});
 }
 function genRoomCode(){
@@ -5548,7 +5634,7 @@ function loadMissionState(){
   try{raw=JSON.parse(localStorage.getItem(MISSIONS_GUEST_KEY)||"null");}catch(e){}
  }
  var st={progress:{},claimed:{},trophies:0,log:[],lastRoundKey:"",
-  petEquipped:true,petAnnounced:false};
+  petEquipped:true,petAnnounced:false,redeemed:{}};
  if(raw&&typeof raw==="object"){
   if(raw.progress)Object.keys(raw.progress).forEach(function(k){
    st.progress[k]=Math.max(0,raw.progress[k]|0);});
@@ -5561,6 +5647,9 @@ function loadMissionState(){
    st.lastRoundKey=String(raw.lastRoundKey||"");
    st.petEquipped=raw.petEquipped!==false;
    st.petAnnounced=!!raw.petAnnounced;
+  if(raw.redeemed&&typeof raw.redeemed==="object")
+   Object.keys(raw.redeemed).forEach(function(k){
+    st.redeemed[String(k).toUpperCase()]=Math.max(1,raw.redeemed[k]|0);});
  }
  return st;
 }
@@ -5629,6 +5718,7 @@ function missionProgress(key,amount){
 function renderMissions(){
  var st=loadMissionState();
  updateTrophyUI();
+ updateRedeemRemaining();
  renderPetCard(st);
  var list=$("missionsList");list.innerHTML="";
  MISSIONS.forEach(function(m){
@@ -5669,6 +5759,167 @@ function renderMissions(){
    log.appendChild(row);
   });
  }
+}
+
+/* ============ CÓDIGOS DE RESGATE (pra todos os jogadores) ============
+   Lista fácil de ampliar: pra um código novo, adicione UMA linha
+   em REDEEM_CODES. Recompensas prontas:
+     reward:"petCeifador" -> conclui todas as missões, enche os
+                             troféus e desbloqueia/equipa o pet;
+     trophies:NN          -> dá NN troféus na hora.
+   Pra um item novo no futuro, crie um reward novo e trate ele em
+   applyRedeemReward. Limite: 1 resgate por aparelho/conta
+   (limitPerDevice) — registrado na conta (st.redeemed) E no
+   aparelho (ala_redeems_device_v1), então trocar de conta no
+   mesmo celular não libera de novo, nem pelo código irmão do
+   mesmo prêmio, pra não duplicar troféus. Sem servidor central
+   não dá pra garantir o limite no mundo todo; quando ligar no
+   servidor dedicado, a contagem global entra lá (validar e
+   contar no servidor antes de liberar a recompensa). */
+var REDEEM_CODES=[
+ {code:"PETCEIFADOR2026",name:"Pet Ceifador + todas as missões",reward:"petCeifador",limitPerDevice:1},
+ {code:"ANDRADE2026",name:"Pet Ceifador + todas as missões",reward:"petCeifador",limitPerDevice:1}
+];
+var REDEEM_DEVICE_KEY="ala_redeems_device_v1";
+function loadDeviceRedeems(){
+ var dev={byCode:{},byReward:{},total:0};
+ try{
+  var raw=JSON.parse(localStorage.getItem(REDEEM_DEVICE_KEY)||"null");
+  if(raw&&typeof raw==="object"){
+   if(raw.byCode)Object.keys(raw.byCode).forEach(function(k){
+    dev.byCode[String(k).toUpperCase()]=Math.max(0,raw.byCode[k]|0);});
+   if(raw.byReward)Object.keys(raw.byReward).forEach(function(k){
+    dev.byReward[k]=Math.max(0,raw.byReward[k]|0);});
+   dev.total=Math.max(0,raw.total|0);
+  }
+ }catch(e){}
+ return dev;
+}
+function saveDeviceRedeems(dev){
+ try{localStorage.setItem(REDEEM_DEVICE_KEY,JSON.stringify(dev));}catch(e){}
+}
+function deviceRedeemCount(entry,dev){
+ dev=dev||loadDeviceRedeems();
+ var byCode=dev.byCode[entry.code]|0;
+ var byReward=entry.reward?(dev.byReward[entry.reward]|0):0;
+ return Math.max(byCode,byReward);
+}
+/* conta que já resgatou antes desta trava: registra no aparelho */
+function syncDeviceRedeemFromAccount(st){
+ var dev=loadDeviceRedeems(),changed=false;
+ REDEEM_CODES.forEach(function(e){
+  if(st.redeemed[e.code]&&deviceRedeemCount(e,dev)<1){
+   dev.byCode[e.code]=1;
+   if(e.reward)dev.byReward[e.reward]=1;
+   dev.total=Math.max(dev.total,1);
+   changed=true;
+  }
+ });
+ if(changed)saveDeviceRedeems(dev);
+ return dev;
+}
+function redeemRemaining(){
+ var entry=REDEEM_CODES[0];
+ var limit=entry.limitPerDevice||1;
+ var st=loadMissionState();
+ var dev=syncDeviceRedeemFromAccount(st);
+ var used=deviceRedeemCount(entry,dev);
+ if(redeemAlreadyUsed(st,entry))used=Math.max(used,1);
+ return {remaining:Math.max(0,limit-used),limit:limit,used:used};
+}
+function updateRedeemRemaining(){
+ var r=redeemRemaining();
+ var txt=r.remaining>0?
+  ("🎟️ Resgates restantes neste aparelho: "+r.remaining+" de "+r.limit):
+  "🎟️ Resgates restantes neste aparelho: 0 — código já resgatado aqui";
+ ["redeemRemaining","adminRemainingMissions","adminRemainingInv"]
+ .forEach(function(id){
+  var el=$(id);if(!el)return;
+  el.textContent=txt;
+  el.classList.toggle("none",r.remaining<=0);
+ });
+}
+function findRedeemCode(code){
+ var found=null;
+ REDEEM_CODES.forEach(function(e){if(e.code===code)found=e;});
+ return found;
+}
+function redeemAlreadyUsed(st,entry){
+ if(st.redeemed[entry.code])return true;
+ /* código irmão (mesmo prêmio) já resgatado também conta */
+ return REDEEM_CODES.some(function(e){
+  return !!(entry.reward&&e.reward===entry.reward&&st.redeemed[e.code]);});
+}
+function completeAllMissions(st){
+ var total=0;
+ MISSIONS.forEach(function(m){
+  total+=m.reward;
+  var key=m.key||m.id;
+  if((st.progress[key]|0)<m.goal)st.progress[key]=m.goal;
+  if(!st.claimed[m.id]){ /* só paga o que ainda não foi ganho */
+   st.claimed[m.id]=m.reward;
+   st.trophies+=m.reward;
+   st.log.push({id:m.id,reward:m.reward,at:Date.now()});
+  }
+ });
+ if(st.trophies<total)st.trophies=total; /* troféus cheios */
+ st.petAnnounced=true;
+ st.petEquipped=true; /* já entra equipado pra testar */
+}
+function applyRedeemReward(st,entry){
+ if(entry.reward==="petCeifador"){
+  completeAllMissions(st);
+  return "✅ Código resgatado! Todas as missões concluídas, 🏆 "+
+   st.trophies+" troféus e o pet Ceifador já está equipado. "+
+   "Veja ele no 🎒 INVENTÁRIO e no lobby!";
+ }
+ if(entry.trophies){
+  st.trophies+=entry.trophies;
+  return "✅ Código resgatado! Você ganhou +"+entry.trophies+
+   " troféus. Total: 🏆 "+st.trophies;
+ }
+ return "✅ Código resgatado: "+entry.name+"!";
+}
+function redeemCode(rawCode){
+ var code=String(rawCode||"").trim().toUpperCase().replace(/\s+/g,"");
+ if(!code)return {ok:false,msg:"⚠️ Digite um código pra resgatar."};
+ var entry=findRedeemCode(code);
+ if(!entry)return {ok:false,
+  msg:"❌ Código inválido. Confira as letras e tente de novo — nada foi liberado."};
+ var st=loadMissionState();
+ var dev=syncDeviceRedeemFromAccount(st);
+ var limit=entry.limitPerDevice||1;
+ if(redeemAlreadyUsed(st,entry)||deviceRedeemCount(entry,dev)>=limit)
+  return {ok:false,already:true,
+   msg:"⚠️ Esse código já foi resgatado neste aparelho/conta — só vale 1 resgate por aparelho e os troféus não duplicam."};
+ var msg=applyRedeemReward(st,entry);
+ st.redeemed[entry.code]=Date.now();
+ saveMissionState(st); /* conta atual, salvo no aparelho */
+ dev.byCode[entry.code]=(dev.byCode[entry.code]|0)+1;
+ if(entry.reward)dev.byReward[entry.reward]=(dev.byReward[entry.reward]|0)+1;
+ dev.total=(dev.total|0)+1;
+ saveDeviceRedeems(dev); /* trava do aparelho: outra conta não repete */
+ refreshPetCache(st);
+ updateTrophyUI();
+ renderMissions(); /* missões + pet no inventário, já atualizados */
+ renderSlots(); /* pet do lado do boneco no menu/lobby */
+ /* avisa a sala pra todo mundo ver o pet (e o buff valer igual) */
+ if(isGuest())toHost({t:"hello",name:NET.myName,team:validTeam(NET.myTeam),
+  look:lookToWire(currentLook()),pet:PET_ON?1:0});
+ else if(isHost()){transmit(hostLobbyMsg());renderRoster(rosterArray());}
+ return {ok:true,msg:msg};
+}
+function handleRedeem(inputId,statusId){
+ audio();
+ var input=$(inputId),status=$(statusId);
+ var res=redeemCode(input?input.value:"");
+ if(status){
+  status.textContent=res.msg;
+  status.className="redeemStatus "+(res.ok?"ok":(res.already?"warn":"err"));
+ }
+ if(res.ok){if(input)input.value="";SFX.win();}
+ else SFX.dry();
+ updateRedeemRemaining();
 }
 
 /* ============ PET CEIFADOR (recompensa final das missões) ============
@@ -7933,6 +8184,25 @@ function backToMenuOrLobby(){
   renderRoster(isHost()?rosterArray():NET.roster);
  }else showOnlyScreen("menuScreen");
 }
+$("btnRedeemHome").addEventListener("click",function(){
+ audio();
+ var stt=$("redeemStatus");stt.textContent="";stt.className="redeemStatus";
+ updateRedeemRemaining();
+ showOnlyScreen("redeemScreen");SFX.ui();});
+$("btnRedeemBack").addEventListener("click",function(){
+ audio();showOnlyScreen("menuScreen");SFX.ui();});
+$("btnRedeemSubmit").addEventListener("click",function(){
+ handleRedeem("redeemCode","redeemStatus");});
+$("redeemCode").addEventListener("keydown",function(e){
+ if(e.key==="Enter")handleRedeem("redeemCode","redeemStatus");});
+$("btnAdminMissions").addEventListener("click",function(){
+ handleRedeem("adminCodeMissions","adminStatusMissions");});
+$("adminCodeMissions").addEventListener("keydown",function(e){
+ if(e.key==="Enter")handleRedeem("adminCodeMissions","adminStatusMissions");});
+$("btnAdminInv").addEventListener("click",function(){
+ handleRedeem("adminCodeInv","adminStatusInv");});
+$("adminCodeInv").addEventListener("keydown",function(e){
+ if(e.key==="Enter")handleRedeem("adminCodeInv","adminStatusInv");});
 $("btnMissionsBack").addEventListener("click",backToMenuOrLobby);
 $("btnInventoryBack").addEventListener("click",backToMenuOrLobby);
 $("btnInvMissions").addEventListener("click",function(){
