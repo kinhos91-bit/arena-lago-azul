@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.12.7";
-var ALA_BUILD=20;
+var ALA_VERSAO="1.12.8";
+var ALA_BUILD=21;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -884,6 +884,8 @@ body:not(.touch) .touchOnly{display:none!important}
 #reviveHint.on{display:block}
 #reviveBar{height:8px;background:rgba(255,255,255,.25);border-radius:5px;margin-top:6px;overflow:hidden}
 #reviveBar i{display:block;height:100%;width:0;background:#2ee66b;border-radius:5px}
+#shieldHud{left:50%;bottom:calc(118px*var(--ui,1) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);background:rgba(255,255,255,.88);color:#10233a;border:2.5px solid #fff;border-radius:999px;padding:calc(7px*var(--ui,1)) calc(18px*var(--ui,1));font-size:calc(16px*var(--ui,1));font-weight:900;font-style:italic;text-align:center;display:none;white-space:nowrap;box-shadow:0 0 18px rgba(255,255,255,.75),0 4px 14px rgba(0,0,0,.35);z-index:7}
+#shieldHud.on{display:block}
 #score .sideLab{font-size:10.5px;font-style:normal;letter-spacing:1px;display:block;text-align:center;line-height:1.1}
 #score .meLab{color:#7bf1a8}
 #score .bestLab{color:#ff8fa3}
@@ -1587,6 +1589,425 @@ body.paused .ctl{display:none!important}
  padding:8px 6px;min-height:44px}
 #stage.rot #lobbyScreen .lobbyBtns .bigBtn{font-size:clamp(12px,1.8vmax,16.5px);
  padding:8px 8px;min-height:44px}
+/* ============ ESCALA AUTOMÁTICA DA INTERFACE (1.12.8) ============
+   O layout() calcula --ui pela largura/altura lógicas da tela
+   (referência 840x390 = 1; piso 0,68; teto 1,12) e este bloco
+   multiplica os tamanhos fixos em px por esse fator: menu, lobby,
+   HUD, botões, joystick e fontes acompanham qualquer celular —
+   tela menor ou DPI/"tamanho de exibição" grande não deixa mais
+   o jogo gigante nem cortado, e tela grande não estica sem fim. */
+:root{--ui:1}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* ---- HUD ---- */
+#stage #hpWrap{top:calc(10px*var(--ui));left:calc(12px*var(--ui));gap:calc(3px*var(--ui));padding:calc(6px*var(--ui)) calc(12px*var(--ui)) calc(7px*var(--ui)) calc(8px*var(--ui));border-radius:calc(10px*var(--ui))}
+#stage .hpRow,#stage #armorRow{gap:calc(7px*var(--ui))}
+#stage #armorIcon{font-size:calc(15px*var(--ui));width:calc(22px*var(--ui))}
+#stage #armorBar{width:calc(124px*var(--ui));height:calc(9px*var(--ui))}
+#stage #armorNum{font-size:calc(16px*var(--ui));min-width:calc(52px*var(--ui))}
+#stage #hpHeart{font-size:calc(22px*var(--ui))}
+#stage #hpSegs{gap:calc(2px*var(--ui))}
+#stage #hpSegs i{width:calc(7px*var(--ui));height:calc(20px*var(--ui))}
+#stage #hpNum{font-size:calc(24px*var(--ui));min-width:calc(52px*var(--ui))}
+#stage #score{top:calc(8px*var(--ui));padding:calc(3px*var(--ui)) calc(16px*var(--ui)) calc(5px*var(--ui));min-width:calc(230px*var(--ui));border-radius:calc(12px*var(--ui))}
+#stage #score .row{gap:calc(14px*var(--ui))}
+#stage #score .side{font-size:calc(30px*var(--ui))}
+#stage #timer{font-size:calc(19px*var(--ui))}
+#stage #score .meta{font-size:calc(12.5px*var(--ui))}
+#stage #score .sideLab{font-size:calc(10.5px*var(--ui))}
+#stage #score.quad{min-width:0;padding:calc(4px*var(--ui)) calc(10px*var(--ui)) calc(5px*var(--ui))}
+body.quadMode #stage #score{top:calc(56px*var(--ui))}
+body.quadMode #stage #rankBox{top:calc(124px*var(--ui))}
+#stage #quadScore{gap:calc(6px*var(--ui))}
+#stage .qsTeam{padding:calc(2px*var(--ui)) calc(9px*var(--ui)) calc(3px*var(--ui));border-radius:calc(9px*var(--ui))}
+#stage .qsTeam .qsN{font-size:calc(10px*var(--ui))}
+#stage .qsTeam .qsV{font-size:calc(24px*var(--ui))}
+#stage #rankBox{top:calc(96px*var(--ui));left:calc(12px*var(--ui));width:calc(218px*var(--ui));padding:calc(5px*var(--ui)) calc(8px*var(--ui)) calc(6px*var(--ui));border-radius:calc(11px*var(--ui))}
+#stage #rankBox .rkTitle{font-size:calc(11px*var(--ui))}
+#stage #rankBox .rkRow{font-size:calc(13px*var(--ui));gap:calc(5px*var(--ui));padding:0 calc(4px*var(--ui))}
+#stage #rankBox .rkRow.mineExtra{font-size:calc(12px*var(--ui))}
+#stage #rankBox .rkPos{width:calc(18px*var(--ui))}
+#stage #rankBox .rkDot{width:calc(9px*var(--ui));height:calc(9px*var(--ui))}
+#stage #rankBox .rkD{font-size:calc(10px*var(--ui))}
+#stage #feed{top:calc(8px*var(--ui));right:calc(10px*var(--ui));gap:calc(3px*var(--ui));max-width:46%}
+#stage.rot #feed{right:calc(70px*var(--ui) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#stage .feedItem{font-size:calc(13px*var(--ui));padding:calc(2px*var(--ui)) calc(8px*var(--ui));border-radius:calc(7px*var(--ui))}
+#stage #ammo{right:calc(64px*var(--ui));width:calc(48px*var(--ui));height:calc(48px*var(--ui))}
+#stage #ammo .nums{font-size:calc(14px*var(--ui))}
+#stage #ammo .nums small{font-size:calc(10px*var(--ui))}
+#stage #reloadHint{font-size:calc(7px*var(--ui))}
+#stage #cross{transform:translate(-50%,-50%) scale(var(--ui))}
+#stage #hitmark{transform:translate(-50%,-50%) rotate(45deg) scale(var(--ui))}
+#stage #rangeWarn{transform:translateY(-50%) scale(var(--ui));transform-origin:left center}
+#stage #banner .big{font-size:calc(44px*var(--ui))}
+#stage #banner .sub{font-size:calc(17px*var(--ui))}
+#stage #respawn .big{font-size:calc(46px*var(--ui))}
+#stage #respawn .sub{font-size:calc(18px*var(--ui))}
+#stage .botTag .nm{font-size:calc(13px*var(--ui))}
+#stage .botTag .bar{width:calc(46px*var(--ui));height:calc(6px*var(--ui))}
+#stage .botTag .bar.armorBar{height:calc(4px*var(--ui))}
+#stage #specBar{font-size:calc(16px*var(--ui));padding:calc(8px*var(--ui)) calc(18px*var(--ui));max-width:94%;border-radius:calc(14px*var(--ui))}
+#stage #reviveHint{font-size:calc(16px*var(--ui));padding:calc(8px*var(--ui)) calc(18px*var(--ui))}
+#stage #weaponToast{font-size:calc(13px*var(--ui));padding:calc(2px*var(--ui)) calc(12px*var(--ui));bottom:calc(64px*var(--ui) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+/* ---- controles: joystick, botões e barra de armas ---- */
+#stage #joyBase{left:calc(14px*var(--ui));width:calc(140px*var(--ui));height:calc(140px*var(--ui))}
+#stage #joyKnob{width:calc(44px*var(--ui));height:calc(44px*var(--ui))}
+#stage .btn .cnt{min-width:calc(19px*var(--ui));height:calc(19px*var(--ui));font-size:calc(11px*var(--ui))}
+#stage.rot .rightSide{margin-right:calc(58px*var(--ui) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#stage #btnSkull{right:calc(62px*var(--ui));top:calc(58px*var(--ui));width:calc(52px*var(--ui));height:calc(52px*var(--ui));font-size:calc(26px*var(--ui))}
+#stage #btnGren{right:calc(8px*var(--ui));top:calc(58px*var(--ui));width:calc(50px*var(--ui));height:calc(50px*var(--ui))}
+#stage #btnBat{right:calc(62px*var(--ui));top:calc(118px*var(--ui));width:calc(48px*var(--ui));height:calc(48px*var(--ui))}
+#stage #btnSmoke{right:calc(8px*var(--ui));top:calc(118px*var(--ui));width:calc(48px*var(--ui));height:calc(48px*var(--ui))}
+#stage #btnInject{right:calc(62px*var(--ui));top:calc(174px*var(--ui));width:calc(48px*var(--ui));height:calc(48px*var(--ui))}
+#stage #btnAim{right:calc(8px*var(--ui));top:calc(172px*var(--ui));width:calc(54px*var(--ui));height:calc(54px*var(--ui))}
+#stage #btnJump{right:calc(8px*var(--ui));width:calc(50px*var(--ui));height:calc(50px*var(--ui));font-size:calc(22px*var(--ui))}
+#stage #btnPause{left:calc(12px*var(--ui));top:calc(58px*var(--ui));width:calc(34px*var(--ui));height:calc(34px*var(--ui));font-size:calc(12px*var(--ui))}
+#stage #weaponBar{gap:calc(4px*var(--ui))}
+#stage .slot{width:calc(54px*var(--ui));height:calc(52px*var(--ui));border-radius:calc(8px*var(--ui))}
+#stage .slot svg{width:calc(38px*var(--ui));height:calc(21px*var(--ui))}
+#stage .slot .nm{font-size:calc(8.5px*var(--ui))}
+#stage .slot .pw{font-size:calc(11.5px*var(--ui))}
+#stage .slot .pw small{font-size:calc(8.5px*var(--ui))}
+/* ---- telas: menu, modos, online, lobby ---- */
+#stage .screen{padding:calc(10px*var(--ui))}
+#stage .panel{max-width:calc(640px*var(--ui))}
+#stage #menuScreen .panel{max-width:calc(980px*var(--ui))}
+#stage #lobbyScreen .panel,#stage #endScreen .panel{max-width:calc(880px*var(--ui))}
+#stage .onlinePanel{max-width:calc(520px*var(--ui))}
+#stage #pauseScreen .panel{max-width:calc(420px*var(--ui))}
+#stage #missionsScreen .panel,#stage #inventoryScreen .panel{max-width:calc(640px*var(--ui))}
+#stage #redeemScreen .panel{max-width:calc(560px*var(--ui))}
+#stage #modeScreen .panel{max-width:calc(860px*var(--ui))}
+#stage .logo{font-size:calc(clamp(38px,9vmin,64px)*var(--ui))}
+#stage .menuLogo{width:min(calc(540px*var(--ui)),97%)}
+#stage .introLogo{width:min(calc(740px*var(--ui)),95%)}
+#stage .tagline{font-size:calc(clamp(14px,3vmin,19px)*var(--ui));margin:calc(8px*var(--ui)) 0 calc(14px*var(--ui))}
+#stage .studioLine{font-size:calc(clamp(13px,2.6vmin,17px)*var(--ui));gap:calc(9px*var(--ui));margin-bottom:calc(8px*var(--ui))}
+#stage .studioLine .mark{width:calc(30px*var(--ui));height:calc(30px*var(--ui));font-size:calc(19px*var(--ui))}
+#stage .diffRow{gap:calc(10px*var(--ui));margin-bottom:calc(14px*var(--ui))}
+#stage .chip{padding:calc(9px*var(--ui)) calc(18px*var(--ui));font-size:calc(16px*var(--ui));min-height:calc(48px*var(--ui));border-radius:calc(14px*var(--ui))}
+#stage .chip small{font-size:calc(11px*var(--ui))}
+#stage .mapLabel{font-size:calc(13px*var(--ui));margin-bottom:calc(7px*var(--ui))}
+#stage .mapRow{margin-bottom:calc(12px*var(--ui))}
+#stage .mapRow .chip{padding:calc(8px*var(--ui)) calc(20px*var(--ui))}
+#stage .bigBtn{font-size:calc(clamp(24px,5.5vmin,34px)*var(--ui));padding:calc(14px*var(--ui)) calc(58px*var(--ui));min-height:calc(64px*var(--ui));border-radius:calc(18px*var(--ui))}
+#stage .menuBtns{gap:calc(14px*var(--ui))}
+#stage .menuBtns .bigBtn{padding:calc(13px*var(--ui)) calc(36px*var(--ui))}
+#stage .ghostBtn{font-size:calc(16px*var(--ui));padding:calc(12px*var(--ui)) calc(26px*var(--ui));min-height:calc(50px*var(--ui))}
+#stage .howto{max-width:calc(560px*var(--ui));padding:calc(12px*var(--ui)) calc(18px*var(--ui));font-size:calc(14.5px*var(--ui));margin-top:calc(16px*var(--ui))}
+#stage #homeMain{gap:calc(16px*var(--ui))}
+#stage .homeSide{gap:calc(10px*var(--ui))}
+#stage .homeSide .bigBtn{font-size:calc(19px*var(--ui));padding:calc(11px*var(--ui)) calc(22px*var(--ui));min-height:calc(52px*var(--ui));min-width:calc(216px*var(--ui))}
+#stage #btnPlay.playBig{font-size:calc(clamp(38px,8vmin,58px)*var(--ui));padding:calc(20px*var(--ui)) calc(72px*var(--ui));min-height:calc(92px*var(--ui))}
+#stage #btnRedeemHome{font-size:calc(18px*var(--ui));padding:calc(10px*var(--ui)) calc(26px*var(--ui));min-height:calc(50px*var(--ui));margin-bottom:calc(8px*var(--ui))}
+#stage .slotBar{gap:calc(10px*var(--ui));max-width:calc(720px*var(--ui));margin-top:calc(12px*var(--ui))}
+#stage .slotCell{padding:calc(7px*var(--ui)) calc(6px*var(--ui)) calc(8px*var(--ui));border-radius:calc(14px*var(--ui))}
+#stage .slotCell .slotNick{font-size:calc(15px*var(--ui))}
+#stage .slotCell .slotBadge,#stage .slotCell .slotInvite{font-size:calc(10.5px*var(--ui))}
+#stage .slotPlus{width:calc(46px*var(--ui));height:calc(46px*var(--ui));font-size:calc(30px*var(--ui))}
+#stage .modeTitle{font-size:calc(clamp(30px,6.5vmin,46px)*var(--ui))}
+#stage .modeCards{gap:calc(16px*var(--ui))}
+#stage .modeCard{flex-basis:calc(300px*var(--ui));max-width:calc(400px*var(--ui));padding:calc(18px*var(--ui));border-radius:calc(20px*var(--ui))}
+#stage .modeCard .modeName{font-size:calc(clamp(24px,4.6vmin,32px)*var(--ui))}
+#stage .modeCard .modeDesc{font-size:calc(14.5px*var(--ui));margin:calc(9px*var(--ui)) 0 calc(13px*var(--ui))}
+#stage .modeCard .chip{padding:calc(8px*var(--ui)) calc(14px*var(--ui));font-size:calc(15px*var(--ui));min-height:calc(46px*var(--ui))}
+#stage .onlineTitle{font-size:calc(clamp(30px,7vmin,46px)*var(--ui))}
+#stage .onlineSub{font-size:calc(clamp(13px,2.8vmin,17px)*var(--ui));margin:calc(8px*var(--ui)) 0 calc(14px*var(--ui))}
+#stage .fieldLabel{font-size:calc(13px*var(--ui));margin-bottom:calc(7px*var(--ui))}
+#stage .txtInput{width:min(calc(340px*var(--ui)),92%);font-size:calc(24px*var(--ui));padding:calc(12px*var(--ui)) calc(14px*var(--ui));border-radius:calc(16px*var(--ui))}
+#stage #roomCode{font-size:calc(32px*var(--ui));letter-spacing:calc(10px*var(--ui));text-indent:calc(10px*var(--ui))}
+#stage .onlineBtns{gap:calc(12px*var(--ui));margin-top:calc(16px*var(--ui))}
+#stage .onlineBtns .bigBtn{font-size:calc(clamp(21px,4.6vmin,29px)*var(--ui));padding:calc(12px*var(--ui)) calc(40px*var(--ui));min-height:calc(58px*var(--ui))}
+#stage .backBtn{font-size:calc(15px*var(--ui));padding:calc(11px*var(--ui)) calc(22px*var(--ui));min-height:calc(48px*var(--ui));border-radius:calc(13px*var(--ui))}
+#stage .orLine{max-width:calc(380px*var(--ui));font-size:calc(13px*var(--ui));margin:calc(16px*var(--ui)) auto calc(12px*var(--ui))}
+#stage .onlineStatus{font-size:calc(15.5px*var(--ui));margin-top:calc(13px*var(--ui))}
+#stage #lobbyCode{font-size:calc(clamp(44px,11vmin,72px)*var(--ui));letter-spacing:calc(12px*var(--ui));text-indent:calc(12px*var(--ui));padding:calc(4px*var(--ui)) calc(18px*var(--ui)) calc(8px*var(--ui))}
+#stage .roster{max-width:calc(420px*var(--ui));gap:calc(6px*var(--ui));margin-top:calc(12px*var(--ui))}
+#stage .rosterItem{gap:calc(10px*var(--ui));padding:calc(7px*var(--ui)) calc(14px*var(--ui));font-size:calc(16px*var(--ui));border-radius:calc(12px*var(--ui))}
+#stage .rosterItem .dot{width:calc(16px*var(--ui));height:calc(16px*var(--ui))}
+#stage .rosterItem .role{font-size:calc(11px*var(--ui))}
+#stage .rosterItem .lookDesc{font-size:calc(11.5px*var(--ui))}
+#stage .rosterItem .readyBadge{font-size:calc(12px*var(--ui))}
+#stage .rosterTeamHead{font-size:calc(13.5px*var(--ui))}
+#stage #lobbyTeam{font-size:calc(15px*var(--ui))}
+#stage #lobbyMap{font-size:calc(16px*var(--ui))}
+#stage #lobbyScore{max-width:calc(420px*var(--ui));padding:calc(9px*var(--ui)) calc(14px*var(--ui))}
+#stage #lobbyScore .lsTitle{font-size:calc(16px*var(--ui))}
+#stage #lobbyScore .lsRow{font-size:calc(14.5px*var(--ui))}
+#stage #countNum{font-size:calc(clamp(90px,26vmin,190px)*var(--ui))}
+#stage #countSub{font-size:calc(clamp(17px,4.4vmin,26px)*var(--ui))}
+/* lobby limpo acompanhando a escala */
+#stage #lobbyScreen:not(.hidden){padding:calc(8px*var(--ui)) calc(12px*var(--ui))}
+#stage #lobbyScreen .lobbyPanel{gap:calc(6px*var(--ui));max-width:calc(980px*var(--ui))}
+#stage #lobbyScreen .lobbyHead{gap:calc(14px*var(--ui));padding:calc(6px*var(--ui)) calc(14px*var(--ui));border-radius:calc(14px*var(--ui))}
+#stage #lobbyScreen #lobbyTitle{font-size:calc(clamp(24px,5vmin,34px)*var(--ui))}
+#stage #lobbyScreen #lobbyCode{font-size:calc(clamp(26px,5.5vmin,38px)*var(--ui));letter-spacing:calc(7px*var(--ui));text-indent:calc(7px*var(--ui));padding:calc(1px*var(--ui)) calc(14px*var(--ui)) calc(3px*var(--ui))}
+#stage #lobbyScreen #lobbyHint{font-size:calc(clamp(13px,2.6vmin,16px)*var(--ui));padding:calc(5px*var(--ui)) calc(12px*var(--ui))}
+#stage #lobbyScreen .slotNick{font-size:calc(clamp(10px,1.45vmax,12.5px)*var(--ui))}
+#stage #lobbyScreen .slotPlus{width:calc(clamp(34px,4.8vmax,42px)*var(--ui));height:calc(clamp(34px,4.8vmax,42px)*var(--ui));font-size:calc(clamp(22px,3.2vmax,28px)*var(--ui))}
+#stage #lobbyScreen .lobbyBtns{gap:calc(5px*var(--ui));padding:calc(6px*var(--ui));border-radius:calc(14px*var(--ui))}
+#stage #lobbyScreen .lobbyBtns button{font-size:calc(clamp(11px,1.45vmax,14px)*var(--ui));padding:calc(8px*var(--ui)) calc(6px*var(--ui));min-height:calc(44px*var(--ui))}
+#stage #lobbyScreen .lobbyBtns .bigBtn{font-size:calc(clamp(12px,1.8vmax,16.5px)*var(--ui))}
+#stage.rot #lobbyScreen .lobbyBtns .backBtn{font-size:calc(clamp(11px,1.45vmax,14px)*var(--ui));padding:calc(8px*var(--ui)) calc(6px*var(--ui));min-height:calc(44px*var(--ui))}
+#stage.rot #lobbyScreen .lobbyBtns .bigBtn{font-size:calc(clamp(12px,1.8vmax,16.5px)*var(--ui));padding:calc(8px*var(--ui));min-height:calc(44px*var(--ui))}
+#stage.rot #lobbyScreen{padding-right:calc(66px*var(--ui) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+/* ---- conta, amigos, missões, inventário, resgate ---- */
+#stage #profileBar{gap:calc(10px*var(--ui));padding:calc(7px*var(--ui)) calc(14px*var(--ui));max-width:calc(560px*var(--ui));font-size:calc(15px*var(--ui));margin-bottom:calc(12px*var(--ui))}
+#stage .miniBtn{font-size:calc(12.5px*var(--ui));padding:calc(7px*var(--ui)) calc(12px*var(--ui));min-height:calc(38px*var(--ui))}
+#stage .authTabs{gap:calc(8px*var(--ui));margin-bottom:calc(14px*var(--ui))}
+#stage .authTab{padding:calc(10px*var(--ui)) calc(26px*var(--ui));font-size:calc(16px*var(--ui));min-height:calc(48px*var(--ui))}
+#stage .authForm{gap:calc(10px*var(--ui))}
+#stage .authForm .txtInput{font-size:calc(20px*var(--ui));padding:calc(10px*var(--ui)) calc(14px*var(--ui))}
+#stage .authNote{font-size:calc(13.5px*var(--ui));margin-top:calc(14px*var(--ui))}
+#stage #myIdBox{gap:calc(12px*var(--ui));padding:calc(9px*var(--ui)) calc(16px*var(--ui));max-width:calc(440px*var(--ui));margin-bottom:calc(14px*var(--ui))}
+#stage #myIdText{font-size:calc(30px*var(--ui))}
+#stage .friendAdd{gap:calc(8px*var(--ui))}
+#stage .friendAdd .txtInput{width:min(calc(210px*var(--ui)),70%);font-size:calc(20px*var(--ui));padding:calc(10px*var(--ui)) calc(12px*var(--ui))}
+#stage .friendsList{max-width:calc(460px*var(--ui));gap:calc(6px*var(--ui))}
+#stage .friendItem{gap:calc(9px*var(--ui));padding:calc(6px*var(--ui)) calc(10px*var(--ui)) calc(6px*var(--ui)) calc(14px*var(--ui))}
+#stage .friendItem .fn{font-size:calc(15.5px*var(--ui))}
+#stage .friendItem .fid{font-size:calc(12px*var(--ui))}
+#stage .presence{font-size:calc(12.5px*var(--ui))}
+#stage .presenceDot{width:calc(13px*var(--ui));height:calc(13px*var(--ui))}
+#stage .friendsNote{max-width:calc(460px*var(--ui));font-size:calc(12.5px*var(--ui))}
+#stage #versionLine{font-size:calc(12.5px*var(--ui));margin-top:calc(12px*var(--ui))}
+#stage .inviteBtn{font-size:calc(13px*var(--ui));padding:calc(8px*var(--ui)) calc(13px*var(--ui));min-height:calc(40px*var(--ui))}
+#stage .removeBtn{font-size:calc(14px*var(--ui));width:calc(40px*var(--ui));height:calc(40px*var(--ui))}
+#stage .missionsTitle{font-size:calc(clamp(30px,6.5vmin,44px)*var(--ui))}
+#stage #missionsTotal{font-size:calc(19px*var(--ui));margin:calc(6px*var(--ui)) 0 calc(12px*var(--ui))}
+#stage #missionsList{gap:calc(9px*var(--ui))}
+#stage .missionItem{padding:calc(11px*var(--ui)) calc(15px*var(--ui));border-radius:calc(16px*var(--ui))}
+#stage .missionName{font-size:calc(16.5px*var(--ui))}
+#stage .missionBar{height:calc(11px*var(--ui));margin-top:calc(8px*var(--ui))}
+#stage .missionProg{font-size:calc(12.5px*var(--ui))}
+#stage #missionsLog{padding:calc(10px*var(--ui)) calc(15px*var(--ui));font-size:calc(13.5px*var(--ui));margin-top:calc(13px*var(--ui))}
+#stage .petCardBox{padding:calc(12px*var(--ui));border-radius:calc(16px*var(--ui))}
+#stage .petIcon{font-size:calc(44px*var(--ui))}
+#stage .petName{font-size:calc(20px*var(--ui))}
+#stage .petBuff,#stage .petDesc{font-size:calc(14px*var(--ui))}
+#stage .petState{font-size:calc(13px*var(--ui))}
+#stage .btnPetEquip{padding:calc(12px*var(--ui));font-size:calc(17px*var(--ui))}
+#stage #btnMissions,#stage #btnInventory{font-size:calc(19px*var(--ui));padding:calc(11px*var(--ui)) calc(26px*var(--ui));min-height:calc(54px*var(--ui))}
+#stage #trophyCounter{font-size:calc(17px*var(--ui));padding:calc(6px*var(--ui)) calc(16px*var(--ui))}
+#stage .invSectionTitle{font-size:calc(16px*var(--ui));margin-top:calc(14px*var(--ui))}
+#stage .invHint{font-size:calc(15px*var(--ui))}
+#stage .scrollPanel{padding:calc(10px*var(--ui)) calc(12px*var(--ui)) calc(18px*var(--ui))}
+#stage .screenBackBar{gap:calc(10px*var(--ui));padding:calc(9px*var(--ui)) calc(12px*var(--ui)) calc(9px*var(--ui) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#stage .screenBackBar .backBtn{font-size:calc(18px*var(--ui));padding:calc(12px*var(--ui)) calc(36px*var(--ui));min-height:calc(54px*var(--ui))}
+#stage .screenBackBar .bigBtn{font-size:calc(20px*var(--ui));padding:calc(10px*var(--ui)) calc(32px*var(--ui));min-height:calc(54px*var(--ui))}
+#stage.rot .scrollPanel{padding-right:calc(66px*var(--ui) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#stage.rot .screenBackBar{padding-right:calc(66px*var(--ui) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#stage #redeemCode{width:min(calc(380px*var(--ui)),92%)}
+#stage #btnRedeemSubmit{font-size:calc(26px*var(--ui));padding:calc(12px*var(--ui)) calc(44px*var(--ui));min-height:calc(60px*var(--ui))}
+#stage .redeemStatus{font-size:calc(16px*var(--ui));max-width:calc(520px*var(--ui))}
+#stage .redeemRemaining{font-size:calc(15px*var(--ui))}
+/* ---- fim de partida, pausa, personalizar, introdução, avisos ---- */
+#stage #endTitle{font-size:calc(clamp(40px,10vmin,68px)*var(--ui))}
+#stage .stats{gap:calc(12px*var(--ui));margin:calc(14px*var(--ui)) 0 calc(20px*var(--ui))}
+#stage .stat{padding:calc(10px*var(--ui)) calc(18px*var(--ui));min-width:calc(104px*var(--ui));border-radius:calc(14px*var(--ui))}
+#stage .stat .v{font-size:calc(32px*var(--ui))}
+#stage .stat .k{font-size:calc(11px*var(--ui))}
+#stage #endRanking{max-width:calc(820px*var(--ui));padding:calc(9px*var(--ui)) calc(14px*var(--ui)) calc(11px*var(--ui))}
+#stage #endRankTitle{font-size:calc(19px*var(--ui))}
+#stage .hlBadge{font-size:calc(14.5px*var(--ui));padding:calc(4px*var(--ui)) calc(13px*var(--ui))}
+#stage #endTeamResult{font-size:calc(15px*var(--ui))}
+#stage #endRankGrid{gap:calc(3px*var(--ui)) calc(14px*var(--ui))}
+#stage .erRow{font-size:calc(13.5px*var(--ui));gap:calc(6px*var(--ui));padding:calc(3px*var(--ui)) calc(9px*var(--ui))}
+#stage .erRow .erPos{width:calc(26px*var(--ui))}
+#stage .erRow .erDot{width:calc(10px*var(--ui));height:calc(10px*var(--ui))}
+#stage .erRow .erTag{font-size:calc(9.5px*var(--ui))}
+#stage .erRow .erK{min-width:calc(52px*var(--ui))}
+#stage .erRow .erD{min-width:calc(74px*var(--ui));font-size:calc(12px*var(--ui))}
+#stage #endWait{font-size:calc(16px*var(--ui))}
+#stage .pauseTitle{font-size:calc(40px*var(--ui));margin-bottom:calc(16px*var(--ui))}
+#stage .pauseBtns{gap:calc(12px*var(--ui))}
+#stage .pauseBtns .bigBtn{font-size:calc(24px*var(--ui));padding:calc(12px*var(--ui)) calc(44px*var(--ui));min-height:calc(56px*var(--ui))}
+#stage .sensRow{font-size:calc(14px*var(--ui));gap:calc(12px*var(--ui))}
+#stage .sensRow input[type=range]{width:calc(170px*var(--ui));height:calc(36px*var(--ui))}
+#stage #customName{font-size:calc(clamp(18px,3.4vmin,26px)*var(--ui));top:calc(14px*var(--ui))}
+#stage #customHint{font-size:calc(13.5px*var(--ui))}
+#stage #customPanel{max-width:calc(780px*var(--ui));padding:calc(12px*var(--ui)) calc(16px*var(--ui)) calc(10px*var(--ui) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#stage .customTitle{font-size:calc(clamp(21px,4.4vmin,33px)*var(--ui))}
+#stage #customRows{padding:calc(12px*var(--ui)) calc(2px*var(--ui)) calc(4px*var(--ui))}
+#stage .lookRow{margin-bottom:calc(13px*var(--ui))}
+#stage .lookLabel{font-size:calc(13px*var(--ui));margin-bottom:calc(6px*var(--ui))}
+#stage .lookOpts{gap:calc(8px*var(--ui))}
+#stage .lookChip{padding:calc(9px*var(--ui)) calc(15px*var(--ui));font-size:calc(14.5px*var(--ui));min-height:calc(46px*var(--ui))}
+#stage .lookSwatch{width:calc(46px*var(--ui));height:calc(46px*var(--ui))}
+#stage .lookSwatch.sel:after{font-size:calc(20px*var(--ui))}
+#stage #customBtns{gap:calc(10px*var(--ui));padding-top:calc(10px*var(--ui))}
+#stage #customBtns .backBtn{font-size:calc(16px*var(--ui));min-height:calc(56px*var(--ui))}
+#stage #customBtns .bigBtn{font-size:calc(clamp(20px,4vmin,27px)*var(--ui));padding:calc(10px*var(--ui)) calc(16px*var(--ui));min-height:calc(56px*var(--ui))}
+#stage #customStatus{font-size:calc(14.5px*var(--ui))}
+#stage .introStudio{font-size:calc(clamp(21px,5.2vmin,40px)*var(--ui))}
+#stage .introPresents{font-size:calc(clamp(13px,3vmin,21px)*var(--ui))}
+#stage .introTitle{font-size:calc(clamp(46px,13.5vmin,116px)*var(--ui))}
+#stage .introSub{font-size:calc(clamp(13px,3.1vmin,20px)*var(--ui))}
+#stage #btnSkipIntro{font-size:calc(clamp(17px,3.6vmin,23px)*var(--ui));padding:calc(12px*var(--ui)) calc(30px*var(--ui));min-height:calc(54px*var(--ui));right:calc(16px*var(--ui))}
+#stage .introHint{font-size:calc(13px*var(--ui));left:calc(18px*var(--ui))}
+#stage.rot #btnSkipIntro{margin-right:calc(58px*var(--ui) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#stage #inviteToast{width:min(calc(540px*var(--ui)),94%);padding:calc(14px*var(--ui)) calc(18px*var(--ui));top:calc(12px*var(--ui))}
+#stage #inviteTitle{font-size:calc(clamp(19px,4.4vmin,27px)*var(--ui))}
+#stage #inviteSub{font-size:calc(14.5px*var(--ui))}
+#stage .inviteBtns{gap:calc(12px*var(--ui));margin-top:calc(13px*var(--ui))}
+#stage #btnInviteAccept,#stage #btnUpdateDownload{font-size:calc(19px*var(--ui));padding:calc(11px*var(--ui)) calc(34px*var(--ui));min-height:calc(52px*var(--ui))}
+#stage #btnInviteDecline,#stage #btnUpdateLater{font-size:calc(16px*var(--ui));padding:calc(11px*var(--ui)) calc(28px*var(--ui));min-height:calc(52px*var(--ui))}
+#stage .updateCard{max-width:calc(500px*var(--ui));padding:calc(20px*var(--ui)) calc(22px*var(--ui))}
+#stage .updateTitle{font-size:calc(clamp(26px,6vmin,38px)*var(--ui))}
+#stage #updateVersion{font-size:calc(16px*var(--ui))}
+#stage #updateNews{font-size:calc(15.5px*var(--ui))}
+#stage #updateNote{font-size:calc(13px*var(--ui))}
+#stage #rewardToast{width:min(calc(480px*var(--ui)),94%);padding:calc(16px*var(--ui)) calc(20px*var(--ui))}
+#stage #rewardTitle{font-size:calc(clamp(22px,5vmin,30px)*var(--ui))}
+#stage #rewardSub{font-size:calc(16px*var(--ui))}
+#stage #btnRewardOk{font-size:calc(19px*var(--ui));padding:calc(11px*var(--ui)) calc(38px*var(--ui));min-height:calc(52px*var(--ui))}
+/* ---- celular em pé (jogo girado): compacto de sempre, escalado ---- */
+#stage.rot .screen{padding:calc(6px*var(--ui))}
+#stage.rot .logo{font-size:calc(30px*var(--ui))}
+#stage.rot .menuLogo{width:min(calc(330px*var(--ui)),56%)}
+#stage.rot #menuScreen .menuLogo{width:calc(205px*var(--ui))}
+#stage.rot .introLogo{width:min(calc(540px*var(--ui)),88%)}
+#stage.rot .tagline{font-size:calc(12px*var(--ui));margin:calc(3px*var(--ui)) 0 calc(6px*var(--ui))}
+#stage.rot .diffRow{margin-bottom:calc(6px*var(--ui));gap:calc(8px*var(--ui))}
+#stage.rot .chip{padding:calc(5px*var(--ui)) calc(13px*var(--ui));font-size:calc(13px*var(--ui));min-height:calc(38px*var(--ui))}
+#stage.rot .chip small{font-size:calc(10px*var(--ui))}
+#stage.rot .menuBtns{gap:calc(8px*var(--ui))}
+#stage.rot .menuBtns .bigBtn{font-size:calc(18px*var(--ui));padding:calc(8px*var(--ui)) calc(20px*var(--ui));min-height:calc(46px*var(--ui))}
+#stage.rot .bigBtn{font-size:calc(24px*var(--ui));padding:calc(10px*var(--ui)) calc(46px*var(--ui));min-height:calc(52px*var(--ui))}
+#stage.rot .howto{font-size:calc(11px*var(--ui));padding:calc(6px*var(--ui)) calc(12px*var(--ui));margin-top:calc(7px*var(--ui))}
+#stage.rot #profileBar{font-size:calc(13px*var(--ui));padding:calc(4px*var(--ui)) calc(10px*var(--ui));margin-bottom:calc(7px*var(--ui))}
+#stage.rot #homeMain{gap:calc(10px*var(--ui))}
+#stage.rot .homeSide{gap:calc(7px*var(--ui))}
+#stage.rot .homeSide .bigBtn{font-size:calc(14px*var(--ui));padding:calc(5px*var(--ui)) calc(12px*var(--ui));min-height:calc(37px*var(--ui));min-width:calc(172px*var(--ui))}
+#stage.rot #btnPlay.playBig{font-size:calc(38px*var(--ui));padding:calc(13px*var(--ui)) calc(52px*var(--ui));min-height:calc(68px*var(--ui))}
+#stage.rot #btnRedeemHome{font-size:calc(13px*var(--ui));padding:calc(7px*var(--ui)) calc(14px*var(--ui));min-height:calc(40px*var(--ui));left:calc(12px*var(--ui));top:calc(34px*var(--ui))}
+#stage.rot .slotBar{margin-top:calc(7px*var(--ui));gap:calc(7px*var(--ui));max-width:calc(640px*var(--ui))}
+#stage.rot .slotCell{padding:calc(4px*var(--ui)) calc(4px*var(--ui)) calc(5px*var(--ui))}
+#stage.rot .slotPlus{width:calc(36px*var(--ui));height:calc(36px*var(--ui));font-size:calc(24px*var(--ui))}
+#stage.rot .modeCard{padding:calc(12px*var(--ui)) calc(14px*var(--ui))}
+#stage.rot .onlineTitle{font-size:calc(28px*var(--ui))}
+#stage.rot .onlineSub{font-size:calc(13px*var(--ui));margin:calc(5px*var(--ui)) 0 calc(9px*var(--ui))}
+#stage.rot .txtInput{font-size:calc(20px*var(--ui));padding:calc(8px*var(--ui)) calc(12px*var(--ui))}
+#stage.rot #roomCode{font-size:calc(26px*var(--ui))}
+#stage.rot .onlineBtns{margin-top:calc(10px*var(--ui))}
+#stage.rot .onlineBtns .bigBtn{font-size:calc(21px*var(--ui));padding:calc(9px*var(--ui)) calc(32px*var(--ui));min-height:calc(50px*var(--ui))}
+#stage.rot .rosterItem{padding:calc(5px*var(--ui)) calc(12px*var(--ui));font-size:calc(14px*var(--ui))}
+#stage.rot .authTab{padding:calc(7px*var(--ui)) calc(20px*var(--ui));min-height:calc(42px*var(--ui));font-size:calc(14px*var(--ui))}
+#stage.rot .authForm .txtInput{font-size:calc(18px*var(--ui));padding:calc(7px*var(--ui)) calc(12px*var(--ui))}
+#stage.rot #myIdText{font-size:calc(24px*var(--ui))}
+#stage.rot #myIdBox{margin-bottom:calc(7px*var(--ui));padding:calc(5px*var(--ui)) calc(12px*var(--ui))}
+#stage.rot .friendAdd .txtInput{font-size:calc(17px*var(--ui));padding:calc(7px*var(--ui)) calc(10px*var(--ui))}
+#stage.rot .friendsNote{font-size:calc(11.5px*var(--ui));max-width:calc(560px*var(--ui))}
+#stage.rot .inviteBtn{min-height:calc(38px*var(--ui));padding:calc(7px*var(--ui)) calc(11px*var(--ui))}
+#stage.rot .friendItem{padding:calc(5px*var(--ui)) calc(9px*var(--ui)) calc(5px*var(--ui)) calc(12px*var(--ui))}
+#stage.rot #rankBox{top:calc(90px*var(--ui));width:calc(200px*var(--ui))}
+#stage.rot #endScreen .logo{font-size:calc(34px*var(--ui))}
+#stage.rot #endRanking{padding:calc(6px*var(--ui)) calc(10px*var(--ui)) calc(8px*var(--ui))}
+#stage.rot .erRow{font-size:calc(12px*var(--ui));padding:calc(2px*var(--ui)) calc(7px*var(--ui))}
+#stage.rot .stats{margin:calc(8px*var(--ui)) 0 calc(12px*var(--ui))}
+#stage.rot .stat{padding:calc(7px*var(--ui)) calc(14px*var(--ui));min-width:calc(88px*var(--ui))}
+#stage.rot .stat .v{font-size:calc(24px*var(--ui))}
+#stage.rot .pauseTitle{font-size:calc(30px*var(--ui));margin-bottom:calc(10px*var(--ui))}
+#stage.rot .pauseBtns{gap:calc(9px*var(--ui))}
+#stage.rot .customTitle{font-size:calc(20px*var(--ui))}
+#stage.rot #customPanel{padding-top:calc(8px*var(--ui))}
+#stage.rot #customRows{padding-top:calc(8px*var(--ui))}
+#stage.rot .lookRow{margin-bottom:calc(9px*var(--ui))}
+#stage.rot .lookChip{min-height:calc(42px*var(--ui));padding:calc(7px*var(--ui)) calc(12px*var(--ui));font-size:calc(13.5px*var(--ui))}
+#stage.rot .lookSwatch{width:calc(42px*var(--ui));height:calc(42px*var(--ui))}
+#stage.rot #customBtns .bigBtn,#stage.rot #customBtns .backBtn{min-height:calc(50px*var(--ui))}
+#stage.rot .missionsTitle{font-size:calc(24px*var(--ui))}
+#stage.rot .missionItem{padding:calc(6px*var(--ui)) calc(10px*var(--ui));margin:calc(5px*var(--ui)) 0}
+#stage.rot .missionName{font-size:calc(15px*var(--ui))}
+#stage.rot .petCardBox{padding:calc(8px*var(--ui)) calc(10px*var(--ui))}
+#stage.rot .petIcon{font-size:calc(32px*var(--ui))}
+#stage.rot #btnMissions,#stage.rot #btnInventory{font-size:calc(16px*var(--ui));padding:calc(8px*var(--ui)) calc(18px*var(--ui));min-height:calc(46px*var(--ui))}
+#stage.rot #trophyCounter{font-size:calc(14px*var(--ui));padding:calc(3px*var(--ui)) calc(12px*var(--ui))}
+#stage.rot .mapRow{margin-bottom:calc(6px*var(--ui));gap:calc(8px*var(--ui))}
+#stage.rot .studioLine{margin-bottom:calc(4px*var(--ui));font-size:calc(12px*var(--ui))}
+#stage.rot .studioLine .mark{width:calc(24px*var(--ui));height:calc(24px*var(--ui));font-size:calc(15px*var(--ui))}
+#stage.rot #menuScreen{padding:calc(6px*var(--ui)) calc(14px*var(--ui))}
+#stage.rot #menuScreen #profileBar{top:calc(8px*var(--ui));right:calc(12px*var(--ui))}
+#stage.rot #versionLine{left:calc(12px*var(--ui));top:calc(6px*var(--ui));font-size:calc(10.5px*var(--ui))}
+/* ---- paisagem curta de verdade: compacto de sempre, escalado ---- */
+@media (max-height:430px){
+ #stage #btnSkull{top:calc(50px*var(--ui));width:calc(50px*var(--ui));height:calc(50px*var(--ui));right:calc(60px*var(--ui));font-size:calc(24px*var(--ui))}
+ #stage #btnGren{top:calc(50px*var(--ui));width:calc(48px*var(--ui));height:calc(48px*var(--ui))}
+ #stage #btnBat{top:calc(106px*var(--ui));width:calc(46px*var(--ui));height:calc(46px*var(--ui));right:calc(60px*var(--ui))}
+ #stage #btnSmoke{top:calc(106px*var(--ui));width:calc(46px*var(--ui));height:calc(46px*var(--ui))}
+ #stage #btnInject{top:calc(160px*var(--ui));width:calc(46px*var(--ui));height:calc(46px*var(--ui));right:calc(60px*var(--ui))}
+ #stage #btnAim{top:calc(158px*var(--ui));width:calc(52px*var(--ui));height:calc(52px*var(--ui))}
+ #stage #btnJump{width:calc(48px*var(--ui));height:calc(48px*var(--ui));font-size:calc(20px*var(--ui))}
+ #stage #btnPause{top:calc(54px*var(--ui));width:calc(32px*var(--ui));height:calc(32px*var(--ui))}
+ #stage #ammo{width:calc(44px*var(--ui));height:calc(44px*var(--ui));right:calc(62px*var(--ui))}
+ #stage #joyBase{width:calc(126px*var(--ui));height:calc(126px*var(--ui));left:calc(10px*var(--ui))}
+ #stage #joyKnob{width:calc(40px*var(--ui));height:calc(40px*var(--ui))}
+ #stage .slot{width:calc(50px*var(--ui));height:calc(48px*var(--ui))}
+ #stage .slot svg{width:calc(34px*var(--ui));height:calc(19px*var(--ui))}
+ #stage #weaponToast{bottom:calc(60px*var(--ui) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #stage #hpNum{font-size:calc(20px*var(--ui))}
+ #stage #rankBox{top:calc(90px*var(--ui));width:calc(200px*var(--ui));padding:calc(4px*var(--ui)) calc(7px*var(--ui)) calc(5px*var(--ui))}
+ #stage #rankBox .rkRow{font-size:calc(12px*var(--ui))}
+ #stage .qsTeam .qsV{font-size:calc(20px*var(--ui))}
+ #stage .onlineTitle{font-size:calc(28px*var(--ui))}
+ #stage .onlineSub{font-size:calc(13px*var(--ui));margin:calc(5px*var(--ui)) 0 calc(9px*var(--ui))}
+ #stage .txtInput{font-size:calc(20px*var(--ui));padding:calc(8px*var(--ui)) calc(12px*var(--ui))}
+ #stage #roomCode{font-size:calc(26px*var(--ui))}
+ #stage .onlineBtns{margin-top:calc(10px*var(--ui))}
+ #stage .onlineBtns .bigBtn{font-size:calc(21px*var(--ui));padding:calc(9px*var(--ui)) calc(32px*var(--ui));min-height:calc(50px*var(--ui))}
+ #stage .backBtn{min-height:calc(44px*var(--ui));padding:calc(8px*var(--ui)) calc(18px*var(--ui))}
+ #stage .orLine{margin:calc(10px*var(--ui)) auto calc(8px*var(--ui))}
+ #stage .onlineStatus{margin-top:calc(8px*var(--ui));font-size:calc(14px*var(--ui))}
+ #stage #lobbyCode{font-size:calc(42px*var(--ui));padding:0 calc(14px*var(--ui)) calc(4px*var(--ui))}
+ #stage .roster{margin-top:calc(8px*var(--ui));gap:calc(4px*var(--ui))}
+ #stage .rosterItem{padding:calc(5px*var(--ui)) calc(12px*var(--ui));font-size:calc(14px*var(--ui))}
+ #stage .menuBtns{gap:calc(10px*var(--ui))}
+ #stage #endScreen .logo{font-size:calc(34px*var(--ui))}
+ #stage #endScreen .tagline{font-size:calc(13px*var(--ui));margin:calc(3px*var(--ui)) 0 calc(5px*var(--ui))}
+ #stage #endScreen .stats{margin:calc(5px*var(--ui)) 0 calc(7px*var(--ui))}
+ #stage #endScreen .stat{padding:calc(5px*var(--ui)) calc(13px*var(--ui));min-width:calc(82px*var(--ui))}
+ #stage #endScreen .stat .v{font-size:calc(21px*var(--ui))}
+ #stage #endRanking{padding:calc(6px*var(--ui)) calc(10px*var(--ui)) calc(8px*var(--ui));margin-top:calc(5px*var(--ui))}
+ #stage #endRankTitle{font-size:calc(16px*var(--ui))}
+ #stage .hlBadge{font-size:calc(12.5px*var(--ui));padding:calc(3px*var(--ui)) calc(10px*var(--ui))}
+ #stage #endTeamResult{font-size:calc(13px*var(--ui));margin-bottom:calc(5px*var(--ui))}
+ #stage .erRow{font-size:calc(12px*var(--ui));padding:calc(2px*var(--ui)) calc(7px*var(--ui))}
+ #stage .erRow .erD{min-width:calc(64px*var(--ui));font-size:calc(11px*var(--ui))}
+ #stage .authTabs{margin-bottom:calc(9px*var(--ui))}
+ #stage .authTab{padding:calc(7px*var(--ui)) calc(20px*var(--ui));min-height:calc(42px*var(--ui));font-size:calc(14px*var(--ui))}
+ #stage .authForm{gap:calc(7px*var(--ui))}
+ #stage .authForm .txtInput{font-size:calc(18px*var(--ui));padding:calc(7px*var(--ui)) calc(12px*var(--ui))}
+ #stage .authNote{margin-top:calc(9px*var(--ui));font-size:calc(12.5px*var(--ui))}
+ #stage #myIdText{font-size:calc(24px*var(--ui))}
+ #stage #myIdBox{margin-bottom:calc(9px*var(--ui));padding:calc(6px*var(--ui)) calc(12px*var(--ui))}
+ #stage #profileBar{margin-bottom:calc(8px*var(--ui));padding:calc(5px*var(--ui)) calc(10px*var(--ui));font-size:calc(13.5px*var(--ui))}
+ #stage .screen{display:block;padding:calc(8px*var(--ui))}
+ #stage .customTitle{font-size:calc(20px*var(--ui))}
+ #stage #customPanel{padding-top:calc(8px*var(--ui))}
+ #stage #customRows{padding-top:calc(8px*var(--ui))}
+ #stage .lookRow{margin-bottom:calc(9px*var(--ui))}
+ #stage .lookChip{min-height:calc(42px*var(--ui));padding:calc(7px*var(--ui)) calc(12px*var(--ui));font-size:calc(13.5px*var(--ui))}
+ #stage .lookSwatch{width:calc(42px*var(--ui));height:calc(42px*var(--ui))}
+ #stage #customBtns .bigBtn,#stage #customBtns .backBtn{min-height:calc(50px*var(--ui))}
+ #stage #lobbyScreen:not(.hidden){padding:calc(6px*var(--ui)) calc(10px*var(--ui))}
+ #stage #lobbyScreen .lobbyPanel{gap:calc(5px*var(--ui))}
+ #stage #lobbyScreen .lobbyHead{padding:calc(4px*var(--ui)) calc(12px*var(--ui))}
+ #stage #lobbyScreen #lobbyTitle{font-size:calc(24px*var(--ui))}
+ #stage #lobbyScreen #lobbyCode{font-size:calc(27px*var(--ui));letter-spacing:calc(6px*var(--ui));text-indent:calc(6px*var(--ui));padding:0 calc(12px*var(--ui)) calc(2px*var(--ui))}
+ #stage #lobbyScreen #lobbyHint{font-size:calc(13px*var(--ui));padding:calc(4px*var(--ui)) calc(10px*var(--ui))}
+ #stage #lobbyScreen .slotNick{font-size:calc(11.5px*var(--ui))}
+ #stage #lobbyScreen .slotPlus{width:calc(34px*var(--ui));height:calc(34px*var(--ui));font-size:calc(23px*var(--ui))}
+ #stage #lobbyScreen .lobbyBtns{gap:calc(6px*var(--ui));padding:calc(6px*var(--ui))}
+ #stage #lobbyScreen .lobbyBtns button{flex-basis:calc(104px*var(--ui));font-size:calc(12.5px*var(--ui));padding:calc(7px*var(--ui)) calc(6px*var(--ui));min-height:calc(42px*var(--ui))}
+ #stage #lobbyScreen .lobbyBtns .bigBtn{flex-basis:calc(132px*var(--ui));font-size:calc(15px*var(--ui))}
+ #stage .introTitle{font-size:calc(clamp(40px,15vmin,84px)*var(--ui))}
+ #stage .introStudio{font-size:calc(clamp(18px,5.6vmin,30px)*var(--ui))}
+ #stage #btnSkipIntro{min-height:calc(48px*var(--ui));padding:calc(9px*var(--ui)) calc(24px*var(--ui))}
+}
+@media (max-width:620px){
+ #stage .homeSide .bigBtn{min-width:0;font-size:calc(16px*var(--ui));padding:calc(10px*var(--ui)) calc(8px*var(--ui))}
+ #stage #btnPlay.playBig{padding:calc(16px*var(--ui)) calc(20px*var(--ui));min-height:calc(78px*var(--ui))}
+ #stage .slotCell .slotNick{font-size:calc(12.5px*var(--ui))}
+}
 </style>
 </head>
 <body>
@@ -1611,6 +2032,7 @@ body.paused .ctl{display:none!important}
  <div class="hud" id="banner"><div class="big" id="bannerBig"></div><div class="sub" id="bannerSub"></div></div>
  <div class="hud" id="respawn"><div><div class="big">VOCÊ CAIU!</div><div class="sub" id="respawnSub">Voltando em 3…</div></div></div>
  <div class="hud" id="reviveHint"><span id="reviveTxt">🤝 Revivendo…</span><div id="reviveBar"><i></i></div></div>
+ <div class="hud" id="shieldHud"></div>
  <div id="countOverlay"><div id="countNum">3</div><div id="countSub">Os times entram juntos — 2 por time, bots completam!</div></div>
 
  <div class="ctl touchOnly" id="joyBase"><div id="joyKnob"></div></div>
@@ -1948,8 +2370,8 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.12.7";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||20;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.12.8";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||21;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 window.addEventListener("error",function(e){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Erro: "+(e.message||e.type);}});
@@ -1959,8 +2381,8 @@ var rand=function(a,b){return a+Math.random()*(b-a);};
 var isTouch=("ontouchstart" in window)||(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
 if(isTouch)document.body.classList.add("touch");
 $("howto").innerHTML=isTouch
- ?"<b>Joystick esquerdo</b> anda · <b>arraste o dedo no meio da tela</b> pra mirar (botões ficam pequenos no canto direito)<br>O <b>tiro é automático</b>: mirou no inimigo dentro do alcance, atira sozinho!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br>Barra de baixo troca de arma · <b>3 granadas</b> · <b>1 smoke</b> · <b>seringa</b> no canto enche a vida (1 por partida).<br><b>Bastão</b> bate forte de perto · <b>☠</b> cheio = fúria com dano dobrado.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim."
- :"<b>WASD</b> anda · <b>mouse</b> mira (clique na tela pra travar)<br>O <b>tiro é automático</b>: mirou no inimigo dentro do alcance, atira sozinho!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br><b>1–5</b> armas · <b>botão direito</b> mira · <b>Espaço</b> pula · <b>Shift</b> corre<br><b>G</b> granada (3) · <b>H</b> smoke (1) · <b>F</b> injeção vida toda (1) · <b>Esc</b> pausa<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim.";
+ ?"<b>Joystick esquerdo</b> anda · <b>arraste o dedo no meio da tela</b> pra mirar (botões ficam pequenos no canto direito)<br>O <b>tiro é automático</b>: mirou no inimigo dentro do alcance, atira sozinho!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br>Barra de baixo troca de arma · <b>3 granadas</b> · <b>1 smoke</b> · <b>seringa</b> no canto enche a vida (1 por partida).<br>Ao renascer e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Bastão</b> bate forte de perto · <b>☠</b> cheio = fúria com dano dobrado.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim."
+ :"<b>WASD</b> anda · <b>mouse</b> mira (clique na tela pra travar)<br>O <b>tiro é automático</b>: mirou no inimigo dentro do alcance, atira sozinho!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br><b>1–5</b> armas · <b>botão direito</b> mira · <b>Espaço</b> pula · <b>Shift</b> corre<br><b>G</b> granada (3) · <b>H</b> smoke (1) · <b>F</b> injeção vida toda (1) · <b>Esc</b> pausa<br>Ao renascer e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim.";
 
 /* ============ ÁUDIO (sintetizado) ============ */
 var AC=null,soundOn=true;
@@ -2109,6 +2531,7 @@ var SFX={
  inject:function(){tone(440,880,.25,"sine",.12);setTimeout(function(){tone(880,1320,.3,"sine",.12);},180);},
  fury:function(){tone(196,392,.3,"sawtooth",.14);setTimeout(function(){tone(392,784,.35,"sawtooth",.14);},160);},
  ui:function(){tone(800,1000,.06,"sine",.08);},
+ shield:function(){tone(740,1180,.16,"sine",.10);setTimeout(function(){tone(1180,1560,.14,"sine",.08);},90);},
  win:function(){[523,659,784,1046].forEach(function(f,i){setTimeout(function(){tone(f,f,.22,"square",.12);},i*150);});},
  lose:function(){[440,349,293,220].forEach(function(f,i){setTimeout(function(){tone(f,f,.25,"square",.11);},i*170);});}
 };
@@ -3817,6 +4240,78 @@ function creditDamage(attacker,victim,dmg){
  var real=Math.max(0,Math.min(dmg,restava));
  attacker.dmg=(attacker.dmg||0)+Math.round(real);
 }
+
+/* ============ DOMO DE INVENCIBILIDADE (1.12.8) ============
+   Ao renascer e no início da partida/round, todo lutador (jogador,
+   bots e amigos online) ganha 3 segundos de domo: bola branca meio
+   transparente com brilho em volta do personagem. Dentro do domo
+   não atira (nem granada, nem bastão) e não toma dano de nada;
+   pode andar, usar smoke, injeção e fúria. O tempo restante vai no
+   snapshot (campo sh), então anfitrião e convidado veem o domo nos
+   outros pelo mesmo tempo. */
+var SHIELD_TIME=3;
+function shielded(ent){return !!(ent&&ent.alive&&ent.shieldT>0);}
+function giveShield(ent){if(ent)ent.shieldT=SHIELD_TIME;}
+function shieldBlockFx(ent,attacker){
+ if(attacker===G.player&&ent)
+  burst(ent.pos.x,1.35+(ent.y||0),ent.pos.z,10,0xffffff,2.2,1.2,.4);
+}
+var shieldShellGeo=new THREE.SphereGeometry(1.18,24,16);
+var shieldWireGeo=new THREE.SphereGeometry(1.21,12,8);
+var shieldRingGeo=new THREE.TorusGeometry(1.04,.035,8,42);
+function makeShieldDome(){
+ var grp=new THREE.Group();
+ var shell=new THREE.Mesh(shieldShellGeo,new THREE.MeshBasicMaterial({
+  color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
+ var wire=new THREE.Mesh(shieldWireGeo,new THREE.MeshBasicMaterial({
+  color:0xffffff,transparent:true,opacity:0,depthWrite:false,wireframe:true}));
+ var ring=new THREE.Mesh(shieldRingGeo,new THREE.MeshBasicMaterial({
+  color:0xffffff,transparent:true,opacity:0,depthWrite:false}));
+ ring.rotation.x=Math.PI/2;ring.position.y=-1.04;
+ shell.renderOrder=6;wire.renderOrder=7;ring.renderOrder=7;
+ grp.add(shell);grp.add(wire);grp.add(ring);
+ grp.visible=false;scene.add(grp);
+ return {group:grp,shell:shell,wire:wire,ring:ring};
+}
+function updateShieldDome(ent,isSelf,dt){
+ if(!ent)return;
+ var on=G.state==="playing"&&shielded(ent)&&ent.active!==false&&
+  !(ent.isRemote&&isHost()&&!ent.inMatch);
+ if(!on){if(ent._dome)ent._dome.group.visible=false;return;}
+ if(!ent._dome){ent._dome=makeShieldDome();ent._domePhase=rand(0,6.28);}
+ var d=ent._dome,t=G.elapsed,ph=ent._domePhase||0;
+ var fade=Math.min(1,ent.shieldT/.45); /* some suave no fim */
+ d.group.visible=true;
+ d.group.position.set(ent.pos.x,1.16+(ent.y||0),ent.pos.z);
+ d.group.scale.setScalar(1+Math.sin(t*6+ph)*.03); /* pulso de aura */
+ d.wire.rotation.y=t*1.5+ph;
+ d.wire.rotation.x=Math.sin(t*1.1+ph)*.18;
+ /* de dentro (1ª pessoa) o domo é um véu leve; nos outros, bola visível */
+ d.shell.material.opacity=(isSelf?.07:.17)*fade;
+ d.wire.material.opacity=(isSelf?.10:.30)*fade;
+ d.ring.material.opacity=(.55+.3*Math.sin(t*7+ph))*fade;
+ if(dt&&Math.random()<dt*7){ /* faíscas brancas subindo pelo domo */
+  var a=rand(0,Math.PI*2);
+  burst(ent.pos.x+Math.cos(a)*1.05,.25+(ent.y||0),ent.pos.z+Math.sin(a)*1.05,
+   1,0xffffff,.25,1.7,.55);
+ }
+}
+function tickShields(dt){
+ if(G.player.shieldT>0)G.player.shieldT=Math.max(0,G.player.shieldT-dt);
+ bots.forEach(function(b){if(b.shieldT>0)b.shieldT=Math.max(0,b.shieldT-dt);});
+ remoteList().forEach(function(r){if(r.shieldT>0)r.shieldT=Math.max(0,r.shieldT-dt);});
+}
+function updateShieldVisuals(dt){
+ updateShieldDome(G.player,true,dt);
+ bots.forEach(function(b){updateShieldDome(b,false,dt);});
+ remoteList().forEach(function(r){updateShieldDome(r,false,dt);});
+ var hud=$("shieldHud");
+ if(G.state==="playing"&&shielded(G.player)){
+  var txt="🛡️ INVENCÍVEL · "+Math.ceil(G.player.shieldT)+"s — sem atirar";
+  if(hud.textContent!==txt)hud.textContent=txt;
+  hud.classList.add("on");
+ }else hud.classList.remove("on");
+}
 /* classificação geral da partida: todos os lutadores, por kills
    (desempate pelo dano causado) */
 function rankingEntries(){
@@ -4224,13 +4719,14 @@ function damageBot(b,dmg,attacker,head,weaponLabel,countHit){
  if(!b.alive||!b.active)return;
  if(isOnline()&&G.round.phase!=="playing")return; /* round acabou: ninguém mais apanha */
  if(isQuad()&&attacker&&attacker.team===b.team)return; /* sem dano no próprio time */
+ if(shielded(b)||shielded(attacker)){shieldBlockFx(b,attacker);return;}
  creditDamage(attacker,b,dmg);
  b.hp-=applyArmor(b,dmg);b.flashT=.12;
  burst(b.pos.x,1.4+b.y,b.pos.z,head?14:8,head?0xffd60a:0xff8fa3,2.6,1.6,.45);
  if(attacker===G.player){if(countHit!==false)G.player.hits++;hitmarker(head);SFX.hit(head);
   if(head&&countHit!==false){G.player.headshots++;missionProgress("head",1);}}
   if(b.hp<=0){
-   b.hp=0;b.armor=0;b.alive=false;b.deaths=(b.deaths||0)+1;
+   b.hp=0;b.armor=0;b.alive=false;b.shieldT=0;b.deaths=(b.deaths||0)+1;
    b.respawnT=isOnline()?0:3; /* online: só volta no próximo round */
    b.mesh.group.visible=false;b.tag.style.display="none";
   burst(b.pos.x,1.2+b.y,b.pos.z,34,b.color,4.5,3.4,.8);
@@ -4250,6 +4746,7 @@ function damageRemote(r,dmg,attacker,head,weaponLabel){
  if(isQuad()){
   if(attacker&&attacker.team===r.team)return; /* sem dano no próprio time */
  }else if(isOnline()&&attacker&&(attacker===G.player||attacker.isRemote))return;
+ if(shielded(r)||shielded(attacker)){shieldBlockFx(r,attacker);return;}
  creditDamage(attacker,r,dmg);
  r.hp-=applyArmor(r,dmg);r.flashT=.12;
  burst(r.pos.x,1.4+r.y,r.pos.z,head?14:8,head?0xffd60a:0xff8fa3,2.6,1.6,.45);
@@ -4259,7 +4756,7 @@ function damageRemote(r,dmg,attacker,head,weaponLabel){
    /* MODO ROUNDS: morreu, morreu — sem caído, sem reviver e sem
       renascer neste round. Ele assiste o companheiro vivo e só
       volta quando o próximo round começar. */
-   r.hp=0;r.armor=0;r.alive=false;r.deaths++;
+   r.hp=0;r.armor=0;r.alive=false;r.shieldT=0;r.deaths++;
    r.downed=false;r.downT=0;r.reviveT=0;r.respawnT=0;
    r.mesh.group.visible=false;r.tag.style.display="none";
   burst(r.pos.x,1.2+r.y,r.pos.z,34,r.color,4.5,3.4,.8);
@@ -4282,13 +4779,14 @@ function damagePlayer(dmg,attacker){
  if(isQuad()){
   if(attacker&&attacker.team===p.team)return; /* sem dano no próprio time */
  }else if(isOnline()&&attacker&&attacker.isRemote)return; /* sem dano entre companheiros */
+ if(shielded(p)||shielded(attacker))return; /* domo: não toma dano */
  creditDamage(attacker,p,dmg);
  p.hp-=applyArmor(p,dmg);p.lastHurt=G.elapsed;G.shake=Math.min(.5,G.shake+.16);
  var v=$("dmgVin");v.style.transition="none";v.style.opacity="1";
  requestAnimationFrame(function(){v.style.transition="opacity .55s";v.style.opacity="0";});
  SFX.hurt();
   if(p.hp<=0){
-   p.hp=0;p.armor=0;p.alive=false;p.deaths++;G.ads=false;$("scope").className="hud";
+   p.hp=0;p.armor=0;p.alive=false;p.shieldT=0;p.deaths++;G.ads=false;$("scope").className="hud";
    $("rangeWarn").className="hud";$("cross").classList.remove("lock");
    p.downed=false;p.downT=0;p.reviveT=0;
    creditKill(attacker,isOnline()?p.name:"VOCÊ",false,"▸");
@@ -4320,6 +4818,7 @@ function findAimTarget(){
  var best=null;
  function consider(ent,kind,id){
   if(!ent.alive)return;
+  if(shielded(ent))return; /* domo: a mira não trava em quem está invencível */
   if(kind==="bot"&&!ent.active)return;
   var center=new THREE.Vector3(ent.pos.x,1.35+ent.y,ent.pos.z);
   var to=new THREE.Vector3().subVectors(center,origin);
@@ -4360,6 +4859,7 @@ function applyLocalHit(ent,kind,id,dmg,head,label){
 function furyMul(){return G.player.furyT>0?2:1;}
 function playerShoot(target){
  var p=G.player,w=WEAPONS[G.weapon];
+ if(shielded(p))return; /* no domo não atira */
  if(w.melee){meleeSwing(target);return;}
  if(G.reloading>0||G.swapT>0||!p.alive)return;
  if(w.ammo<=0){SFX.dry();startReload();return;}
@@ -4429,7 +4929,7 @@ function playerShoot(target){
 }
 function meleeSwing(target){
  var p=G.player,w=WEAPONS[2];
- if(G.swapT>0||!p.alive)return;
+ if(G.swapT>0||!p.alive||shielded(p))return; /* no domo não bate */
  p.shots++;p.swingT=.32;G.recoil=Math.min(.09,G.recoil+w.kick);
  var hitEnt=null,hitKind=null,hitId=null,hitDist=Infinity;
  function consider(ent,kind,id){
@@ -4484,6 +4984,7 @@ function throwProjectile(kind){
  var p=G.player;
  if(!p.alive)return;
  if(isOnline()&&G.round.phase!=="playing")return; /* round acabou */
+ if(kind==="gren"&&shielded(p)){weaponToast("🛡️ No domo você não atira — espera acabar!");return;}
  if(kind==="gren"&&p.grenades<=0){SFX.dry();weaponToast("Sem granadas — eram 3 por partida");return;}
  if(kind==="smoke"&&p.smokes<=0){SFX.dry();weaponToast("Sem smoke — era 1 por partida");return;}
  if(kind==="gren")p.grenades--;else p.smokes--;
@@ -4573,6 +5074,8 @@ function botPickTarget(b){
  b.target.set(wp[0]+rand(-3,3),0,wp[1]+rand(-3,3));
 }
 function botShootAt(b,targetPos,victimKind,victimEnt){
+ if(shielded(b))return; /* no domo o bot não atira */
+ if(victimKind==="player"?shielded(G.player):shielded(victimEnt))return;
  var from=botEye(b);from.y-=.15;
  var dist=from.distanceTo(targetPos);
  SFX.botShot(dist);
@@ -4608,10 +5111,10 @@ function updateBot(b,dt){
  b.flashT=Math.max(0,b.flashT-dt);
  var eye=botEye(b);
  var distP=b.pos.distanceTo(p.pos);
- var seesPlayer=p.alive&&distP<40&&(!isQuad()||b.team!==p.team)&&hasLOS(eye,eyePos());
+ var seesPlayer=p.alive&&!shielded(p)&&distP<40&&(!isQuad()||b.team!==p.team)&&hasLOS(eye,eyePos());
  /* humano mais perto na mira: anfitrião ou convidado, sem preferência */
  var humanKind=seesPlayer?"player":null,humanEnt=seesPlayer?p:null,humanDist=seesPlayer?distP:Infinity;
- remoteList().forEach(function(r){if(!r.alive||!r.inMatch)return;
+ remoteList().forEach(function(r){if(!r.alive||!r.inMatch||shielded(r))return;
    if(isQuad()&&r.team===b.team)return; /* companheiro de time */
    var d=b.pos.distanceTo(r.pos);
    if(d<40&&d<humanDist&&hasLOS(eye,new THREE.Vector3(r.pos.x,1.62+r.y,r.pos.z))){
@@ -4622,7 +5125,7 @@ function updateBot(b,dt){
  /* online clássico os bots são o time inimigo: não brigam entre si.
     Solo clássico e 4 TIMES: bot briga com bot de outro time. */
  if(!isOnline()||isQuad())bots.forEach(function(o){
-  if(o!==b&&o.alive&&o.active&&(!isQuad()||o.team!==b.team)){
+  if(o!==b&&o.alive&&o.active&&!shielded(o)&&(!isQuad()||o.team!==b.team)){
    var d=b.pos.distanceTo(o.pos);
    if(d<foeDist+(isQuad()?14:0)&&hasLOS(eye,botEye(o))){foe=o;foeDist=d;}}});
  /* 4 TIMES: inimigo bem mais perto (mesmo sendo bot) vira o alvo */
@@ -4656,7 +5159,8 @@ function updateBot(b,dt){
   if(navC!==tp)moveTarget=new THREE.Vector3(navC.x,0,navC.z);
   /* atirar em rajadas */
   b.shootT-=dt;
-  if(b.shootT<=0&&Math.abs(dy)<.5){
+  if(shielded(b))b.shootT=Math.max(b.shootT,.3); /* espera o domo acabar pra atirar */
+  if(b.shootT<=0&&Math.abs(dy)<.5&&!shielded(b)){
    if(b.burstLeft<=0){b.burstLeft=3+Math.floor(Math.random()*3);b.shootT=diff.botReact*rand(.8,1.3);}
    else{
     b.burstLeft--;b.shootT=.17;
@@ -4731,7 +5235,7 @@ function respawnRemote(r){
  }
  r.targetPos.copy(r.pos);r.y=0;r.hp=100;r.armor=ARMOR_MAX;r.alive=true;r.respawnT=0;
  r.downed=false;r.downT=0;r.reviveT=0;r.revivePct=0;r.mesh.group.rotation.x=0;
- r.mesh.group.visible=true;
+ r.mesh.group.visible=true;giveShield(r);
  burst(r.pos.x,1.2,r.pos.z,16,isQuad()?TEAMS[r.team].color:r.color,2.6,2.6,.6);
  forceSnapshot();
 }
@@ -4746,7 +5250,7 @@ function respawnBot(b){
  }
  b.targetPos.copy(b.pos);b.targetYaw=b.yaw;
  b.hp=100;b.armor=ARMOR_MAX;b.alive=true;b.y=0;b.vy=0;b.shootT=rand(.8,1.6);
- b.mesh.group.visible=true;botPickTarget(b);
+ b.mesh.group.visible=true;giveShield(b);botPickTarget(b);
  burst(b.pos.x,1.2,b.pos.z,16,isQuad()&&b.team>=0?TEAMS[b.team].color:b.color,2.6,2.6,.6);
 }
 function respawnPlayer(){
@@ -4757,7 +5261,9 @@ function respawnPlayer(){
  p.downed=false;p.downT=0;p.reviveT=0;
  p.yaw=Math.atan2(-s[0],-s[1])+Math.PI;
  $("respawn").className="hud";
+ giveShield(p);SFX.shield(); /* domo de invencibilidade ao renascer */
  burst(p.pos.x,1.2,p.pos.z,20,isQuad()?TEAMS[p.team].color:0xffd60a,2.6,2.6,.6);
+ burst(p.pos.x,1.2,p.pos.z,16,0xffffff,2.2,2.8,.7);
  updateHUD();
 }
 
@@ -4806,6 +5312,7 @@ function resetMatch(){
  p.kills=0;p.deaths=0;p.dmg=0;p.headshots=0;p.shots=0;p.hits=0;p.crouch=false;
  p.grenades=3;p.smokes=1;p.injection=1;p.furyCharge=0;p.furyT=0;p.swingT=0;
  p.downed=false;p.downT=0;p.reviveT=0;p.respawnT=0;
+ giveShield(p); /* domo de invencibilidade no início da partida */
  /* online é por rounds: placar zerado, round 1, todo mundo vivo */
  G.round={num:1,wins:{},phase:"playing",overT:0,winner:null,deadFill:{}};
  G._missionWinCounted=false;G._missionOnlineCounted=false;
@@ -4823,6 +5330,7 @@ function resetMatch(){
  bots.forEach(function(b){
   b.kills=0;b.deaths=0;b.dmg=0;b.hp=100;b.armor=ARMOR_MAX;b.alive=true;b.y=0;b.vy=0;
   b.respawnT=0;b.tag.style.display="none";b.mesh.group.rotation.x=0;
+  giveShield(b); /* domo no início da partida */
  });
  if(isQuad()&&!isGuest()){
   assignQuadBots();
@@ -4847,7 +5355,7 @@ function resetMatch(){
   r.kills=0;r.deaths=0;r.dmg=0;
   if(NET.started&&!r.inMatch){
    /* aguardando a próxima: fica fora da arena, só no lobby */
-   r.alive=false;r.downed=false;r.mesh.group.visible=false;r.tag.style.display="none";return;
+   r.alive=false;r.downed=false;r.shieldT=0;r.mesh.group.visible=false;r.tag.style.display="none";return;
   }
   if(isQuad()){
    var bs2=teamBasePos(r.team,r.slot||0);
@@ -4860,9 +5368,10 @@ function resetMatch(){
   r.targetPos.copy(r.pos);
   r.y=0;r.hp=100;r.armor=ARMOR_MAX;r.alive=true;r.respawnT=0;
   r.downed=false;r.downT=0;r.reviveT=0;r.revivePct=0;r.mesh.group.rotation.x=0;
-  r.injectionUsed=false;r.mesh.group.visible=true;
+  r.injectionUsed=false;r.mesh.group.visible=true;giveShield(r);
  });
  grenades.forEach(function(gr){gr.active=false;gr.mesh.visible=false;});
+ if(isGuest())remoteList().forEach(function(r){giveShield(r);});
  refreshAllLooks();
  hudCache={};updateHUD();
 }
@@ -4974,7 +5483,7 @@ function startNextRound(){
   p.pos.set(bs[0],0,bs[1]);p.yaw=Math.atan2(-bs[0],-bs[1])+Math.PI;
  }else{p.pos.set(0,0,34);p.yaw=0;}
  p.pitch=0;p.y=0;p.vy=0;p.hp=100;p.armor=ARMOR_MAX;p.alive=true;p.crouch=false;
- p.downed=false;p.downT=0;p.reviveT=0;p.respawnT=0;p.furyT=0;p.swingT=0;
+ p.downed=false;p.downT=0;p.reviveT=0;p.respawnT=0;p.furyT=0;p.swingT=0;giveShield(p);
  G.ads=false;G.firing=false;G.reloading=0;G.aimTarget=null;
  WEAPONS.forEach(function(w){w.ammo=w.mag;}); /* munição volta; granada/smoke/injeção são da partida */
  smokeClouds.forEach(function(sc){scene.remove(sc.group);});
@@ -4994,7 +5503,7 @@ function startNextRound(){
   r.targetPos.copy(r.pos);r.targetYaw=r.yaw;r.y=0;
   r.hp=100;r.armor=ARMOR_MAX;r.alive=true;r.respawnT=0;
   r.downed=false;r.downT=0;r.reviveT=0;r.revivePct=0;
-  r.mesh.group.rotation.x=0;r.mesh.group.visible=true;r.tag.style.display="none";
+  r.mesh.group.rotation.x=0;r.mesh.group.visible=true;r.tag.style.display="none";giveShield(r);
   burst(r.pos.x,1.2,r.pos.z,14,isQuad()?TEAMS[r.team].color:r.color,2.4,2.4,.5);
  });
  bots.forEach(function(b,i){
@@ -5008,7 +5517,7 @@ function startNextRound(){
   }
   b.targetPos.copy(b.pos);b.targetYaw=b.yaw;b.y=0;b.vy=0;
   b.hp=100;b.armor=ARMOR_MAX;b.alive=true;b.respawnT=0;b.shootT=rand(.8,1.6);
-  b.mesh.group.rotation.x=0;b.mesh.group.visible=true;botPickTarget(b);
+  b.mesh.group.rotation.x=0;b.mesh.group.visible=true;giveShield(b);botPickTarget(b);
   burst(b.pos.x,1.2,b.pos.z,14,isQuad()&&b.team>=0?TEAMS[b.team].color:b.color,2.4,2.4,.5);
  });
  burst(p.pos.x,1.2,p.pos.z,20,isQuad()?TEAMS[p.team].color:0xffd60a,2.6,2.6,.6);
@@ -5188,6 +5697,7 @@ function toggleADS(on){
 var lastFireAt=0;
 function tryFire(target){
  if(G.state!=="playing")return;
+ if(shielded(G.player))return; /* no domo não atira */
  if(isOnline()&&G.round.phase!=="playing")return; /* round acabou: sem tiro */
  var now=performance.now()/1000,w=WEAPONS[G.weapon];
  if(now-lastFireAt<w.rate)return;
@@ -7508,7 +8018,7 @@ function adjustBotFill(){
      var bsF=teamBasePos(t,free.slot);
      free.pos.set(bsF[0],0,bsF[1]);free.targetPos.copy(free.pos);
      free.yaw=Math.atan2(-bsF[0],-bsF[1]);free.targetYaw=free.yaw;
-     free.hp=0;free.armor=0;free.alive=false;free.respawnT=0;
+     free.hp=0;free.armor=0;free.alive=false;free.shieldT=0;free.respawnT=0;
      free.mesh.group.visible=false;free.tag.style.display="none";
     }
     else if(NET.started&&G.state==="playing")respawnBot(free);
@@ -7614,6 +8124,7 @@ function hostMessage(topic,msg){
  }
  else if(msg.t==="hit"){
   if(!NET.started||G.state!=="playing"||!guest.alive||!guest.inMatch)return;
+  if(shielded(guest))return; /* no domo o convidado não atira */
   var nowH=Date.now();
   if(nowH-guest.lastHitAt<55)return;
   guest.lastHitAt=nowH;
@@ -7644,6 +8155,7 @@ function hostMessage(topic,msg){
  else if(msg.t==="throw"){
   if(!NET.started||!guest.alive||!guest.inMatch)return;
   var kind=msg.kind==="smoke"?"smoke":"gren";
+  if(kind==="gren"&&shielded(guest))return; /* no domo não joga granada */
   var pos=new THREE.Vector3(clamp(+msg.pos[0]||0,-50,50),clamp(+msg.pos[1]||1,0,6),clamp(+msg.pos[2]||0,-50,50));
   var vel=new THREE.Vector3(+msg.vel[0]||0,+msg.vel[1]||0,+msg.vel[2]||0);
   if(vel.length()>26)vel.setLength(26);
@@ -7680,7 +8192,8 @@ function snapshotMsg(){
    yaw:+G.player.yaw.toFixed(3),hp:Math.max(0,Math.round(G.player.hp)),ar:Math.max(0,Math.round(armorOf(G.player))),
    alive:G.player.alive,kills:G.player.kills,deaths:G.player.deaths,
    down:!!G.player.downed,rp:+clamp((G.player.reviveT||0)/3,0,1).toFixed(2),
-   rt:+Math.max(0,G.player.downed?G.player.downT:G.player.respawnT).toFixed(1),w:G.weapon}];
+   rt:+Math.max(0,G.player.downed?G.player.downT:G.player.respawnT).toFixed(1),
+   sh:+clamp(G.player.shieldT||0,0,SHIELD_TIME).toFixed(2),w:G.weapon}];
  participantRemotes().forEach(function(r){
   players.push({id:r.id,name:r.name,ci:r.colorIdx,pet:r.pet?1:0,
    team:validTeam(r.team),dmg:Math.round(r.dmg||0),
@@ -7689,7 +8202,8 @@ function snapshotMsg(){
    yaw:+r.yaw.toFixed(3),hp:Math.max(0,Math.round(r.hp)),ar:Math.max(0,Math.round(armorOf(r))),
    alive:r.alive,kills:r.kills,deaths:r.deaths,
    down:!!r.downed,rp:+clamp((r.reviveT||0)/3,0,1).toFixed(2),
-   rt:+Math.max(0,r.downed?r.downT:r.respawnT).toFixed(1),w:r.weapon});
+   rt:+Math.max(0,r.downed?r.downT:r.respawnT).toFixed(1),
+   sh:+clamp(r.shieldT||0,0,SHIELD_TIME).toFixed(2),w:r.weapon});
  });
  return {t:"snap",mid:NET.matchId,map:NET.map,gm:NET.gameMode,qt:NET.quadTeams,
   time:+Math.max(0,G.timeLeft).toFixed(1),
@@ -7700,7 +8214,8 @@ function snapshotMsg(){
    x:+b.pos.x.toFixed(2),y:+b.y.toFixed(2),z:+b.pos.z.toFixed(2),
    yaw:+b.yaw.toFixed(3),hp:Math.max(0,Math.round(b.hp)),ar:Math.max(0,Math.round(armorOf(b))),
    team:b.team,dmg:Math.round(b.dmg||0),deaths:b.deaths||0,
-   alive:b.alive,active:b.active,kills:b.kills};})};
+   alive:b.alive,active:b.active,
+   sh:+clamp(b.shieldT||0,0,SHIELD_TIME).toFixed(2),kills:b.kills};})};
 }
 function forceSnapshot(){
  if(isHost()&&NET.started){transmit(snapshotMsg());NET.lastSnapSentAt=Date.now();}
@@ -7995,6 +8510,9 @@ function applySnapshot(msg){
    WEAPONS.forEach(function(w){w.ammo=w.mag;});
    G.player.furyT=0;G.ads=false;G.firing=false;G.reloading=0;
    G.specYaw=null;G.specPitch=null;$("specBar").className="hud";
+   giveShield(G.player); /* domo do round novo; o snapshot confirma o tempo */
+   bots.forEach(function(b){if(b.active)giveShield(b);});
+   remoteList().forEach(function(r){if(r.inMatch)giveShield(r);});
    roundBanner=["🥊 ROUND "+G.round.num+" — VALENDO!",
     roundScoreText()+" · primeiro a "+ROUND_GOAL+" rounds vence · morreu, só volta no próximo!"];
   }else if(!justStarted&&prevPhase!=="over"&&G.round.phase==="over"){
@@ -8016,7 +8534,7 @@ function applySnapshot(msg){
     burst(p.pos.x,1.2,p.pos.z,20,0xffd60a,2.6,2.6,.6);
    }else if(!pl.alive&&wasAlive){
     /* morreu, morreu: assiste o companheiro vivo até o round acabar */
-    p.alive=false;p.hp=0;p.armor=0;G.ads=false;G.firing=false;
+    p.alive=false;p.hp=0;p.armor=0;p.shieldT=0;G.ads=false;G.firing=false;
     G.specYaw=null;G.specPitch=null;
     $("scope").className="hud";$("cross").style.display="none";
     $("rangeWarn").className="hud";$("cross").classList.remove("lock");
@@ -8035,6 +8553,7 @@ function applySnapshot(msg){
     }else if(pl.hp>p.hp)p.hp=pl.hp;
    }
    if(typeof pl.ar==="number")p.armor=clamp(pl.ar,0,ARMOR_MAX);
+   if(typeof pl.sh==="number")p.shieldT=clamp(pl.sh,0,SHIELD_TIME);
    NET.selfRespawnT=0;
    p.downed=false;p.reviveT=0;
    p.kills=pl.kills|0;p.deaths=pl.deaths|0;
@@ -8061,7 +8580,8 @@ function applySnapshot(msg){
    r.hp=pl.hp;r.alive=!!pl.alive;r.kills=pl.kills|0;r.deaths=pl.deaths|0;
    r.pet=pl.pet?1:0;
   if(typeof pl.ar==="number")r.armor=clamp(pl.ar,0,ARMOR_MAX);
-  if(!r.alive)r.armor=0;
+  if(typeof pl.sh==="number")r.shieldT=clamp(pl.sh,0,SHIELD_TIME);
+  if(!r.alive){r.armor=0;r.shieldT=0;}
   r.downed=false;r.revivePct=0;r.reviveT=0;
   r.respawnT=0;r.weapon=pl.w|0;
   r.mesh.group.visible=r.alive;
@@ -8073,7 +8593,8 @@ function applySnapshot(msg){
   if((bs.hp<b.hp||(typeof bs.ar==="number"&&bs.ar<armorOf(b)))&&b.alive)b.flashT=.12;
   b.active=!!bs.active;b.alive=!!bs.alive;b.hp=bs.hp;b.kills=bs.kills|0;
   if(typeof bs.ar==="number")b.armor=clamp(bs.ar,0,ARMOR_MAX);
-  if(!b.alive)b.armor=0;
+  if(typeof bs.sh==="number")b.shieldT=clamp(bs.sh,0,SHIELD_TIME);
+  if(!b.alive){b.armor=0;b.shieldT=0;}
   b.team=(typeof bs.team==="undefined")?-1:(bs.team<0?-1:validTeam(bs.team));
   b.dmg=Math.max(0,Math.round(+bs.dmg||0));b.deaths=bs.deaths|0;
   if(b.active)refreshEntLook(b);
@@ -8610,11 +9131,24 @@ function renderPRCap(w,h){
  return Math.max(MIN_RENDER_PR,
   Math.min(MAX_RENDER_PR,Math.max(dpr,1.25),byPixels));
 }
+var uiScale=1;
 function layout(){
  rotated=isTouch&&window.innerHeight>window.innerWidth;
  stage.classList.toggle("rot",rotated);
  var w=rotated?window.innerHeight:window.innerWidth;
  var h=rotated?window.innerWidth:window.innerHeight;
+ /* escala automática da interface conforme a tela (largura/altura
+    lógicas, já girada pra paisagem; o DPI já está embutido no
+    tamanho CSS, então celular com tela menor ou "tamanho de
+    exibição" grande recebe interface proporcional, sem ficar
+    gigante nem cortada). Referência: 840x390 = escala 1.
+    Ex.: 640x360 -> 0,76 · 780x360 -> 0,92 · 844x390 -> 1,00 ·
+    915x412 -> 1,06 · tablet/desktop -> teto 1,12. */
+ var nextUi=Math.round(clamp(Math.min(w/840,h/390),.68,1.12)*100)/100;
+ if(Math.abs(nextUi-uiScale)>.004){
+  uiScale=nextUi;
+  document.documentElement.style.setProperty("--ui",String(uiScale));
+ }
  var cap=renderPRCap(w,h);
  if(renderPR>cap)renderPR=cap;
  renderer.setPixelRatio(renderPR);
@@ -8742,6 +9276,7 @@ function step(dt){
  }
  if(muzzleFlash.visible&&Math.random()<.75)muzzleFlash.visible=false;
  netTick(dt);
+ updateShieldVisuals(dt);
 
  if(G.state==="menu"||G.state==="ended"||G.state==="intro"){
   G.elapsed+=dt;
@@ -8809,6 +9344,7 @@ function step(dt){
  hideSlotStage();
  gunGroup.visible=p.alive&&!(G.ads&&G.weapon===3);
  G.elapsed+=dt;
+ tickShields(dt);
  G.timeLeft-=dt;
  if(isGuest())G.timeLeft=Math.max(0,G.timeLeft); /* relógio oficial é o do anfitrião */
  else if(G.timeLeft<=0){

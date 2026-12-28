@@ -1,7 +1,7 @@
 {
   "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/v1.9.0/arena-lago-azul-v5.apk",
-  "build": 20,
+  "build": 21,
   "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
-  "novidades": "Maisinho centralizado no totem, nick completo e botoes sem cortar.",
-  "versao": "1.12.7"
+  "novidades": "Domo de invencibilidade de 3s ao renascer e ajuste automatico de tamanho por celular.",
+  "versao": "1.12.8"
 }
