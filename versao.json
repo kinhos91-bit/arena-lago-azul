@@ -1,7 +1,7 @@
 {
   "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/v1.9.0/arena-lago-azul-v5.apk",
-  "build": 17,
+  "build": 18,
   "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
-  "novidades": "Resgate seu codigo na tela inicial: codigo do pet Ceifador, 1 resgate por aparelho.",
-  "versao": "1.12.4"
+  "novidades": "Resgate so na tela inicial, sem campo de codigo no inventario.",
+  "versao": "1.12.5"
 }

@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.12.4";
-var ALA_BUILD=17;
+var ALA_VERSAO="1.12.5";
+var ALA_BUILD=18;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -1449,10 +1449,10 @@ body.paused .ctl{display:none!important}
  padding:11px 26px;min-height:54px;box-shadow:0 6px 0 #075e50,0 12px 24px rgba(0,0,0,.45)}
 #btnInventory:active{transform:translateY(3px);box-shadow:0 3px 0 #075e50}
 #stage.rot #btnInventory{font-size:16px;padding:8px 18px;min-height:46px}
-/* ============ RESGATE DE CÓDIGO (1.12.4) ============
-   Botão no topo da tela inicial + tela de resgate pra todos os
-   jogadores, e campinho discreto de código admin em missões e
-   inventário. Os dois caminhos usam o mesmo sistema de códigos. */
+/* ============ RESGATE DE CÓDIGO (1.12.5) ============
+   Só pelo botão RESGATE SEU CÓDIGO no topo da tela inicial, que
+   abre a tela de resgate pra todos os jogadores. Sem campo de
+   código admin no inventário nem nas missões. */
 #btnRedeemHome{align-self:center;pointer-events:auto;cursor:pointer;
  border:3px solid #fff;background:linear-gradient(180deg,#b388ff,#7c3aed);
  color:#fff;font-family:inherit;font-weight:900;font-style:italic;
@@ -1476,30 +1476,9 @@ body.paused .ctl{display:none!important}
 .redeemStatus.ok{color:#7bf1a8}
 .redeemStatus.warn{color:#ffe14d}
 .redeemStatus.err{color:#ff8fa3}
-.adminCodeBox{margin:18px auto 4px;max-width:520px;padding:10px 12px;
- border:2px dashed rgba(255,255,255,.35);border-radius:14px;
- background:rgba(8,22,40,.55);text-align:center}
-.adminCodeLabel{font-size:12px;font-weight:900;letter-spacing:2px;
- opacity:.75;margin-bottom:8px;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.6)}
-.adminCodeRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.adminCodeInput{pointer-events:auto;width:min(230px,62vw);
- font-family:inherit;font-size:16px;font-weight:900;text-align:center;
- text-transform:uppercase;color:#10233a;background:#fff;
- border:3px solid rgba(255,255,255,.7);border-radius:11px;
- padding:9px 10px;min-height:46px;outline:none}
-.adminCodeInput:focus{border-color:#b388ff}
-.btnAdminCode{pointer-events:auto;cursor:pointer;border:2.5px solid #fff;
- background:linear-gradient(180deg,#b388ff,#7c3aed);color:#fff;
- font-family:inherit;font-weight:900;font-style:italic;font-size:15px;
- border-radius:11px;padding:9px 18px;min-height:46px;
- box-shadow:0 4px 0 #4c1d95}
-.btnAdminCode:active{transform:translateY(2px);box-shadow:0 2px 0 #4c1d95}
-.adminCodeBox .redeemStatus{font-size:14px;margin:8px auto 0;min-height:0}
-.adminCodeBox .redeemStatus:empty{display:none}
 .redeemRemaining{font-weight:900;font-size:15px;color:#ffe14d;margin-top:10px;
  text-shadow:1.5px 1.5px 0 rgba(0,0,0,.65);text-align:center}
 .redeemRemaining.none{color:#ff8fa3}
-.adminCodeBox .redeemRemaining{font-size:12.5px;margin-top:8px;opacity:.9}
 /* paisagem curta de verdade: tela em bloco rola sem cortar o topo
    (esta regra vem depois da .screen, então vale de verdade) */
 @media (max-height:430px){
@@ -1725,15 +1704,6 @@ body.paused .ctl{display:none!important}
     <div class="petCardBox" id="petCard"></div>
    </div>
    <div id="missionsLog"></div>
-   <div class="adminCodeBox">
-    <div class="adminCodeLabel">🔑 CÓDIGO ADMIN</div>
-    <div class="adminCodeRow">
-     <input class="adminCodeInput" id="adminCodeMissions" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="CÓDIGO ADMIN">
-     <button class="btnAdminCode" id="btnAdminMissions">APLICAR</button>
-    </div>
-    <div class="redeemRemaining" id="adminRemainingMissions"></div>
-    <div class="redeemStatus" id="adminStatusMissions" role="status"></div>
-   </div>
   </div>
   <div class="screenBackBar">
    <button class="backBtn" id="btnMissionsBack">← VOLTAR</button>
@@ -1745,15 +1715,6 @@ body.paused .ctl{display:none!important}
    <div class="missionsTitle">🎒 INVENTÁRIO</div>
    <div class="invHint">Seu pet fica aqui 👇 Toque nele pra ver o buff.</div>
    <div class="petCardBox" id="petCardInv"></div>
-   <div class="adminCodeBox">
-    <div class="adminCodeLabel">🔑 CÓDIGO ADMIN</div>
-    <div class="adminCodeRow">
-     <input class="adminCodeInput" id="adminCodeInv" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="CÓDIGO ADMIN">
-     <button class="btnAdminCode" id="btnAdminInv">APLICAR</button>
-    </div>
-    <div class="redeemRemaining" id="adminRemainingInv"></div>
-    <div class="redeemStatus" id="adminStatusInv" role="status"></div>
-   </div>
   </div>
   <div class="screenBackBar">
    <button class="backBtn" id="btnInventoryBack">← VOLTAR</button>
@@ -1883,14 +1844,14 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    A versão/build moram no script de atualização automática no
    <head> (ALA_VERSAO / ALA_BUILD); aqui só lemos de lá. Ao abrir, o
    jogo confere o versao.json fixo no GitHub neste formato:
-   {"versao":"1.12.4","build":17,"apk":"https://.../arena.apk",
+   {"versao":"1.12.5","build":18,"apk":"https://.../arena.apk",
     "html":"https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
     "novidades":"texto curto"}
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.12.4";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||17;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.12.5";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||18;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 window.addEventListener("error",function(e){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Erro: "+(e.message||e.type);}});
@@ -5832,7 +5793,7 @@ function updateRedeemRemaining(){
  var txt=r.remaining>0?
   ("🎟️ Resgates restantes neste aparelho: "+r.remaining+" de "+r.limit):
   "🎟️ Resgates restantes neste aparelho: 0 — código já resgatado aqui";
- ["redeemRemaining","adminRemainingMissions","adminRemainingInv"]
+ ["redeemRemaining"]
  .forEach(function(id){
   var el=$(id);if(!el)return;
   el.textContent=txt;
@@ -8195,14 +8156,6 @@ $("btnRedeemSubmit").addEventListener("click",function(){
  handleRedeem("redeemCode","redeemStatus");});
 $("redeemCode").addEventListener("keydown",function(e){
  if(e.key==="Enter")handleRedeem("redeemCode","redeemStatus");});
-$("btnAdminMissions").addEventListener("click",function(){
- handleRedeem("adminCodeMissions","adminStatusMissions");});
-$("adminCodeMissions").addEventListener("keydown",function(e){
- if(e.key==="Enter")handleRedeem("adminCodeMissions","adminStatusMissions");});
-$("btnAdminInv").addEventListener("click",function(){
- handleRedeem("adminCodeInv","adminStatusInv");});
-$("adminCodeInv").addEventListener("keydown",function(e){
- if(e.key==="Enter")handleRedeem("adminCodeInv","adminStatusInv");});
 $("btnMissionsBack").addEventListener("click",backToMenuOrLobby);
 $("btnInventoryBack").addEventListener("click",backToMenuOrLobby);
 $("btnInvMissions").addEventListener("click",function(){
