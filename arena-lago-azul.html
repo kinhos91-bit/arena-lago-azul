@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.14.0";
-var ALA_BUILD=24;
+var ALA_VERSAO="1.14.1";
+var ALA_BUILD=25;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -667,14 +667,14 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b1622;font
 #hpWrap.low #hpNum{color:#ff5964}
 #hpWrap.low #hpSegs i:not(.off){background:#ff5964}
 /* placar */
-#score{top:8px;left:50%;transform:translateX(-50%);text-align:center;background:rgba(10,20,32,.42);border-radius:12px;padding:3px 16px 5px;min-width:230px}
-#score .row{display:flex;justify-content:center;align-items:center;gap:14px;font-weight:900;font-style:italic}
-#score .side{font-size:30px;line-height:1;text-shadow:2px 2px 0 rgba(0,0,0,.5)}
+#score{top:6px;left:50%;transform:translateX(-50%);text-align:center;background:rgba(10,20,32,.40);border-radius:999px;padding:2px 10px 3px}
+#score .row{display:flex;justify-content:center;align-items:center;gap:9px;font-weight:900;font-style:italic}
+#score .side{font-size:17px;line-height:1;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.5)}
 #score .me{color:#4db2ff}
 #score .best{color:#ff4040}
 #score .mid{display:flex;flex-direction:column;align-items:center;line-height:1.05}
-#timer{font-size:19px;font-weight:900;text-shadow:2px 2px 0 rgba(0,0,0,.5)}
-#score .meta{font-size:12.5px;font-weight:900;letter-spacing:.6px;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.55);white-space:nowrap}
+#timer{font-size:14px;font-weight:900;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.5)}
+#score .meta{font-size:9px;font-weight:900;letter-spacing:.4px;text-shadow:1px 1px 0 rgba(0,0,0,.55);white-space:nowrap}
 
 /* ranking ao vivo: canto superior esquerdo, pequeno e translúcido */
 #rankBox{top:96px;left:12px;width:218px;background:rgba(10,20,32,.42);border:1.5px solid rgba(255,255,255,.28);border-radius:11px;padding:5px 8px 6px;z-index:6}
@@ -687,18 +687,21 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b1622;font
 #rankBox .rkName{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rankBox .rkK{flex:none;color:#fff}
 #rankBox .rkD{flex:none;font-size:10px;font-style:normal;font-weight:800;color:rgba(255,255,255,.85);text-align:right}
-/* placar dos 4 times no topo */
-#quadScore{display:none;justify-content:center;gap:6px}
-#score.quad{min-width:0;padding:4px 10px 5px}
-body.quadMode #stage #score{top:56px}
-body.quadMode #stage #rankBox{top:124px}
+/* placar dos 4 times no topo: bem compacto (1.14.1) — só a
+   bolinha da cor + o número de cada time e o tempo no meio,
+   sem nomes nem faixa larga, colado no topo no centro */
+#quadScore{display:none;justify-content:center;align-items:center;gap:7px}
+#score.quad{padding:2px 8px 3px}
+body.quadMode #stage #score{top:6px}
 #score.quad #scoreRow{display:none}
 #score.quad #quadScore{display:flex}
-.qsTeam{display:flex;flex-direction:column;align-items:center;line-height:1.05;border-radius:9px;padding:2px 9px 3px;border:2px solid transparent}
-.qsTeam .qsN{font-size:10px;font-weight:900;letter-spacing:.8px;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.65)}
-.qsTeam .qsV{font-size:24px;font-weight:900;font-style:italic;text-shadow:2px 2px 0 rgba(0,0,0,.55)}
+.qsTeam{display:flex;align-items:center;gap:3px;line-height:1;border-radius:999px;padding:1px 5px;border:1.5px solid transparent}
+.qsTeam .qsDot{flex:none;width:9px;height:9px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.55)}
+.qsTeam .qsV{font-size:16px;font-weight:900;font-style:italic;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.55)}
+.qsTeam .qsStar{font-size:9px;font-style:normal;color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.6)}
 .qsTeam.mine{border-color:#fff;background:rgba(255,255,255,.16)}
-.qsMid{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:0 2px}
+.qsMid{display:flex;align-items:center;justify-content:center;line-height:1;padding:0 1px}
+#timerQuad{font-size:14px;font-weight:900;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.5)}
 /* escolha de mapa (cor de time não se escolhe: é automática) */
 .modeRow{margin-bottom:10px}
 .modeRow .chip{padding:8px 20px}
@@ -726,7 +729,7 @@ body.quadMode #stage #rankBox{top:124px}
 @media (max-height:430px){
  #rankBox{top:90px;width:200px;padding:4px 7px 5px}
  #rankBox .rkRow{font-size:12px;line-height:1.4}
- .qsTeam .qsV{font-size:20px}
+ .qsTeam .qsV{font-size:15px}
  #endScreen .logo{font-size:34px}
  #endScreen .tagline{font-size:13px;margin:3px 0 5px}
  #endScreen .stats{margin:5px 0 7px}
@@ -886,7 +889,7 @@ body:not(.touch) .touchOnly{display:none!important}
 #reviveBar i{display:block;height:100%;width:0;background:#2ee66b;border-radius:5px}
 #shieldHud{left:50%;bottom:calc(118px*var(--ui,1) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);background:rgba(255,255,255,.88);color:#10233a;border:2.5px solid #fff;border-radius:999px;padding:calc(7px*var(--ui,1)) calc(18px*var(--ui,1));font-size:calc(16px*var(--ui,1));font-weight:900;font-style:italic;text-align:center;display:none;white-space:nowrap;box-shadow:0 0 18px rgba(255,255,255,.75),0 4px 14px rgba(0,0,0,.35);z-index:7}
 #shieldHud.on{display:block}
-#score .sideLab{font-size:10.5px;font-style:normal;letter-spacing:1px;display:block;text-align:center;line-height:1.1}
+#score .sideLab{font-size:8px;font-style:normal;letter-spacing:1px;display:block;text-align:center;line-height:1.1}
 #score .meLab{color:#7bf1a8}
 #score .bestLab{color:#ff8fa3}
 #pauseNote{display:none;font-weight:800;color:#ffd60a;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.6);margin-bottom:4px}
@@ -1656,19 +1659,20 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #stage #hpSegs{gap:calc(2px*var(--ui))}
 #stage #hpSegs i{width:calc(7px*var(--ui));height:calc(20px*var(--ui))}
 #stage #hpNum{font-size:calc(24px*var(--ui));min-width:calc(52px*var(--ui))}
-#stage #score{top:calc(8px*var(--ui));padding:calc(3px*var(--ui)) calc(16px*var(--ui)) calc(5px*var(--ui));min-width:calc(230px*var(--ui));border-radius:calc(12px*var(--ui))}
-#stage #score .row{gap:calc(14px*var(--ui))}
-#stage #score .side{font-size:calc(30px*var(--ui))}
-#stage #timer{font-size:calc(19px*var(--ui))}
-#stage #score .meta{font-size:calc(12.5px*var(--ui))}
-#stage #score .sideLab{font-size:calc(10.5px*var(--ui))}
-#stage #score.quad{min-width:0;padding:calc(4px*var(--ui)) calc(10px*var(--ui)) calc(5px*var(--ui))}
-body.quadMode #stage #score{top:calc(56px*var(--ui))}
-body.quadMode #stage #rankBox{top:calc(124px*var(--ui))}
-#stage #quadScore{gap:calc(6px*var(--ui))}
-#stage .qsTeam{padding:calc(2px*var(--ui)) calc(9px*var(--ui)) calc(3px*var(--ui));border-radius:calc(9px*var(--ui))}
-#stage .qsTeam .qsN{font-size:calc(10px*var(--ui))}
-#stage .qsTeam .qsV{font-size:calc(24px*var(--ui))}
+#stage #score{top:calc(6px*var(--ui));padding:calc(2px*var(--ui)) calc(10px*var(--ui)) calc(3px*var(--ui))}
+#stage #score .row{gap:calc(9px*var(--ui))}
+#stage #score .side{font-size:calc(17px*var(--ui))}
+#stage #timer{font-size:calc(14px*var(--ui))}
+#stage #score .meta{font-size:calc(9px*var(--ui))}
+#stage #score .sideLab{font-size:calc(8px*var(--ui))}
+#stage #score.quad{padding:calc(2px*var(--ui)) calc(8px*var(--ui)) calc(3px*var(--ui))}
+body.quadMode #stage #score{top:calc(6px*var(--ui))}
+#stage #quadScore{gap:calc(7px*var(--ui))}
+#stage .qsTeam{gap:calc(3px*var(--ui));padding:calc(1px*var(--ui)) calc(5px*var(--ui))}
+#stage .qsTeam .qsDot{width:calc(9px*var(--ui));height:calc(9px*var(--ui))}
+#stage .qsTeam .qsV{font-size:calc(16px*var(--ui))}
+#stage .qsTeam .qsStar{font-size:calc(9px*var(--ui))}
+#stage #timerQuad{font-size:calc(14px*var(--ui))}
 #stage #rankBox{top:calc(96px*var(--ui));left:calc(12px*var(--ui));width:calc(218px*var(--ui));padding:calc(5px*var(--ui)) calc(8px*var(--ui)) calc(6px*var(--ui));border-radius:calc(11px*var(--ui))}
 #stage #rankBox .rkTitle{font-size:calc(11px*var(--ui))}
 #stage #rankBox .rkRow{font-size:calc(13px*var(--ui));gap:calc(5px*var(--ui));padding:0 calc(4px*var(--ui))}
@@ -2442,8 +2446,8 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.14.0";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||24;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.14.1";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||25;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 /* ============ SERVIDOR DEDICADO (preparado, 1.14.0) ============
@@ -5786,33 +5790,25 @@ function updateHUD(){
     var v=qs[t];
     var cell=document.createElement("span");
     cell.className="qsTeam"+(t===G.player.team?" mine":"");
-    var n=document.createElement("span");n.className="qsN";
-    n.style.color=TEAMS[t].css;
-    n.textContent=TEAMS[t].emoji+" "+TEAMS[t].name+(t===G.player.team?" ★":"");
+    cell.title=TEAMS[t].name;
+    var dot=document.createElement("span");dot.className="qsDot";
+    dot.style.background=TEAMS[t].css;
     var val=document.createElement("span");val.className="qsV";
     val.style.color=TEAMS[t].css;val.textContent=String(v);
-    cell.appendChild(n);cell.appendChild(val);qbox.appendChild(cell);
+    cell.appendChild(dot);cell.appendChild(val);
+    if(t===G.player.team){var st=document.createElement("span");
+     st.className="qsStar";st.textContent="★";cell.appendChild(st);}
+    qbox.appendChild(cell);
     if(idx===Math.ceil(inPlay.length/2)-1){
      var mid=document.createElement("span");mid.className="qsMid";
      var tm=document.createElement("span");tm.id="timerQuad";
-     tm.style.cssText="font-size:19px;font-weight:900;text-shadow:2px 2px 0 rgba(0,0,0,.5)";
-     var mt=document.createElement("span");mt.className="meta";mt.id="goalMetaQuad";
-     mid.appendChild(tm);mid.appendChild(mt);qbox.appendChild(mid);
+     mid.appendChild(tm);qbox.appendChild(mid);
     }
    });
   }
   var tq=Math.max(0,Math.ceil(G.timeLeft));
   var tEl=$("timerQuad");
   if(tEl)tEl.textContent=Math.floor(tq/60)+":"+("0"+(tq%60)).slice(-2);
-   var mEl=$("goalMetaQuad");
-   if(mEl){
-    if(isOnline())mEl.textContent="🥊 ROUND "+G.round.num+" · 1º A "+ROUND_GOAL+" ROUNDS";
-    else{
-     var lead=0;inPlay.forEach(function(t){if(qs[t]>lead)lead=qs[t];});
-     var faltaQ=Math.max(0,G.goal-lead);
-     mEl.textContent=faltaQ===1?"FALTA 1 ABATE":"FALTAM "+faltaQ+" ABATES";
-    }
-   }
   }else if(isOnline()){
    /* placar de rounds: seu time × bots */
    setText("myKills",String(roundWinsOf("H")));setText("bestKills",String(roundWinsOf("B")));
