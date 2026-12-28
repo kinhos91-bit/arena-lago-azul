@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.12.5";
-var ALA_BUILD=18;
+var ALA_VERSAO="1.12.6";
+var ALA_BUILD=19;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -1493,6 +1493,66 @@ body.paused .ctl{display:none!important}
 #stage.rot .roster{touch-action:none}
 #stage.rot .screenBackBar{padding-right:calc(66px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #stage.rot .scrollPanel{padding-right:calc(66px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+/* ============ LOBBY LIMPO (1.12.6) ============
+   Só SALA + código no topo, a frase curta, os 4 espaços com
+   + convidar, o boneco com o pet no meio livre e os botões
+   embaixo. Sem lista de times, sem explicação, sem aviso
+   cobrindo botão e sem contador de troféus solto (o número
+   fica junto do botão MISSÕES). Nada sobreposto: cabeçalho,
+   frase, vagas e botões em faixas próprias, meio flexível. */
+#stage #lobbyScreen:not(.hidden){display:flex;flex-direction:column;
+ overflow:hidden;padding:8px 12px;align-items:stretch;justify-content:flex-start}
+#stage #lobbyScreen .lobbyPanel{display:flex;flex-direction:column;gap:6px;
+ width:100%;max-width:980px;height:100%;min-height:0;margin:0 auto}
+#stage #lobbyScreen .lobbyHead{display:flex;align-items:center;gap:14px;
+ background:rgba(8,22,40,.55);border:2px solid rgba(255,255,255,.28);
+ border-radius:14px;padding:6px 14px}
+#stage #lobbyScreen #lobbyTitle{font-size:clamp(24px,5vmin,34px);white-space:nowrap}
+#stage #lobbyScreen #lobbyCode{margin-left:auto;font-size:clamp(26px,5.5vmin,38px);
+ letter-spacing:7px;text-indent:7px;border-width:3px;border-radius:12px;
+ padding:1px 14px 3px;white-space:nowrap}
+#stage #lobbyScreen #lobbyHint{display:block;margin:0;text-align:center;
+ font-size:clamp(13px,2.6vmin,16px);font-weight:900;line-height:1.3;color:#7bf1a8;
+ text-shadow:1.5px 1.5px 0 rgba(0,0,0,.65);
+ background:rgba(8,22,40,.45);border-radius:10px;padding:5px 12px}
+#stage #lobbyScreen #lobbySlots{margin:0 auto;width:min(860px,84%);align-items:center}
+#stage.rot #lobbyScreen #lobbySlots{width:62%}
+#stage #lobbyScreen .slotCell{padding:2px 4px;background:none;border:none}
+#stage #lobbyScreen .slotNick{font-size:12.5px;letter-spacing:.4px}
+#stage #lobbyScreen .slotPlus{width:40px;height:40px;font-size:27px;
+ background:rgba(255,255,255,.13);border:2px solid rgba(255,255,255,.45);
+ color:rgba(255,255,255,.92);box-shadow:none;
+ transform:translateY(calc(-1 * clamp(58px,16vmin,112px)))}
+#stage #lobbyScreen .slotPlus:active{transform:translateY(calc(-1 * clamp(58px,16vmin,112px) + 2px))}
+#stage #lobbyScreen .lobbyStage{flex:1 1 auto;min-height:0}
+#stage #lobbyScreen #lobbyMap,#stage #lobbyScreen #lobbyTeam,
+#stage #lobbyScreen #rosterList,#stage #lobbyScreen #lobbyScore,
+#stage #lobbyScreen #lobbyStatus{display:none!important}
+#stage #lobbyScreen .lobbyBtns{display:flex;flex-wrap:wrap;gap:8px;margin:0;
+ background:rgba(6,18,34,.55);border-radius:14px;padding:8px}
+#stage #lobbyScreen .lobbyBtns button{flex:1 1 118px;min-width:0;
+ font-size:14px;padding:9px 10px;min-height:46px;white-space:nowrap}
+#stage #lobbyScreen .lobbyBtns .bigBtn{flex:1.35 1 150px;font-size:17px}
+/* celular em pé (jogo girado): a borda direita cai sob a barra
+   do aparelho, então o lobby inteiro recua dessa faixa */
+#stage.rot #lobbyScreen{padding-right:calc(66px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+/* paisagem curta de verdade: faixas mais baixas, botões numa linha */
+@media (max-height:430px){
+ #stage #lobbyScreen:not(.hidden){padding:6px 10px}
+ #stage #lobbyScreen .lobbyPanel{gap:5px}
+ #stage #lobbyScreen .lobbyHead{padding:4px 12px}
+ #stage #lobbyScreen #lobbyTitle{font-size:24px}
+ #stage #lobbyScreen #lobbyCode{font-size:27px;letter-spacing:6px;text-indent:6px;padding:0 12px 2px}
+ #stage #lobbyScreen #lobbyHint{font-size:13px;padding:4px 10px}
+ #stage #lobbyScreen #lobbySlots{width:62%}
+ #stage #lobbyScreen .slotCell{padding:1px 4px}
+ #stage #lobbyScreen .slotNick{font-size:11.5px}
+ #stage #lobbyScreen .slotPlus{width:34px;height:34px;font-size:23px}
+ #stage #lobbyScreen .lobbyBtns{gap:6px;padding:6px}
+ #stage #lobbyScreen .lobbyBtns button{flex-basis:104px;font-size:12.5px;
+  padding:7px 6px;min-height:42px}
+ #stage #lobbyScreen .lobbyBtns .bigBtn{flex-basis:132px;font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -1671,22 +1731,26 @@ body.paused .ctl{display:none!important}
  </div>
 
  <div class="screen hidden" id="lobbyScreen">
-  <div class="panel onlinePanel">
-   <div class="onlineTitle" id="lobbyTitle">SUA SALA</div>
-   <div class="onlineSub" id="lobbyHint">Passe esse código pros seus amigos entrarem:</div>
-   <div id="lobbyCode">-----</div>
-   <div id="lobbyMap"></div>
+  <div class="panel onlinePanel lobbyPanel">
+   <div class="lobbyHead">
+    <div class="onlineTitle" id="lobbyTitle">SALA</div>
+    <div id="lobbyCode">-----</div>
+   </div>
+   <div id="lobbyHint">Você contra os outros times — times automáticos ao iniciar, ninguém escolhe a cor</div>
+   <div class="lobbyStage" aria-hidden="true"></div>
    <div class="slotBar" id="lobbySlots" aria-label="Jogadores na sala"></div>
-   <div id="lobbyTeam">🏳️ Times automáticos ao iniciar — ninguém escolhe cor</div>
-   <div class="roster" id="rosterList"></div>
-   <div id="lobbyScore"></div>
-   <div class="onlineStatus" id="lobbyStatus"></div>
-   <div><span id="trophyCounter">🏆 0 troféus</span></div>
-   <div class="onlineBtns">
-    <button class="backBtn" id="btnLeaveLobby">← SAIR DA SALA</button>
+   <!-- sem escrita de informação no lobby: estes ficam ocultos,
+        só o código interno continua usando -->
+   <div id="lobbyMap" hidden></div>
+   <div id="lobbyTeam" hidden></div>
+   <div class="roster" id="rosterList" hidden></div>
+   <div id="lobbyScore" hidden></div>
+   <div class="onlineStatus" id="lobbyStatus" hidden></div>
+   <div class="onlineBtns lobbyBtns">
+    <button class="backBtn" id="btnLeaveLobby">← SAIR</button>
     <button class="backBtn" id="btnCopyCode">COPIAR CÓDIGO</button>
     <button class="backBtn" id="btnLobbyFriends">👥 CONVIDAR AMIGOS</button>
-    <button id="btnMissions">🏆 MISSÕES</button>
+    <button id="btnMissions">🏆 MISSÕES · 0</button>
     <button class="backBtn" id="btnInventory">🎒 INVENTÁRIO</button>
     <button class="bigBtn" id="btnReady" style="display:none">✅ ESTOU PRONTO</button>
     <button class="bigBtn" id="btnStartOnline">▶ INICIAR JOGO</button>
@@ -1844,14 +1908,14 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    A versão/build moram no script de atualização automática no
    <head> (ALA_VERSAO / ALA_BUILD); aqui só lemos de lá. Ao abrir, o
    jogo confere o versao.json fixo no GitHub neste formato:
-   {"versao":"1.12.5","build":18,"apk":"https://.../arena.apk",
+   {"versao":"1.12.6","build":19,"apk":"https://.../arena.apk",
     "html":"https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
     "novidades":"texto curto"}
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.12.5";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||18;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.12.6";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||19;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 window.addEventListener("error",function(e){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Erro: "+(e.message||e.type);}});
@@ -6123,21 +6187,17 @@ function renderSlotBar(el){
   if(pl){
    cell.className="slotCell"+(pl.me?" me":"");
    var nm=document.createElement("div");nm.className="slotNick";
-   nm.textContent=(pl.me?"⭐ ":"")+pl.name;
-   var badge=document.createElement("div");
-   badge.className="slotBadge"+(pl.waiting?" wait":"");
-   badge.textContent=pl.waiting?"⏳ PRÓXIMA PARTIDA":
-    pl.host?"👑 ANFITRIÃO":pl.me?"VOCÊ":(pl.ready?"● PRONTO":"○ aguardando");
-   cell.appendChild(nm);cell.appendChild(badge);
+   nm.textContent=pl.name+(pl.host?" · ANFITRIÃO":
+    pl.waiting?" · PRÓXIMA PARTIDA":
+    (!pl.me&&pl.ready)?" · PRONTO":"");
+   cell.appendChild(nm);
   }else{
    cell.className="slotCell empty";
    var plus=document.createElement("button");
    plus.className="slotPlus";plus.textContent="+";
    plus.setAttribute("aria-label","Convidar amigo pra sala");
    plus.addEventListener("click",openInviteFriends);
-   var inv=document.createElement("div");inv.className="slotInvite";
-   inv.textContent="CONVIDAR AMIGO";
-   cell.appendChild(plus);cell.appendChild(inv);
+   cell.appendChild(plus);
   }
   el.appendChild(cell);
  }
@@ -6167,9 +6227,35 @@ function ensureLobbyMesh(){
  scene.add(lobbyMesh.group);
  return lobbyMesh;
 }
+/* fundo limpo do lobby/inicial: sem pedra, árvore ou casa do mapa
+   atrás dos bonecos — só céu suave, chão liso e os pódios, pros
+   personagens (e o pet) ficarem bem visíveis */
+var lobbyBackdrop=null;
+function ensureLobbyBackdrop(){
+ if(lobbyBackdrop)return lobbyBackdrop;
+ lobbyBackdrop=new THREE.Group();
+ var cv=document.createElement("canvas");cv.width=16;cv.height=256;
+ var c=cv.getContext("2d"),grd=c.createLinearGradient(0,0,0,256);
+ grd.addColorStop(0,"#a8dcf5");grd.addColorStop(.55,"#dff3e2");
+ grd.addColorStop(1,"#a9d68f");c.fillStyle=grd;c.fillRect(0,0,16,256);
+ var wall=new THREE.Mesh(new THREE.PlaneGeometry(110,42),
+  new THREE.MeshBasicMaterial({map:sharpTexture(new THREE.CanvasTexture(cv)),fog:false}));
+ wall.position.set(0,12,SLOT_Z-15);lobbyBackdrop.add(wall);
+ var ground=new THREE.Mesh(new THREE.PlaneGeometry(110,60),mat(0x86c06c,1));
+ ground.rotation.x=-Math.PI/2;ground.position.set(0,0,SLOT_Z+8);
+ ground.receiveShadow=true;lobbyBackdrop.add(ground);
+ var disc=new THREE.Mesh(new THREE.CircleGeometry(7.6,36),mat(0x9ccc7a,1));
+ disc.rotation.x=-Math.PI/2;disc.position.set(0,.015,SLOT_Z);
+ disc.receiveShadow=true;lobbyBackdrop.add(disc);
+ lobbyBackdrop.visible=false;scene.add(lobbyBackdrop);
+ return lobbyBackdrop;
+}
 function hideSlotStage(){
  if(lobbyMesh)lobbyMesh.group.visible=false;
  if(slotPodiums)slotPodiums.visible=false;
+ if(lobbyBackdrop)lobbyBackdrop.visible=false;
+ villageGroup.visible=currentMap==="vila";
+ jungleGroup.visible=currentMap==="selva";
  if(typeof hideAllPets==="function")hideAllPets();
 }
 function slotStageVisible(){
@@ -6179,6 +6265,10 @@ function slotStageVisible(){
 /* bonecos em pé nos espaços, câmera fixa olhando pra fila */
 function updateSlotStage(dt){
  ensureSlotPodiums();slotPodiums.visible=true;
+ var inLobby=!$("lobbyScreen").classList.contains("hidden");
+ ensureLobbyBackdrop().visible=inLobby;
+ villageGroup.visible=!inLobby&&currentMap==="vila";
+ jungleGroup.visible=!inLobby&&currentMap==="selva";
  hideAllPets();
  var entries=slotEntries(),seen={};
  entries.forEach(function(pl,i){
@@ -6290,30 +6380,23 @@ function lobbyUI(){
  updateTrophyUI();
  $("lobbyCode").textContent=NET.code||"-----";
  var btnStart=$("btnStartOnline"),btnReady=$("btnReady");
+ /* lobby limpo: só SALA + código e a frase curta */
+ $("lobbyTitle").textContent="SALA";
+ $("lobbyHint").textContent="Você contra os outros times — times automáticos ao iniciar, ninguém escolhe a cor";
  if(isHost()){
-  $("lobbyTitle").textContent=NET.gameMode==="quad"?"LOBBY 4 TIMES":"LOBBY DO SEU TIME";
-  $("lobbyHint").textContent=NET.gameMode==="quad"?
-   "Passe o código pros amigos: ao iniciar, cada pessoa vai automaticamente pra um time diferente (2 por time, bot companheiro completa). 🥊 Rounds: morreu, só volta no próximo round; primeiro time a "+ROUND_GOAL+" rounds vence:":
-   "Passe o código pros amigos entrarem no time (até 4). 🥊 Rounds: morreu, só volta no próximo round:";
   btnStart.style.display="";btnReady.style.display="none";
   $("btnLobbyFriends").style.display="";
   btnStart.disabled=!!NET.counting;
   btnStart.style.opacity=NET.counting?.55:1;
   btnStart.textContent=NET.counting?"COMEÇANDO…":"▶ INICIAR JOGO";
  }else{
-  $("lobbyTitle").textContent=NET.gameMode==="quad"?"LOBBY 4 TIMES":"LOBBY DO TIME";
-  $("lobbyHint").textContent=NET.waiting?
-   "Partida em andamento — você assiste o placar e entra na próxima! 👀":
-   NET.gameMode==="quad"?
-   "Ao iniciar, o jogo separa automaticamente 1 pessoa em cada time. 🥊 Rounds: morreu, assiste o companheiro e só volta no próximo round. Aperte PRONTO e espere o anfitrião.":
-   "Você está no time! 🥊 Rounds: morreu, só volta no próximo round. Aperte PRONTO e espere o anfitrião iniciar.";
   btnStart.style.display="none";
   btnReady.style.display=NET.waiting?"none":"";
   $("btnLobbyFriends").style.display="none";
   btnReady.disabled=!!NET.counting;
   btnReady.style.opacity=NET.counting?.55:1;
   btnReady.classList.toggle("isReady",!!NET.ready);
-  btnReady.textContent=NET.ready?"✓ PRONTO! (tocar pra cancelar)":"✅ ESTOU PRONTO";
+  btnReady.textContent=NET.ready?"✓ PRONTO!":"✅ ESTOU PRONTO";
  }
  if(!NET.waiting)$("lobbyScore").classList.remove("on");
  updateLobbyModeUI();
@@ -8187,7 +8270,10 @@ $("roomCode").addEventListener("input",function(){
 $("roomCode").addEventListener("keydown",function(e){if(e.key==="Enter")joinRoom();});
 $("btnLeaveLobby").addEventListener("click",function(){audio();leaveOnline(true);});
 $("btnCopyCode").addEventListener("click",function(){
- if(NET.code)copyText(NET.code,"lobbyStatus","Código "+NET.code+" copiado! Manda pros amigos.");});
+ if(!NET.code)return;
+ copyText(NET.code,null);
+ var b=$("btnCopyCode");b.textContent="✓ COPIADO!";
+ setTimeout(function(){b.textContent="COPIAR CÓDIGO";},1600);});
 $("btnStartOnline").addEventListener("click",function(){
  if(isHost())hostStartCountdown();
 });

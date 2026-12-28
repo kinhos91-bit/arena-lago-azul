@@ -1,7 +1,7 @@
 {
   "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/v1.9.0/arena-lago-azul-v5.apk",
-  "build": 18,
+  "build": 19,
   "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
-  "novidades": "Resgate so na tela inicial, sem campo de codigo no inventario.",
-  "versao": "1.12.5"
+  "novidades": "Lobby limpo: so sala, codigo, bonecos com nick e maisinho transparente.",
+  "versao": "1.12.6"
 }
