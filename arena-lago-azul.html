@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.3";
-var ALA_BUILD=36;
+var ALA_VERSAO="1.22.4";
+var ALA_BUILD=37;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -2306,7 +2306,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
   <div class="panel onlinePanel scrollPanel">
    <div class="studioLine"><span class="mark">A</span> ANDRADE <span class="games">GAMES</span> · ARENA LAGO AZUL</div>
    <div class="onlineTitle">🌐 SUA CONTA</div>
-   <div class="onlineSub">Entre ou crie sua conta pra jogar online<br>e adicionar amigos pelo ID.</div>
+   <div class="onlineSub">Cadastre-se ou entre pra jogar.<br>A mesma conta vale no celular e no PC.</div>
    <div class="authTabs">
     <button class="authTab sel" id="tabLogin">ENTRAR</button>
     <button class="authTab" id="tabRegister">CADASTRAR</button>
@@ -2316,7 +2316,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
     <input class="txtInput" id="authPass" type="password" maxlength="32" autocomplete="current-password" placeholder="SENHA">
     <input class="txtInput" id="authPass2" type="password" maxlength="32" autocomplete="new-password" placeholder="CONFIRMAR SENHA" style="display:none">
    </div>
-   <div class="authNote">🔒 A conta fica salva neste celular.</div>
+   <div class="authNote">🔒 Conta no servidor: amigos, missões, inventário e rank vão junto em qualquer aparelho.</div>
   </div>
   <div class="screenBackBar">
    <div class="onlineStatus" id="authStatus"></div>
@@ -2590,8 +2590,8 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.3";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||36;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.4";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||37;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 /* ============ SERVIDOR DEDICADO (ligado, 1.19.0) ============
@@ -8169,6 +8169,31 @@ window.addEventListener("keydown",function(e){
 window.addEventListener("keyup",function(e){keys[e.code]=false;});
 /* ============ INTRODUÇÃO ============ */
 var INTRO_DUR=4.2,introT=0,introStart=0,introDone=false,introTimers=[];
+/* ============ PORTA DE ENTRADA (conta) ============
+   Quem já tem login feito neste aparelho abre direto no menu
+   principal, sem pedir cadastro/login de novo. Quem não tem
+   conta ainda (ou instalou o jogo novamente) cadastra ou entra
+   primeiro — o menu principal só abre depois do login. */
+var authGateOpen=false,gateWaitTries=0;
+function openAuthGate(){
+ authGateOpen=true;
+ pendingAfterAuth="menu";
+ /* sem nenhuma conta neste aparelho: já abre no CADASTRAR;
+    com conta guardada (saiu ou vai trocar): abre no ENTRAR */
+ setAuthMode(Object.keys(accounts).length?"login":"register");
+ $("btnAuthBack").style.display="none"; /* sem VOLTAR: menu só depois de entrar */
+ showOnlyScreen("authScreen");
+}
+function menuOrAuthGate(){
+ if(myAccount()){authGateOpen=false;
+  $("menuScreen").classList.remove("hidden");return;}
+ /* a sessão guardada pode ainda estar voltando dos espelhos
+    (IndexedDB/versão embutida): espera um pouco antes de pedir
+    login, pra quem já está logado não ver a tela de conta */
+ if(!accountRestoreDone&&gateWaitTries<20){
+  gateWaitTries++;setTimeout(menuOrAuthGate,150);return;}
+ openAuthGate();
+}
 function endIntro(){
  if(introDone)return;introDone=true;
  introTimers.forEach(function(t){clearTimeout(t);});introTimers=[];
@@ -8177,7 +8202,7 @@ function endIntro(){
  if(camera.fov!==75){camera.fov=75;camera.updateProjectionMatrix();}
  menuAngle=Math.atan2(camera.position.x,camera.position.z);
  if(G.state==="intro")G.state="menu";
- $("menuScreen").classList.remove("hidden");
+ menuOrAuthGate();
  if(typeof renderSlots==="function")renderSlots();
  if(typeof scheduleUpdateCheck==="function")scheduleUpdateCheck();
 }
@@ -8413,6 +8438,13 @@ function updateProfileUI(){
  }
  /* abrir o jogo, logar ou trocar de nick: mantém nick+ID no servidor */
  registrarContaNoServidor();
+ /* sessão guardada voltou dos espelhos com a porta de entrada
+    aberta (e a pessoa ainda não começou a digitar a senha):
+    já estava logada — fecha a tela de conta e abre o menu */
+ if(authGateOpen&&acc&&!$("authPass").value){
+  authGateOpen=false;$("btnAuthBack").style.display="";
+  showOnlyScreen("menuScreen");
+ }
 }
 /* ---- conta no servidor: API, perfil e sincronização ---- */
 function serverApi(path,data,token,method){
@@ -8526,7 +8558,8 @@ function setAuthMode(mode){
  setStatus("authStatus","");
 }
 function finishAuth(nick,aviso){
- currentNick=nick;saveSession();updateProfileUI();startPresence();
+ currentNick=nick;authGateOpen=false;$("btnAuthBack").style.display="";
+ saveSession();updateProfileUI();startPresence();
  registrarContaNoServidor(true);
  if(!accounts[nick].look){
   var guestWire=null;
@@ -8638,7 +8671,11 @@ function logout(){
  }
  currentNick=null;saveSession();updateProfileUI();
  applyViewmodelLook(refreshLookCache());
- showOnlyScreen("menuScreen");
+ /* saiu da conta: volta pra porta de entrada (entrar ou trocar
+    de conta) — o menu principal só abre logado */
+ if(accOut)$("authNick").value=accOut.nick;
+ $("authPass").value="";$("authPass2").value="";
+ openAuthGate();
 }
 function renderFriends(){
  var acc=myAccount();if(!acc)return;
@@ -13123,7 +13160,11 @@ window.addEventListener("pageshow",function(){
 $("tabLogin").addEventListener("click",function(){audio();setAuthMode("login");});
 $("tabRegister").addEventListener("click",function(){audio();setAuthMode("register");});
 $("btnAuthSubmit").addEventListener("click",authSubmit);
-$("btnAuthBack").addEventListener("click",function(){audio();showOnlyScreen("menuScreen");});
+$("btnAuthBack").addEventListener("click",function(){
+ audio();
+ if(authGateOpen&&!myAccount()){
+  setStatus("authStatus","Cadastre-se ou entre pra abrir o menu principal.","err");return;}
+ showOnlyScreen("menuScreen");});
 ["authNick","authPass","authPass2"].forEach(function(id){
  $(id).addEventListener("keydown",function(e){if(e.key==="Enter")authSubmit();});
 });
