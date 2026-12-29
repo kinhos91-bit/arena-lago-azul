@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.18.0";
-var ALA_BUILD=29;
+var ALA_VERSAO="1.19.0";
+var ALA_BUILD=30;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -839,6 +839,16 @@ body.quadMode #stage #score{top:6px}
 #btnFire svg{width:40px;height:40px}
 #btnFire.held{background:radial-gradient(circle at 50% 38%,rgba(255,170,120,.9),rgba(230,30,45,.85) 72%)}
 #btnPause{left:12px;top:58px;width:34px;height:34px;font-size:12px;opacity:.65}
+/* chat de voz em party: microfone embaixo da pausa (esquerda, longe
+   dos botões de tiro) + quem está falando logo abaixo dele */
+#btnVoice{left:12px;top:100px;width:48px;height:48px;font-size:22px;opacity:.75}
+#btnVoice.on{opacity:1;border-color:#2ee66b;box-shadow:0 0 12px rgba(46,230,107,.75)}
+#btnVoice.muted{opacity:.55;border-color:#ff8fa3}
+#btnVoice.talking{box-shadow:0 0 18px rgba(46,230,107,1)}
+#voiceTalk{left:12px;top:154px;display:none;background:rgba(8,40,24,.78);border:2px solid #2ee66b;border-radius:10px;padding:3px 10px;font-size:13px;font-weight:900;color:#d8ffe6;max-width:46vw}
+#voiceTalk.on{display:block}
+#btnVoiceLobby.voiceOn{border-color:#2ee66b;color:#7bf1a8}
+#btnVoiceLobby.voiceMuted{border-color:#ff8fa3;color:#ffb3c1}
 /* barra de armas: 5 slots menores, colada embaixo no centro */
 #weaponBar{left:50%;bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);display:flex;gap:4px;z-index:8;pointer-events:auto}
 .slot{width:54px;height:52px;border:1.5px solid rgba(255,255,255,.35);border-radius:8px;background:linear-gradient(180deg,rgba(70,140,220,.5),rgba(25,70,140,.6));color:#fff;font-family:inherit;font-weight:900;cursor:pointer;padding:2px 1px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:0}
@@ -2141,6 +2151,8 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
  <button class="ctl btn rightSide" id="btnFire" aria-label="Atirar: segure para atirar"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.5"><circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="3.5" fill="#fff" stroke="none"/><path d="M24 3v10M24 35v10M3 24h10M35 24h10" stroke-linecap="round"/></svg><span>ATIRAR</span></button>
  <button class="ctl btn rightSide" id="btnInject" aria-label="Injeção: recupera toda a vida (1 por partida)"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M30 6l12 12M26 10l12 12M32 16L16 32l-6 10 10-6L36 20" /><path d="M12 28l8 8" stroke="#51e07a"/></svg><span class="cnt" id="injectCnt">1</span></button>
  <button class="ctl btn" id="btnPause" aria-label="Pausar">❚❚</button>
+ <button class="ctl btn" id="btnVoice" aria-label="Chat de voz: ligar ou desligar o microfone" style="display:none">🎙️</button>
+ <div class="hud" id="voiceTalk"></div>
  <div class="ctl" id="weaponBar">
   <button class="slot" data-weapon="0" aria-label="FUZIL"><svg viewBox="0 0 56 30" fill="#22303c"><path d="M2 12h26l4-4h8l2 4h12v4H38l-2 8h-6l1-8H18l-3 7h-5l2-7H6l-4 5z"/><rect x="24" y="3" width="10" height="5" rx="2"/></svg><span class="nm">FUZIL</span><span class="pw">380 <small>54m</small></span></button>
   <button class="slot" data-weapon="1" aria-label="PISTOLA"><svg viewBox="0 0 56 30" fill="#22303c"><path d="M8 8h34l2 6H26l-2 12h-9l3-12H8z"/><rect x="38" y="8" width="10" height="5" fill="#ffc400"/></svg><span class="nm">PISTOLA</span><span class="pw">551 <small>34m</small></span></button>
@@ -2285,10 +2297,10 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
    </div>
    <div class="onlineStatus" id="roomStatus"></div>
    <div id="serverBox">
-     <div class="svTitle">🖥️ SERVIDOR DEDICADO (OPCIONAL)</div>
+     <div class="svTitle">🖥️ SERVIDOR DEDICADO</div>
      <div class="svStatus" id="serverStatus"></div>
      <div class="svRow">
-      <input class="txtInput" id="serverUrl" maxlength="120" autocomplete="off" autocapitalize="none" placeholder="wss://seu-servidor.exemplo">
+      <input class="txtInput" id="serverUrl" maxlength="120" autocomplete="off" autocapitalize="none" placeholder="http://18.220.204.135:8080">
       <button class="svBtn" id="btnServerSave">SALVAR</button>
       <button class="svBtn" id="btnServerTest">TESTAR</button>
      </div>
@@ -2316,6 +2328,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
     <button class="backBtn" id="btnLeaveLobby">← SAIR</button>
     <button class="backBtn" id="btnCopyCode">COPIAR CÓDIGO</button>
     <button class="backBtn" id="btnLobbyFriends">👥 CONVIDAR AMIGOS</button>
+    <button class="backBtn" id="btnVoiceLobby">🎙️ VOZ: DESLIGADA</button>
     <button id="btnMissions">🏆 MISSÕES · 0</button>
     <button class="backBtn" id="btnInventory">🎒 INVENTÁRIO</button>
     <button class="bigBtn" id="btnReady" style="display:none">✅ ESTOU PRONTO</button>
@@ -2483,20 +2496,19 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.18.0";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||29;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.19.0";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||30;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
-/* ============ SERVIDOR DEDICADO (preparado, 1.14.0) ============
-   O jogo já está pronto pra apontar pro servidor dedicado quando o
-   endereço existir, SEM quebrar o modo atual sem servidor:
-   - Pra ligar: coloque o endereço em ALA_SERVER_URL_DEFAULT abaixo
-     (ex.: "wss://arena.seudominio.com") OU salve pela tela SALA
-     ONLINE > SERVIDOR DEDICADO (fica guardado neste aparelho).
-   - Com servidor configurado, sala, presença, convites e ranking
-     passam por ele; se ele não responder, o jogo cai sozinho pro
-     modo atual (MQTT público) e continua jogável.
-   - Sem endereço (padrão), nada muda: modo atual, sem servidor.
+/* ============ SERVIDOR DEDICADO (ligado, 1.19.0) ============
+   O servidor dedicado na AWS é o padrão ao abrir o jogo, SEM
+   quebrar o modo sem servidor:
+   - Padrão: ALA_SERVER_URL_DEFAULT abaixo (AWS, porta 8080). Dá pra
+     trocar pela tela SALA ONLINE > SERVIDOR DEDICADO (fica guardado
+     neste aparelho); deixar o campo vazio e salvar volta pro padrão.
+   - Sala, presença, convites, ranking e resgate passam por ele; se
+     ele não responder, o jogo cai sozinho pro modo sem servidor
+     (MQTT público + conta/ranking neste aparelho) e continua jogável.
    Protocolo esperado do servidor (WebSocket JSON):
      cliente -> {t:"hello-net",clientId,channels:[...]}
      servidor -> {t:"ready"}
@@ -2510,7 +2522,7 @@ var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
    /api/account em JSON; /api/redeem responde {ok:true/false,msg}.
    Conta/senha continuam locais até o servidor ter autenticação de
    verdade — nunca mande a senha nem o hash dela pela rede. */
-var ALA_SERVER_URL_DEFAULT="";
+var ALA_SERVER_URL_DEFAULT="http://18.220.204.135:8080";
 var serverDownSession=false; /* servidor falhou: usa o modo atual nesta sessão */
 function serverUrlSaved(){
  try{return String(localStorage.getItem("ala_server_url")||"").trim();}
@@ -9690,6 +9702,7 @@ function joinRoomWithCode(code,fromNick){
 }
 function leaveOnline(showMenu){
  clearCountdown();
+ if(typeof voiceLeave==="function")voiceLeave();
  var wasHost=isHost(),oldCode=NET.code;
  if(isGuest())toHost({t:"bye"});
  else if(wasHost){transmit({t:"hostbye"});publishRoomPresence(false,oldCode);}
@@ -10049,6 +10062,253 @@ function failJoin(){
   "A sala do convite de "+fromNick+" já fechou ou não responde. Peça pra ele criar outra sala e convidar de novo.":
   "Sala "+code+" não encontrada. Confira o código e se seu amigo já criou a sala e está com o jogo aberto.","err");
 }
+
+/* ============ CHAT DE VOZ EM PARTY (WebRTC, 1.19.0) ============
+   Voz entre amigos da sala, ponto a ponto (WebRTC + STUN público).
+   A sinalização (offer/answer/ICE) vai pelo canal da sala — servidor
+   dedicado quando ele responde, senão o canal público de sempre —
+   com o anfitrião repassando o que é de um convidado pro outro.
+   Regra de quem ouve quem:
+   - Lobby (antes de iniciar): todo mundo da sala se ouve.
+   - Partida andando: SÓ o mesmo time. Conexão com time diferente é
+     fechada (e o áudio fica mudo por segurança); quem espera no
+     lobby não ouve a partida nem é ouvido por ela.
+   O microfone só é pedido no toque do botão. Se a permissão for
+   negada ou a rede bloquear a voz (sem TURN, só STUN), avisa e o
+   jogo segue normal, sem travar nada. */
+var VOICE={joined:false,mic:false,stream:null,peers:{},peerState:{},
+ roomKey:"",lastStateAt:0,blockedWarned:{},retryAfter:{},actx:null,
+ localAnalyser:null};
+var VOICE_ICE=[{urls:"stun:stun.l.google.com:19302"},
+ {urls:"stun:stun1.l.google.com:19302"}];
+function voiceName(id){
+ var pl=(NET.roster||[]).filter(function(p){return p.id===id;})[0];
+ return pl?cleanName(pl.name)||"AMIGO":"AMIGO";
+}
+/* posso ouvir/falar com este jogador agora? (regra do time) */
+function voiceAudible(pl){
+ if(!pl||pl.id===NET.myId)return false;
+ if(!NET.started&&!NET.counting)return true; /* lobby: todos se ouvem */
+ if(NET.waiting||pl.waiting)return false; /* espera não ouve partida */
+ return validTeam(pl.team)===validTeam(NET.myTeam);
+}
+function voiceSend(to,kind,data){
+ var msg={t:"rtc",src:NET.myId,to:to||null,kind:kind};
+ if(data)for(var k in data)msg[k]=data[k];
+ if(isHost())transmit(msg);else toHost(msg);
+}
+function voiceBroadcastState(){
+ VOICE.lastStateAt=Date.now();
+ voiceSend(null,"state",{on:VOICE.joined,mic:VOICE.mic});
+}
+function voiceClosePeer(id){
+ var p=VOICE.peers[id];if(!p)return;
+ delete VOICE.peers[id];
+ try{p.pc.close();}catch(e){}
+ if(p.audioEl){try{p.audioEl.pause();p.audioEl.srcObject=null;
+  p.audioEl.remove();}catch(e){}}
+}
+function voiceLeave(){
+ Object.keys(VOICE.peers).forEach(voiceClosePeer);
+ if(VOICE.stream){VOICE.stream.getTracks().forEach(function(t){
+  try{t.stop();}catch(e){}});VOICE.stream=null;}
+ VOICE.joined=false;VOICE.mic=false;VOICE.peerState={};
+ VOICE.localAnalyser=null;voiceUI();
+}
+function voiceAnalyser(stream){
+ try{
+  if(!VOICE.actx)VOICE.actx=new (window.AudioContext||
+   window.webkitAudioContext)();
+  if(VOICE.actx.state==="suspended")VOICE.actx.resume();
+  var src=VOICE.actx.createMediaStreamSource(stream);
+  var an=VOICE.actx.createAnalyser();an.fftSize=512;
+  src.connect(an);return an;
+ }catch(e){return null;}
+}
+function voiceLevel(an){
+ if(!an)return 0;
+ var buf=new Uint8Array(an.frequencyBinCount);
+ an.getByteTimeDomainData(buf);
+ var sum=0;for(var i=0;i<buf.length;i++){var d=(buf[i]-128)/128;sum+=d*d;}
+ return Math.sqrt(sum/buf.length);
+}
+function voiceCreatePeer(id){
+ if(VOICE.peers[id]||!VOICE.stream)return VOICE.peers[id];
+ var pc;
+ try{pc=new RTCPeerConnection({iceServers:VOICE_ICE});}
+ catch(e){return null;}
+ var audioEl=document.createElement("audio");
+ audioEl.autoplay=true;audioEl.playsInline=true;
+ audioEl.style.display="none";document.body.appendChild(audioEl);
+ var peer={pc:pc,audioEl:audioEl,analyser:null,iceQueue:[]};
+ VOICE.peers[id]=peer;
+ VOICE.stream.getTracks().forEach(function(t){
+  try{pc.addTrack(t,VOICE.stream);}catch(e){}});
+ pc.onicecandidate=function(ev){
+  if(ev.candidate)voiceSend(id,"ice",{cand:ev.candidate.toJSON()});};
+ pc.ontrack=function(ev){
+  var stream=ev.streams&&ev.streams[0];
+  if(!stream)return;
+  audioEl.srcObject=stream;
+  peer.analyser=voiceAnalyser(stream);
+  var pr=audioEl.play();if(pr&&pr.catch)pr.catch(function(){});
+ };
+ pc.onconnectionstatechange=function(){
+  var st=pc.connectionState;
+  if(st==="failed"||st==="closed"){
+   /* rede bloqueou a voz com este amigo: avisa 1x, fecha e só
+      tenta de novo depois de um tempo — o jogo não trava */
+   if(st==="failed"&&!VOICE.blockedWarned[id]){
+    VOICE.blockedWarned[id]=true;
+    weaponToast("🎙️ A rede bloqueou a voz com "+voiceName(id)+
+     " — o jogo continua normal.");
+   }
+   VOICE.retryAfter[id]=Date.now()+20000;
+   voiceClosePeer(id);
+  }
+ };
+ return peer;
+}
+function voiceOffer(id){
+ var peer=voiceCreatePeer(id);if(!peer)return;
+ peer.pc.createOffer().then(function(offer){
+  return peer.pc.setLocalDescription(offer);
+ }).then(function(){
+  voiceSend(id,"offer",{sdp:peer.pc.localDescription.toJSON()});
+ }).catch(function(){voiceClosePeer(id);});
+}
+function voiceHandleSignal(msg){
+ var from=String(msg.src||msg.from||"");
+ if(!from||from===NET.myId)return;
+ if(msg.kind==="state"){
+  VOICE.peerState[from]={on:!!msg.on,mic:!!msg.mic,at:Date.now()};
+  if(!msg.on)voiceClosePeer(from);
+  voiceSync();return;
+ }
+ var pl=(NET.roster||[]).filter(function(p){return p.id===from;})[0];
+ if(!VOICE.joined||!voiceAudible(pl))return; /* outro time: nem abre */
+ if(msg.kind==="offer"){
+  var peer=voiceCreatePeer(from);if(!peer)return;
+  peer.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp))
+  .then(function(){
+   peer.iceQueue.forEach(function(c){
+    peer.pc.addIceCandidate(new RTCIceCandidate(c)).catch(function(){});});
+   peer.iceQueue=[];
+   return peer.pc.createAnswer();
+  }).then(function(answer){
+   return peer.pc.setLocalDescription(answer);
+  }).then(function(){
+   voiceSend(from,"answer",{sdp:peer.pc.localDescription.toJSON()});
+  }).catch(function(){voiceClosePeer(from);});
+ }else if(msg.kind==="answer"){
+  var p2=VOICE.peers[from];if(!p2)return;
+  p2.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp))
+  .then(function(){
+   p2.iceQueue.forEach(function(c){
+    p2.pc.addIceCandidate(new RTCIceCandidate(c)).catch(function(){});});
+   p2.iceQueue=[];
+  }).catch(function(){});
+ }else if(msg.kind==="ice"){
+  var p3=VOICE.peers[from];if(!p3||!msg.cand)return;
+  if(p3.pc.remoteDescription)
+   p3.pc.addIceCandidate(new RTCIceCandidate(msg.cand)).catch(function(){});
+  else p3.iceQueue.push(msg.cand);
+ }
+}
+/* reconcilia conexões com a sala/time de agora (roda a cada 1s) */
+function voiceSync(){
+ var key=isOnline()?NET.code+"/"+NET.myId:"";
+ if(key!==VOICE.roomKey){
+  Object.keys(VOICE.peers).forEach(voiceClosePeer);
+  VOICE.peerState={};VOICE.roomKey=key;
+  if(!key&&VOICE.joined)voiceLeave();
+ }
+ var btn=$("btnVoice");
+ if(btn)btn.style.display=isOnline()?"":"none";
+ if(!isOnline()||!VOICE.joined){voiceUI();return;}
+ if(Date.now()-VOICE.lastStateAt>4000)voiceBroadcastState();
+ var desired={};
+ (NET.roster||[]).forEach(function(pl){
+  var st=VOICE.peerState[pl.id];
+  if(voiceAudible(pl)&&st&&st.on&&
+     Date.now()-st.at<12000)desired[pl.id]=true;
+ });
+ Object.keys(VOICE.peers).forEach(function(id){
+  if(!desired[id])voiceClosePeer(id); /* saiu, mutou a sessão ou trocou de time */
+  else{ /* segurança extra: áudio só de quem pode ser ouvido */
+   var pl=(NET.roster||[]).filter(function(p){return p.id===id;})[0];
+   VOICE.peers[id].audioEl.muted=!voiceAudible(pl);
+  }
+ });
+ Object.keys(desired).forEach(function(id){
+  /* um lado só oferece (o de id menor) pra não dar colisão */
+  if(!VOICE.peers[id]&&NET.myId<id&&
+     Date.now()>(VOICE.retryAfter[id]||0))voiceOffer(id);
+ });
+ voiceUI();
+}
+function voiceUI(){
+ var on=VOICE.joined,mic=VOICE.mic;
+ var btn=$("btnVoice");
+ if(btn){btn.textContent=!on?"🎙️":(mic?"🎙️":"🔇");
+  btn.classList.toggle("on",on&&mic);
+  btn.classList.toggle("muted",on&&!mic);}
+ var lb=$("btnVoiceLobby");
+ if(lb){lb.textContent=!on?"🎙️ VOZ: DESLIGADA":
+   (mic?"🎙️ VOZ: LIGADA":"🔇 VOZ: MICROFONE MUDO");
+  lb.classList.toggle("voiceOn",on&&mic);
+  lb.classList.toggle("voiceMuted",on&&!mic);}
+}
+function voiceToggle(){
+ audio();
+ if(!isOnline()){weaponToast("🎙️ A voz é na sala online com amigos.");return;}
+ if(VOICE.joined){ /* já na voz: liga/desliga só o microfone */
+  VOICE.mic=!VOICE.mic;
+  if(VOICE.stream)VOICE.stream.getAudioTracks().forEach(function(t){
+   t.enabled=VOICE.mic;});
+  voiceBroadcastState();voiceUI();SFX.ui();
+  weaponToast(VOICE.mic?"🎙️ Microfone ligado!":"🔇 Microfone desligado — você continua ouvindo.");
+  return;
+ }
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||
+    typeof RTCPeerConnection==="undefined"){
+  weaponToast("🎙️ Voz não disponível neste aparelho/navegador — o jogo continua normal.");
+  setStatus("lobbyStatus","🎙️ Voz não disponível aqui (precisa de microfone e conexão segura). O jogo continua normal.","err");
+  return;
+ }
+ /* permissão do microfone SÓ neste toque */
+ navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,
+  noiseSuppression:true},video:false}).then(function(stream){
+  VOICE.stream=stream;VOICE.joined=true;VOICE.mic=true;
+  VOICE.localAnalyser=voiceAnalyser(stream);
+  voiceBroadcastState();voiceSync();SFX.ui();
+  weaponToast(NET.started?
+   "🎙️ Voz ligada! Na partida, só seu time ouve você.":
+   "🎙️ Voz ligada! No lobby, todo mundo da sala se ouve.");
+ }).catch(function(){
+  weaponToast("🎙️ Microfone não liberado — sem voz, mas o jogo continua normal.");
+  setStatus("lobbyStatus","🎙️ Microfone não liberado. Toque no 🎙️ e permita o microfone pra conversar — o jogo continua normal sem voz.","err");
+ });
+}
+/* indicador de quem está falando (eu + amigos audíveis) */
+setInterval(function(){
+ voiceSync();
+ var talk=$("voiceTalk");if(!talk)return;
+ var names=[];
+ if(VOICE.joined&&VOICE.mic&&voiceLevel(VOICE.localAnalyser)>.045)
+  names.push("VOCÊ");
+ Object.keys(VOICE.peers).forEach(function(id){
+  var p=VOICE.peers[id];
+  if(!p.audioEl.muted&&voiceLevel(p.analyser)>.045)
+   names.push(voiceName(id));
+ });
+ var btn=$("btnVoice");
+ if(btn)btn.classList.toggle("talking",names.indexOf("VOCÊ")>=0);
+ if(names.length&&isOnline()){
+  talk.textContent="🎙️ "+names.join(" · ");
+  talk.classList.add("on");
+ }else talk.classList.remove("on");
+},350);
 
 /* ============ PRESENÇA DE AMIGOS + CONVITE DIRETO ============
    Mesmo canal MQTT público do online, numa conexão separada da sala,
@@ -10752,6 +11012,12 @@ function hostMessage(topic,msg){
   shotSound(clamp(msg.w|0,0,4),fa.x,fa.z);
   return;
  }
+ if(msg.t==="rtc"){ /* sinalização da voz: minha ou repassa pro amigo */
+  if(!msg.to||msg.to===NET.myId)voiceHandleSignal(msg);
+  if(msg.to&&msg.to!==NET.myId)transmit(msg);
+  else if(!msg.to)transmit(msg); /* estado da voz: todos da sala sabem */
+  return;
+ }
  var guest=remotes[msg.id||msg.from];
  if(!guest)return;
  guest.lastSeen=Date.now();
@@ -10942,6 +11208,7 @@ function guestSyncMode(msg,players){
 function guestMessage(topic,msg){
  if(!isGuest()||!msg||!msg.t||msg.from===NET.myId)return;
  if(msg.to&&msg.to!==NET.myId)return;
+ if(msg.t==="rtc"){voiceHandleSignal(msg);return;}
  if(msg.t==="welcome"){
   var first=!NET.welcomed;
   NET.welcomed=true;NET.hostId=msg.hostId;NET.lastLobbyAt=Date.now();NET.inviteJoinFrom="";
@@ -11511,7 +11778,7 @@ $("btnServerSave").addEventListener("click",function(){
  audio();
  var u=String($("serverUrl").value||"").trim().replace(/\/+$/,"");
  if(u&&!validServerUrl(u)){
-  $("serverStatus").textContent="⚠️ Endereço inválido. Use algo como wss://arena.seudominio.com — ou deixe vazio pra usar o modo sem servidor.";
+  $("serverStatus").textContent="⚠️ Endereço inválido. Use algo como http://18.220.204.135:8080 — ou deixe vazio pra voltar pro servidor padrão.";
   SFX.dry();return;
  }
  try{
@@ -11522,7 +11789,7 @@ $("btnServerSave").addEventListener("click",function(){
  stopPresence(true);startPresence(); /* presença já vai pelo caminho novo */
  updateServerUI();SFX.ui();
  weaponToast(u?"🖥️ Servidor salvo! Vale pra próxima sala.":
-  "🖥️ Servidor removido: modo atual sem servidor.");
+  "🖥️ Voltou pro servidor padrão da AWS.");
 });
 $("btnServerTest").addEventListener("click",function(){
  audio();
@@ -11559,6 +11826,8 @@ $("roomCode").addEventListener("input",function(){
  this.value=this.value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);});
 $("roomCode").addEventListener("keydown",function(e){if(e.key==="Enter")joinRoom();});
 $("btnLeaveLobby").addEventListener("click",function(){audio();leaveOnline(true);});
+$("btnVoice").addEventListener("click",voiceToggle);
+$("btnVoiceLobby").addEventListener("click",voiceToggle);
 $("btnCopyCode").addEventListener("click",function(){
  if(!NET.code)return;
  copyText(NET.code,null);
