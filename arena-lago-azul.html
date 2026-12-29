@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.2";
-var ALA_BUILD=35;
+var ALA_VERSAO="1.22.3";
+var ALA_BUILD=36;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -892,6 +892,11 @@ body.quadMode #stage #score{top:6px}
 #voiceNotice.on{display:block}
 #voiceNotice.ok{border-color:#2ee66b}
 #voiceNotice.err{border-color:#ff5964}
+/* diagnóstico simples da voz no lobby (pra mandar foto se não funcionar) */
+#voiceDiag{display:none;margin:8px auto 0;max-width:min(680px,96%);background:rgba(8,26,46,.88);border:2px solid rgba(255,255,255,.4);border-radius:12px;padding:7px 12px;font-size:13px;font-weight:800;line-height:1.45;color:#dff2ff;text-align:center;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.6)}
+#voiceDiag.on{display:block}
+#voiceDiag.ok{border-color:#2ee66b;color:#d8ffe6}
+#voiceDiag.err{border-color:#ff5964;color:#ffe1e5}
 #voiceTalk{right:64px;top:278px;text-align:right;display:none;background:rgba(8,40,24,.78);border:2px solid #2ee66b;border-radius:10px;padding:3px 10px;font-size:13px;font-weight:900;color:#d8ffe6;max-width:46vw}
 #voiceTalk.on{display:block}
 #btnVoiceLobby{font-size:23px;line-height:1;padding:9px 16px;min-width:60px}
@@ -2416,6 +2421,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
    <div id="lobbyScore" hidden></div>
    <div class="onlineStatus" id="lobbyStatus" hidden></div>
    <div id="voiceNotice" role="status" aria-live="polite"></div>
+   <div id="voiceDiag" role="status" aria-live="polite"></div>
    <div class="onlineBtns lobbyBtns">
     <button class="backBtn" id="btnLeaveLobby">← SAIR</button>
     <button class="backBtn" id="btnLobbyFriends">👥 CHAMAR AMIGO</button>
@@ -2503,8 +2509,6 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
     <button class="bigBtn" id="btnResume">▶ CONTINUAR</button>
     <button class="ghostBtn" id="btnRestart">↻ REINICIAR PARTIDA</button>
     <button class="ghostBtn" id="btnSound">🔊 SOM: LIGADO</button>
-    <button class="ghostBtn" id="btnAutoFire">🎯 TIRO AUTOMÁTICO: DESLIGADO</button>
-    <button class="ghostBtn" id="btnAimAssist">🧲 ASSISTÊNCIA DE MIRA: BOA</button>
     <div class="sensRow"><span>MIRA</span><input type="range" id="sensRange" min="40" max="200" value="100"><span id="sensVal">100%</span></div>
     <button class="ghostBtn" id="btnQuit">SAIR PRO MENU</button>
    </div>
@@ -2586,8 +2590,8 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.2";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||35;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.3";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||36;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 /* ============ SERVIDOR DEDICADO (ligado, 1.19.0) ============
@@ -2753,42 +2757,27 @@ document.addEventListener("visibilitychange",function(){
  if(!document.hidden)medirPing();
 });
 $("howto").innerHTML=isTouch
- ?"<b>Joystick esquerdo</b> anda · <b>arraste o dedo no meio da tela</b> pra mirar (botões ficam pequenos no canto direito)<br>O tiro é <b>manual</b>: segure o botão grande <b>ATIRAR</b>, ao lado do botão de mirar, pra atirar — a <b>ASSISTÊNCIA DE MIRA boa</b> já vem ligada e gruda a mira no inimigo perto, acompanhando ele. Prefere o antigo? Ligue o <b>TIRO AUTOMÁTICO</b> na pausa e ele atira sozinho ao mirar (assistência ajustável na pausa também)<br>🎧 <b>Use fone</b>: passos e tiros têm direção e distância, e cada arma tem um som!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br>Barra de baixo troca de arma · <b>3 granadas</b> · <b>1 smoke</b> · <b>seringa</b> no canto enche a vida (1 por partida).<br>Ao renascer (sempre em <b>lugar aleatório</b>, longe de inimigo) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>Bastão</b> bate forte de perto · <b>☠</b> cheio = <b>fúria</b>: aura de ki vermelho, tela vermelha com os inimigos destacados em vermelho, dano dobrado e <b>+50% de velocidade</b> por 6s.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim."
- :"<b>WASD</b> anda · <b>mouse</b> mira (clique na tela pra travar)<br>O tiro é <b>manual</b>: segure o botão grande <b>ATIRAR</b>, ao lado do botão de mirar, pra atirar — a <b>ASSISTÊNCIA DE MIRA boa</b> já vem ligada e gruda a mira no inimigo perto, acompanhando ele. Prefere o antigo? Ligue o <b>TIRO AUTOMÁTICO</b> na pausa e ele atira sozinho ao mirar (assistência ajustável na pausa também)<br>🎧 <b>Use fone</b>: passos e tiros têm direção e distância, e cada arma tem um som!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br><b>1–5</b> armas · <b>botão direito</b> mira · <b>Espaço</b> pula · <b>Shift</b> corre<br><b>G</b> granada (3) · <b>H</b> smoke (1) · <b>F</b> injeção vida toda (1) · <b>Esc</b> pausa<br>Ao renascer (sempre em <b>lugar aleatório</b>, longe de inimigo) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim.";
+ ?"<b>Joystick esquerdo</b> anda · <b>arraste o dedo no meio da tela</b> pra mirar (botões ficam pequenos no canto direito)<br>O tiro é <b>manual</b>: segure o botão grande <b>ATIRAR</b>, ao lado do botão de mirar, pra atirar — a <b>ASSISTÊNCIA DE MIRA boa</b> já vem ligada e gruda a mira no inimigo perto, acompanhando ele.<br>🎧 <b>Use fone</b>: passos e tiros têm direção e distância, e cada arma tem um som!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br>Barra de baixo troca de arma · <b>3 granadas</b> · <b>1 smoke</b> · <b>seringa</b> no canto enche a vida (1 por partida).<br>Ao renascer (sempre em <b>lugar aleatório</b>, longe de inimigo) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>Bastão</b> bate forte de perto · <b>☠</b> cheio = <b>fúria</b>: aura de ki vermelho, tela vermelha com os inimigos destacados em vermelho, dano dobrado e <b>+50% de velocidade</b> por 6s.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim."
+ :"<b>WASD</b> anda · <b>mouse</b> mira (clique na tela pra travar)<br>O tiro é <b>manual</b>: segure o botão grande <b>ATIRAR</b>, ao lado do botão de mirar, pra atirar — a <b>ASSISTÊNCIA DE MIRA boa</b> já vem ligada e gruda a mira no inimigo perto, acompanhando ele.<br>🎧 <b>Use fone</b>: passos e tiros têm direção e distância, e cada arma tem um som!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br><b>1–5</b> armas · <b>botão direito</b> mira · <b>Espaço</b> pula · <b>Shift</b> corre<br><b>G</b> granada (3) · <b>H</b> smoke (1) · <b>F</b> injeção vida toda (1) · <b>Esc</b> pausa<br>Ao renascer (sempre em <b>lugar aleatório</b>, longe de inimigo) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim.";
 
 /* ============ ÁUDIO (sintetizado) ============ */
 var AC=null,soundOn=true;
-/* TIRO MANUAL é o padrão ao abrir o jogo (1.18.0): o botão grande
-   ATIRAR, ao lado do botão de mirar, já aparece na partida (solo e
-   online) e só atira segurando ele, com a assistência de mira boa
-   ligada. Quem quiser volta pro TIRO AUTOMÁTICO na pausa — a escolha
-   fica salva neste aparelho (chave nova v2: a antiga, do tempo em que
-   o automático era o padrão e o botão não aparecia, é ignorada). */
+/* TIRO SEMPRE MANUAL: só atira segurando o botão ATIRAR (celular)
+   ou o clique do mouse (PC). Não existe tiro automático. */
 var autoFire=false;
-try{autoFire=localStorage.getItem("ala_autofire_v2")==="1";}catch(e){}
 function syncAutoFire(){
- document.body.classList.toggle("manualFire",!autoFire);
- var b=$("btnAutoFire");
- if(b)b.textContent=autoFire?"🎯 TIRO AUTOMÁTICO: LIGADO":"🎯 TIRO AUTOMÁTICO: DESLIGADO";
- if(autoFire&&typeof G!=="undefined")G.manualHeld=false;
+ document.body.classList.add("manualFire");
 }
 syncAutoFire();
-/* ASSISTÊNCIA DE MIRA (configurações da pausa): só vale no tiro
-   manual — a mira passou perto do inimigo dentro do alcance, ela
-   gruda/puxa suave e acompanha o movimento dele. 0 desligada ·
-   1 fraca · 2 boa (padrão) · 3 forte. Salva neste aparelho. */
+/* ASSISTÊNCIA DE MIRA BOA, fixa, sem ajuste: a mira passou perto do
+   inimigo dentro do alcance, ela gruda/puxa suave e acompanha o
+   movimento dele. */
 var AIM_ASSIST=[null,
  {cone:.045,rate:3},    /* fraca: puxa pouco, de pertinho da mira */
  {cone:.085,rate:5.5},  /* boa: gruda e acompanha o inimigo */
  {cone:.13,rate:9}];    /* forte: pega de mais longe da mira */
-var AIM_ASSIST_NOMES=["DESLIGADA","FRACA","BOA","FORTE"];
-var aimAssist=2;
-try{var aaSalva=parseInt(localStorage.getItem("ala_aimassist_v2"),10);
- if(aaSalva>=0&&aaSalva<=3)aimAssist=aaSalva;}catch(e){}
-function syncAimAssist(){
- var b=$("btnAimAssist");
- if(b)b.textContent="🧲 ASSISTÊNCIA DE MIRA: "+AIM_ASSIST_NOMES[aimAssist];
-}
+var aimAssist=2; /* BOA, sempre */
+function syncAimAssist(){}
 syncAimAssist();
 function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC;}
 /* Som com direção e distância (1.14.0): tiro e passo do inimigo
@@ -5627,7 +5616,8 @@ var NET={mode:"solo",code:"",myId:"",myName:"",hostId:"",started:false,matchId:0
  selfRespawnT:0,connecting:false,snapSyncPending:false,
  ready:false,waiting:false,inMatch:false,counting:false,countTimers:[],roster:[],lastScoreMsg:null,
  gameMode:"quad",myTeam:0,quadTeams:[0,1,2,3],finalData:null,
- inviteId:"",invitedBy:"",partyInvites:{},teamSize:2,queueMode:2,queueParty:"",queueState:""};
+ inviteId:"",invitedBy:"",partyInvites:{},teamSize:2,queueMode:2,queueParty:"",queueState:"",
+ myParty:"",deadHosts:{},migratingAt:0,lastHostMsgAt:0};
 function isOnline(){return NET.mode!=="solo";}
 function isHost(){return NET.mode==="host";}
 function isGuest(){return NET.mode==="guest";}
@@ -7971,13 +7961,11 @@ function endMatch(won,reason,winnerId,finalData){
 }
 function pauseGame(on){
  if(isOnline()){
-  NET.pausedOverlay=!!on;
-  keys={};
-  $("pauseNote").style.display="block";
-  $("btnRestart").style.display=isGuest()?"none":"";
-  $("btnRestart").textContent="↩ VOLTAR AO LOBBY";
-  if(on&&G.state==="playing")$("pauseScreen").classList.remove("hidden");
-  else $("pauseScreen").classList.add("hidden");
+  /* online NÃO tem pausa nem botão de pausa: a partida continua
+     pra todo mundo (pausa só no solo contra bots) */
+  NET.pausedOverlay=false;
+  $("pauseScreen").classList.add("hidden");
+  document.body.classList.remove("paused");
   return;
  }
  $("pauseNote").style.display="none";
@@ -8029,23 +8017,56 @@ function joyMove(e){
  joy.x=v.x/max;joy.y=v.y/max;
  joyKnob.style.transform="translate(calc(-50% + "+v.x+"px),calc(-50% + "+v.y+"px))";
 }
+/* mouse do PC: esquerdo atira, direito mira (ADS) — os dois juntos
+   também. O estado vem do bitmask de botões (e.buttons), porque com
+   o direito segurado o pointerdown do esquerdo nem sempre dispara. */
+var mouseAdsHeld=false;
+function syncMouseButtons(e){
+ if(G.state!=="playing")return;
+ var b=e.buttons||0;
+ var locked=document.pointerLockElement===renderer.domElement;
+ var wasFiring=G.firing;
+ G.firing=locked&&!!(b&1);
+ if(b&2){mouseAdsHeld=true;toggleADS(true);}
+ else if(mouseAdsHeld){mouseAdsHeld=false;toggleADS(false);}
+ if(G.firing&&!wasFiring)tryFire();
+}
+function mouseDownStage(e){
+ audio();
+ if(G.state!=="playing")return;
+ if(e.target&&e.target.closest&&
+    (e.target.closest(".ctl")||e.target.closest(".screen")))return;
+ if(document.pointerLockElement!==renderer.domElement&&
+    renderer.domElement.requestPointerLock){
+  try{var prLock=renderer.domElement.requestPointerLock();
+   if(prLock&&prLock.catch)prLock.catch(function(){});}catch(err){}
+ }
+ syncMouseButtons(e);
+}
+/* mousedown/mouseup disparam pra cada botão, mesmo com outro segurado */
+stage.addEventListener("mousedown",mouseDownStage);
+window.addEventListener("mouseup",function(e){syncMouseButtons(e);});
+window.addEventListener("blur",function(){
+ G.firing=false;
+ if(mouseAdsHeld){mouseAdsHeld=false;toggleADS(false);}
+});
 /* arrastar pra mirar (área livre da tela) */
 stage.addEventListener("pointerdown",function(e){
  audio();
  if(G.state!=="playing")return;
  if(e.target.closest(".ctl")||e.target.closest(".screen"))return;
- if(!isTouch){
-   if(document.pointerLockElement!==renderer.domElement){
-     renderer.domElement.requestPointerLock&&renderer.domElement.requestPointerLock();
-   }else if(e.button===0){G.firing=true;tryFire();}
-   if(e.button===2)toggleADS(true);
-   return;
+ if(e.pointerType==="mouse"||(!e.pointerType&&!isTouch)){
+   mouseDownStage(e);return;
  }
  if(look.id===null){look.id=e.pointerId;look.lastX=e.clientX;look.lastY=e.clientY;}
 });
 stage.addEventListener("pointermove",function(e){
- if(!isTouch&&document.pointerLockElement===renderer.domElement){
-   applyLook(e.movementX||0,e.movementY||0);return;
+ if(e.pointerType==="mouse"||(!e.pointerType&&!isTouch)){
+   if(document.pointerLockElement===renderer.domElement){
+     applyLook(e.movementX||0,e.movementY||0);
+     syncMouseButtons(e); /* esquerdo apertado mirando: atira */
+   }
+   return;
  }
  if(look.id===e.pointerId){
    var v=screenDeltaToLocal(e.clientX-look.lastX,e.clientY-look.lastY);
@@ -8054,11 +8075,13 @@ stage.addEventListener("pointermove",function(e){
  }
 });
 function lookEnd(e){if(look.id===e.pointerId)look.id=null;
- if(!isTouch&&e.button===0)G.firing=false;
- if(!isTouch&&e.button===2)toggleADS(false);}
+ if(e.pointerType==="mouse"||(!e.pointerType&&!isTouch))
+  syncMouseButtons(e);}
 stage.addEventListener("pointerup",lookEnd);
 stage.addEventListener("pointercancel",lookEnd);
 stage.addEventListener("contextmenu",function(e){e.preventDefault();});
+window.addEventListener("contextmenu",function(e){
+ if(G.state==="playing")e.preventDefault();});
 function toggleADS(on){
  if(G.state!=="playing"||!G.player.alive)return;
  if(WEAPONS[G.weapon].melee){G.ads=false;}
@@ -8164,10 +8187,13 @@ function introAt(delay,fn){
   if(!introDone&&G.state==="intro"&&AC&&AC.state==="running")fn();
  },delay));
 }
-/* ============ CONTA LOCAL + AMIGOS (salvo neste celular) ============
-   Cadastro/login simples no aparelho: a senha fica só como hash no
-   localStorage, nunca em texto puro e nunca vai pela rede. Cada conta
-   ganha um ID numérico de 8 dígitos, fixo, pra adicionar amigos. */
+/* ============ CONTA NO SERVIDOR + AMIGOS ============
+   A conta mora no servidor dedicado (nick + senha, ID de 8 dígitos,
+   amigos, missões, inventário, rank e visual no banco do servidor):
+   a mesma conta entra no PC e no celular. O aparelho guarda só uma
+   cópia local pra abrir rápido e jogar se o servidor não responder;
+   conta local antiga migra pro servidor no primeiro login, com o
+   mesmo ID e sem perder progresso. */
 var ACC_KEY="ala_accounts_v1",SES_KEY="ala_session_v1",
  ACC_META_KEY="ala_account_meta_v1";
 var accounts={},currentNick=null,authMode="login",pendingAfterAuth="online";
@@ -8256,6 +8282,10 @@ function finishAccountRestore(){
  updateProfileUI();
  if(myAccount()&&!(window.__ALA_BOOT__&&window.__ALA_BOOT__.pending)){
   startPresence();publishMyPresence(true);
+  if(typeof syncProfileFromServer==="function")syncProfileFromServer();
+  var accMig=myAccount();
+  if(accMig&&!accMig.serverToken)
+   setTimeout(function(){weaponToast("☁️ Sua conta ainda está só neste aparelho. Pra migrar pro servidor sem perder nick, ID, amigos, missões, inventário e rank: saia da conta e entre de novo com sua senha — aí ela vale no PC e no celular.");},2500);
  }
 }
 function restoreAccountMirrors(){
@@ -8323,7 +8353,10 @@ function loadAccounts(){
  }catch(e){}
  restoreAccountMirrors();
 }
-function saveAccounts(){persistAccountData(true);}
+function saveAccounts(){
+ persistAccountData(true);
+ if(typeof uploadProfileToServer==="function")uploadProfileToServer();
+}
 function saveSession(){persistAccountData(true);}
 function hashPass(nick,pass){
  var str="arena-lago-azul:"+nick.toUpperCase()+":"+pass;
@@ -8381,6 +8414,109 @@ function updateProfileUI(){
  /* abrir o jogo, logar ou trocar de nick: mantém nick+ID no servidor */
  registrarContaNoServidor();
 }
+/* ---- conta no servidor: API, perfil e sincronização ---- */
+function serverApi(path,data,token,method){
+ if(!serverConfigured()||typeof fetch!=="function")
+  return Promise.resolve(null);
+ if(location.protocol==="https:"&&/^http:/i.test(serverHttpBase()))
+  return Promise.resolve(null); /* página HTTPS não chama HTTP */
+ var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort();},6000):null;
+ var headers={"Content-Type":"application/json"};
+ if(token)headers.Authorization="Bearer "+token;
+ return fetch(serverHttpBase()+path,{
+  method:method||"POST",headers:headers,
+  body:method==="GET"?undefined:JSON.stringify(data||{}),
+  signal:ctrl?ctrl.signal:undefined
+ }).then(function(r){
+  if(timer)clearTimeout(timer);
+  return r.json().catch(function(){return {};}).then(function(body){
+   return{status:r.status,body:body||{}};});
+ }).catch(function(){if(timer)clearTimeout(timer);return null;});
+}
+function profileOf(acc){
+ return{friends:acc.friends||[],look:acc.look||null,
+  missions:acc.missions||null};
+}
+function mergeServerProfile(acc,perfil,perfilAtualizadoEm){
+ if(!acc||!perfil||typeof perfil!=="object")return;
+ var serverNewer=(+perfilAtualizadoEm||0)>=(acc.profileUpdatedAt||0);
+ /* amigos: união por ID, ninguém some */
+ if(Array.isArray(perfil.friends)){
+  if(!Array.isArray(acc.friends))acc.friends=[];
+  var have={};
+  acc.friends.forEach(function(f){have[f.id]=f;});
+  perfil.friends.forEach(function(f){
+   if(!f||!validAccountId(f.id))return;
+   if(have[f.id]){
+    if((f.rankPts||0)>(have[f.id].rankPts||0))
+     have[f.id].rankPts=f.rankPts;
+   }else{
+    var novo={id:String(f.id),nick:cleanName(f.nick)||"AMIGO",
+     rankPts:f.rankPts||0};
+    acc.friends.push(novo);have[f.id]=novo;
+   }
+  });
+ }
+ if(perfil.look&&serverNewer)acc.look=perfil.look;
+ /* missões/inventário/rank: o maior progresso vence, nada regride */
+ var sm=perfil.missions;
+ if(sm&&typeof sm==="object"){
+  if(!acc.missions)acc.missions=sm;
+  else{
+   var lm=acc.missions;
+   ["progress","claimed","redeemed"].forEach(function(campo){
+    if(!lm[campo])lm[campo]={};
+    if(sm[campo])Object.keys(sm[campo]).forEach(function(k){
+     lm[campo][k]=Math.max(lm[campo][k]|0,sm[campo][k]|0);});
+   });
+   lm.trophies=Math.max(lm.trophies|0,sm.trophies|0);
+   if(sm.rank){
+    if(!lm.rank)lm.rank={pts:0,wins:0,losses:0,streak:0,best:0};
+    ["pts","wins","losses","best"].forEach(function(k){
+     lm.rank[k]=Math.max(lm.rank[k]|0,sm.rank[k]|0);});
+    if(serverNewer)lm.rank.streak=sm.rank.streak|0;
+   }
+   if(serverNewer&&sm.equip)lm.equip=sm.equip;
+   lm.petEquipped=lm.petEquipped!==false||sm.petEquipped!==false;
+   lm.petAnnounced=!!(lm.petAnnounced||sm.petAnnounced);
+  }
+ }
+ acc.profileUpdatedAt=Math.max(acc.profileUpdatedAt||0,
+  +perfilAtualizadoEm||0);
+ missionCache=null;missionCacheKey=null;
+}
+var profileUploadTimer=null,profileSyncKey="";
+function uploadProfileToServer(){
+ var acc=myAccount();
+ if(!acc||!acc.serverToken)return;
+ if(profileUploadTimer)clearTimeout(profileUploadTimer);
+ profileUploadTimer=setTimeout(function(){
+  profileUploadTimer=null;
+  var a=myAccount();if(!a||!a.serverToken)return;
+  serverApi("/api/perfil",{perfil:profileOf(a)},a.serverToken)
+   .then(function(r){
+    if(r&&r.body&&r.body.perfilAtualizadoEm)
+     a.profileUpdatedAt=r.body.perfilAtualizadoEm;
+   });
+ },1500);
+}
+function syncProfileFromServer(){
+ var acc=myAccount();
+ if(!acc||!acc.serverToken)return;
+ var key=acc.nick+"|"+acc.serverToken;
+ if(profileSyncKey===key)return;
+ profileSyncKey=key;
+ serverApi("/api/eu",null,acc.serverToken,"GET").then(function(r){
+  if(!r||r.status!==200||!r.body)return;
+  var a=myAccount();if(!a||a.nick!==acc.nick)return;
+  if(r.body.id)a.id=String(r.body.id);
+  mergeServerProfile(a,r.body.perfil,r.body.perfilAtualizadoEm);
+  saveAccounts();updateProfileUI();
+  applyViewmodelLook(refreshLookCache());
+  uploadProfileToServer(); /* devolve o progresso juntado */
+ });
+}
 function setAuthMode(mode){
  authMode=mode;
  $("tabLogin").classList.toggle("sel",mode==="login");
@@ -8388,6 +8524,34 @@ function setAuthMode(mode){
  $("authPass2").style.display=mode==="register"?"":"none";
  $("btnAuthSubmit").textContent=mode==="register"?"CADASTRAR ▸":"ENTRAR ▸";
  setStatus("authStatus","");
+}
+function finishAuth(nick,aviso){
+ currentNick=nick;saveSession();updateProfileUI();startPresence();
+ registrarContaNoServidor(true);
+ if(!accounts[nick].look){
+  var guestWire=null;
+  try{guestWire=JSON.parse(localStorage.getItem(LOOK_GUEST_KEY)||"null");}catch(e){}
+  if(guestWire){accounts[nick].look=lookToWire(lookFromWire(guestWire));saveAccounts();}
+ }
+ applyViewmodelLook(refreshLookCache());
+ $("authPass").value="";$("authPass2").value="";
+ SFX.ui();
+ if(aviso)weaponToast(aviso);
+ if(pendingAfterAuth==="friends"){renderFriends();showOnlyScreen("friendsScreen");}
+ else if(pendingAfterAuth==="menu")showOnlyScreen("menuScreen");
+ else showOnlyScreen("roomScreen");
+}
+function applyServerAccount(nick,pass,body){
+ var acc=accounts[nick]||{nick:nick,friends:[]};
+ acc.nick=cleanName(body.nick)||nick;
+ acc.hash=hashPass(acc.nick,pass);
+ if(body.id)acc.id=String(body.id);
+ if(body.token)acc.serverToken=body.token;
+ if(!Array.isArray(acc.friends))acc.friends=[];
+ accounts[acc.nick]=acc;
+ mergeServerProfile(acc,body.perfil,body.perfilAtualizadoEm);
+ saveAccounts();
+ return acc.nick;
 }
 function authSubmit(){
  audio();
@@ -8398,37 +8562,80 @@ function authSubmit(){
  if(!/^[A-Z0-9_ ]+$/.test(nick)){setStatus("authStatus","Use só letras, números e _ no nick.","err");return;}
  if(!pass){setStatus("authStatus","Digite sua senha.","err");return;}
  if(pass.length<4){setStatus("authStatus","A senha precisa ter pelo menos 4 caracteres.","err");return;}
+ var local=accounts[nick];
+ var localOk=!!(local&&local.hash===hashPass(nick,pass));
  if(authMode==="register"){
-  if(accounts[nick]){setStatus("authStatus","Esse nick já existe neste celular. Toque em ENTRAR ou escolha outro nick.","err");return;}
   if(!pass2){setStatus("authStatus","Confirme sua senha no campo de baixo.","err");return;}
   if(pass!==pass2){setStatus("authStatus","As senhas não conferem. Digite de novo.","err");return;}
-  accounts[nick]={nick:nick,hash:hashPass(nick,pass),id:genAccountId(),friends:[]};
-  saveAccounts();
- }else{
-  if(!accounts[nick]){setStatus("authStatus","Nick não encontrado neste celular. Confira ou toque em CADASTRAR.","err");return;}
-  if(accounts[nick].hash!==hashPass(nick,pass)){
-   setStatus("authStatus","Senha errada. Tente de novo.","err");
-   $("authPass").value="";return;
+  if(local&&!localOk){
+   setStatus("authStatus","Esse nick já existe neste aparelho com outra senha. Toque em ENTRAR ou escolha outro nick.","err");return;
   }
  }
- currentNick=nick;saveSession();updateProfileUI();startPresence();
- registrarContaNoServidor(true); /* entrou/cadastrou: registra nick+ID */
- /* conta sem visual ainda adota o que foi personalizado sem conta */
- if(!accounts[nick].look){
-  var guestWire=null;
-  try{guestWire=JSON.parse(localStorage.getItem(LOOK_GUEST_KEY)||"null");}catch(e){}
-  if(guestWire){accounts[nick].look=lookToWire(lookFromWire(guestWire));saveAccounts();}
- }
- applyViewmodelLook(refreshLookCache());
- $("authPass").value="";$("authPass2").value="";
- SFX.ui();
- if(pendingAfterAuth==="friends"){renderFriends();showOnlyScreen("friendsScreen");}
- else if(pendingAfterAuth==="menu")showOnlyScreen("menuScreen");
- else showOnlyScreen("roomScreen");
+ setStatus("authStatus","Falando com o servidor da conta…","");
+ var cadastrar=function(){
+  var dados={nick:nick,senha:pass};
+  if(local){dados.idDesejado=local.id;dados.perfil=profileOf(local);}
+  return serverApi("/api/cadastrar",dados).then(function(r){
+   if(r&&(r.status===201||r.status===200)&&r.body&&r.body.ok){
+    var n2=applyServerAccount(nick,pass,r.body);
+    uploadProfileToServer();
+    finishAuth(n2,local?"✅ Conta migrada pro servidor! Mesmo ID e progresso — agora entra com ela no PC e no celular.":
+     "✅ Conta criada no servidor! Entra com ela no PC e no celular.");
+    return true;
+   }
+   if(r&&r.status===409){
+    setStatus("authStatus","Esse nick já existe no servidor. Toque em ENTRAR com a senha dele.","err");
+    return true;
+   }
+   return false;
+  });
+ };
+ var entrarServidor=function(){
+  return serverApi("/api/entrar",{nick:nick,senha:pass}).then(function(r){
+   if(r&&r.status===200&&r.body&&r.body.ok){
+    var n2=applyServerAccount(nick,pass,r.body);
+    uploadProfileToServer();
+    finishAuth(n2,"✅ Conta do servidor: amigos, missões, inventário e rank valem em qualquer aparelho.");
+    return true;
+   }
+   if(r&&r.status===401){
+    /* conta local antiga ainda não migrada: cadastra no servidor
+       com o mesmo ID e todo o progresso, sem perder nada */
+    if(localOk)return cadastrar();
+    setStatus("authStatus","Nick ou senha errados no servidor. Confira ou toque em CADASTRAR.","err");
+    $("authPass").value="";
+    return true;
+   }
+   return false; /* servidor não respondeu */
+  });
+ };
+ var semServidor=function(){
+  if(authMode==="register"){
+   if(local){finishAuth(nick,"⚠️ Servidor não respondeu: entrou com a conta deste aparelho; ela migra sozinha no próximo login com servidor.");return;}
+   accounts[nick]={nick:nick,hash:hashPass(nick,pass),id:genAccountId(),friends:[]};
+   saveAccounts();
+   finishAuth(nick,"⚠️ Servidor não respondeu: conta criada neste aparelho por enquanto; ela migra pro servidor no próximo login com ele no ar.");
+   return;
+  }
+  if(localOk){
+   finishAuth(nick,"⚠️ Servidor não respondeu: entrou com a cópia deste aparelho.");
+   return;
+  }
+  setStatus("authStatus",local?"Senha errada. Tente de novo.":
+   "Não achei essa conta e o servidor não respondeu. Confira o nick ou toque em CADASTRAR.","err");
+  if(local)$("authPass").value="";
+ };
+ var fluxo=authMode==="register"?cadastrar():entrarServidor();
+ fluxo.then(function(resolvido){if(!resolvido)semServidor();});
 }
 function logout(){
  if(isOnline())leaveOnline(false);
  stopPresence(true);
+ var accOut=myAccount();
+ if(accOut&&accOut.serverToken){
+  serverApi("/api/sair",{},accOut.serverToken);
+  delete accOut.serverToken;profileSyncKey="";
+ }
  currentNick=null;saveSession();updateProfileUI();
  applyViewmodelLook(refreshLookCache());
  showOnlyScreen("menuScreen");
@@ -8436,6 +8643,8 @@ function logout(){
 function renderFriends(){
  var acc=myAccount();if(!acc)return;
  $("myIdText").textContent=acc.id;
+ if(!acc.serverToken)setStatus("friendsStatus",
+  "☁️ Conta ainda só neste aparelho: saia e entre de novo com sua senha pra migrar pro servidor (mesmo ID e progresso, vale no PC e no celular).","err");
  var list=$("friendsList");list.innerHTML="";
  if(!acc.friends.length){
   var em=document.createElement("div");em.className="emptyFriends";
@@ -8549,7 +8758,8 @@ function genPlayerId(){
 function rosterArray(){
  var acc=myAccount();
  var arr=[{id:NET.myId,name:NET.myName,ci:0,host:true,ready:true,waiting:false,
-  accId:acc?acc.id:"",rk:myRankPts(),party:"q:"+(acc?acc.id:NET.myId),
+  accId:acc?acc.id:"",rk:myRankPts(),
+  party:NET.myParty||("q:"+(acc?acc.id:NET.myId)),
   team:validTeam(NET.myTeam),pet:petWireOf(petEquipped()),
   look:lookToWire(displayLook({baseLook:currentLook(),team:NET.myTeam}))}];
  remoteList().forEach(function(r){
@@ -9738,6 +9948,7 @@ function renderRoster(players){
   var active=NET.roster.filter(function(pl){return !pl.waiting;});
   var waiting=NET.roster.filter(function(pl){return pl.waiting;});
   var dist=quadDistribution(active.map(function(pl){return pl.team;}),
+   NET.queueMode===1?active.map(function(pl){return "solo:"+pl.id;}):
    active.map(function(pl){return pl.party||pl.id;}));
   var assigned={};
   active.forEach(function(pl,i){assigned[pl.id]=dist.teams[i];});
@@ -9790,7 +10001,8 @@ function lobbyUI(){
  if(!isHost()||QUEUE.active||NET.counting||NET.started)lobbyPickerOpen=false;
  $("lobbyHint").textContent=!isHost()?
   "Você está no lobby do amigo e cai NO TIME dele 🤝 · 🎙️ microfone abre sozinho, 🔊 muta":
-  lobbyPickerOpen?"Escolha o modo pra procurar partida 👇 Amigos do lobby caem NO SEU TIME 🤝":
+  lobbyPickerOpen?"Escolha o modo pra procurar partida 👇 SOLO = cada um em time aleatório 🎲 · DUPLA/TRIO/SQUAD = lobby no mesmo time 🤝":
+  NET.queueMode===1?"SOLO 🎲 cada jogador cai em um time aleatório — sem precisar entrar no lobby de ninguém!":
   "Amigos do lobby jogam NO SEU TIME 🤝 Toque JOGAR e escolha o modo!";
  /* modos escondidos no lobby: o painel só abre pelo botão JOGAR do dono */
  $("lobbyModes").classList.toggle("open",lobbyPickerOpen);
@@ -9799,13 +10011,14 @@ function lobbyUI(){
   document.querySelectorAll("#lobbyModes .modeBtn"),function(b){
    var m=+b.getAttribute("data-mode");
    b.classList.toggle("sel",m===NET.queueMode);
-   b.disabled=!isHost()||NET.counting||party>m;
+   b.disabled=!isHost()||NET.counting||
+    (party>m&&!(m===1&&party<=4));
   });
  Array.prototype.forEach.call(
   document.querySelectorAll("#modeGrid .modeBtn"),function(b){
    var m=+b.getAttribute("data-mode");
    b.classList.toggle("sel",m===NET.queueMode);
-   b.disabled=party>m; /* dupla no lobby: SOLO desativado, etc. */
+   b.disabled=party>m&&!(m===1&&party<=4); /* SOLO sempre pode */
   });
  $("btnLobbyFriends").style.display="";
  if(isHost()){
@@ -9987,7 +10200,17 @@ function leaveOnline(showMenu){
  if(typeof voiceLeave==="function")voiceLeave();
  var wasHost=isHost(),oldCode=NET.code;
  if(isGuest())toHost({t:"bye"});
- else if(wasHost){transmit({t:"hostbye"});publishRoomPresence(false,oldCode);}
+ else if(wasHost){
+  var succId=migrationSuccessor(rosterArray().filter(function(pl){
+   return pl.id!==NET.myId;}));
+  if(succId)transmit({t:"host-migrate",oldHostId:NET.myId,
+   newHostId:succId,players:rosterArray(),
+   snap:NET.started?snapshotMsg():null,map:NET.map,gm:NET.gameMode,
+   mid:NET.matchId,qt:NET.quadTeams,ts:NET.teamSize,
+   qmode:NET.queueMode});
+  else transmit({t:"hostbye"});
+  publishRoomPresence(false,oldCode);
+ }
  fecharRede();clearRemotes();
  if(wasHost&&typeof PRES!=="undefined")
   PRES.pendingSends=PRES.pendingSends.filter(function(p){return p.code!==oldCode;});
@@ -9995,7 +10218,7 @@ function leaveOnline(showMenu){
  NET.ready=false;NET.waiting=false;NET.inMatch=false;NET.lastScoreMsg=null;NET.inviteFor=null;
  NET.directInvite=null;NET.inviteJoinFrom="";NET.inviteId="";NET.invitedBy="";
  NET.queueParty="";NET.queueState="";NET.finalData=null;NET.quadTeams=[0,1,2,3];
- NET.pausedOverlay=false;
+ NET.pausedOverlay=false;NET.deadHosts={};NET.myParty="";NET.migratingAt=0;
  G.player.css="#ffd60a";
  $("pauseScreen").classList.add("hidden");
  document.body.classList.remove("paused");
@@ -10005,6 +10228,186 @@ function leaveOnline(showMenu){
   hideOnlineScreens();$("endScreen").classList.add("hidden");
   showOnlyScreen("menuScreen");applyMap(selectedMap);resetMatch();
  }
+}
+/* ============ TROCA DE ANFITRIÃO ============
+   A sala/lobby/fila vivem no servidor dedicado: ele guarda o
+   último lobby + snapshot de cada sala e, se o anfitrião sair ou
+   cair, elege o próximo jogador e manda host-migrate com o estado.
+   Quem assume continua a partida de onde estava (bots, placar,
+   round, posições) e os outros só mandam hello de novo — ninguém
+   cai. Sem servidor (MQTT de reserva), a eleição é pela ordem do
+   lobby, igual em todos os aparelhos. */
+function migrationSuccessor(players){
+ var list=(players&&players.length?players:NET.roster)||[];
+ var cands=list.filter(function(pl){
+  return pl&&pl.id&&pl.id!==NET.hostId&&!NET.deadHosts[pl.id];});
+ if(!cands.length)return null;
+ var inGame=cands.filter(function(pl){return !pl.waiting;});
+ return (inGame[0]||cands[0]).id;
+}
+function applySnapBots(snap){
+ if(!snap||!Array.isArray(snap.bots))return;
+ snap.bots.forEach(function(bs,i){
+  var b=bots[i];if(!b||!bs)return;
+  b.active=!!bs.active;b.alive=!!bs.alive;b.hp=+bs.hp||0;
+  b.kills=bs.kills|0;b.deaths=bs.deaths|0;
+  b.dmg=Math.max(0,Math.round(+bs.dmg||0));
+  b.team=(typeof bs.team==="undefined"||bs.team<0)?-1:validTeam(bs.team);
+  if(typeof bs.ar==="number")b.armor=clamp(bs.ar,0,ARMOR_MAX);
+  if(typeof bs.sh==="number")b.shieldT=clamp(bs.sh,0,SHIELD_TIME);
+  b.pos.set(+bs.x||0,0,+bs.z||0);b.y=+bs.y||0;
+  b.targetPos.copy(b.pos);b.targetYaw=+bs.yaw||0;b.yaw=b.targetYaw;
+  b.climbVis=!!bs.cl;b.mesh.group.visible=b.active&&b.alive;
+  if(b.active)refreshEntLook(b);
+ });
+}
+function becomeHost(state){
+ state=state||{};
+ var oldHost=state.oldHostId||NET.hostId;
+ if(oldHost)NET.deadHosts[oldHost]=true;
+ var players=(state.players&&state.players.length?state.players:NET.roster)||[];
+ var snap=state.snap||NET.lastScoreMsg||null;
+ var wasCounting=!!NET.counting;
+ if(state.map)guestApplyMap(state.map);
+ if(state.gm)NET.gameMode=validMode(state.gm);
+ if(state.qt)NET.quadTeams=validQuadTeams(state.qt);
+ if(state.ts)NET.teamSize=validTeamSize(state.ts);
+ if(state.qmode)NET.queueMode=validTeamSize(state.qmode);
+ if(typeof state.mid==="number")NET.matchId=state.mid;
+ NET.mode="host";NET.hostId=NET.myId;NET.welcomed=true;
+ NET.migratingAt=Date.now();NET.queueState="";
+ stopQueue(true);queueStatusUI("");
+ var snapIds={};
+ if(snap&&Array.isArray(snap.players))
+  snap.players.forEach(function(pl){snapIds[pl.id]=pl;});
+ var keep={};
+ players.forEach(function(pl){
+  if(!pl||!pl.id||pl.id===NET.myId||pl.id===oldHost)return;
+  keep[pl.id]=true;
+  var r=remotes[pl.id];
+  if(!r)r=makeRemote(pl.id,cleanName(pl.name)||"AMIGO",pl.ci||1,
+   lookFromWire(pl.look));
+  r.name=cleanName(pl.name)||r.name;
+  r.team=validTeam(pl.team);r.ready=!!pl.ready;
+  r.waiting=!!pl.waiting;
+  r.inMatch=!!NET.started&&!r.waiting&&
+   (!snap||!!snapIds[pl.id]||!Object.keys(snapIds).length);
+  if(pl.accId)r.accId=String(pl.accId);
+  if(typeof pl.rk==="number")r.rk=pl.rk;
+  if(pl.party)r.party=String(pl.party);
+  r.pet=petFromWire(pl.pet);
+  var sp=snapIds[pl.id];
+  if(sp){
+   r.pos.set(+sp.x||0,0,+sp.z||0);r.y=+sp.y||0;
+   r.targetPos.copy(r.pos);r.targetPos.y=r.y;
+   r.yaw=+sp.yaw||0;r.targetYaw=r.yaw;
+   r.hp=+sp.hp||0;r.alive=!!sp.alive;
+   r.kills=sp.kills|0;r.deaths=sp.deaths|0;
+   r.dmg=Math.max(0,Math.round(+sp.dmg||0));
+   if(typeof sp.ar==="number")r.armor=clamp(sp.ar,0,75);
+   if(typeof sp.sh==="number")r.shieldT=clamp(sp.sh,0,SHIELD_TIME);
+   r.weapon=sp.w|0;r.climbVis=!!sp.cl;
+   r.mesh.group.visible=r.alive&&r.inMatch;
+  }
+  r.lastSeen=Date.now(); /* tempo pra mandar hello de novo */
+  refreshEntLook(r);
+  r.tag.querySelector(".nm").textContent=nickWithMedal(r.name,r.rk);
+ });
+ Object.keys(remotes).forEach(function(id){
+  if(!keep[id])removeRemote(id);});
+ applySnapBots(snap);
+ if(snap){
+  if(typeof snap.time==="number")G.timeLeft=Math.max(0,snap.time);
+  if(snap.round&&typeof snap.round.num==="number"){
+   var wins={};
+   if(snap.round.wins)Object.keys(snap.round.wins).forEach(function(k){
+    wins[k]=Math.max(0,snap.round.wins[k]|0);});
+   G.round={num:Math.max(1,snap.round.num|0),wins:wins,
+    phase:snap.round.phase==="over"?"over":"playing",
+    overT:Math.max(0,+snap.round.overT||0),
+    winner:(typeof snap.round.winner==="undefined"?null:snap.round.winner),
+    deadFill:{}};
+  }
+ }
+ NET.inMatch=!!NET.started&&!NET.waiting;
+ if(NET.started)NET.waiting=false;
+ fecharRede();connectHost(0,0);
+ publishRoomPresence(true);
+ if(G.state==="ended"){
+  backToLobby();
+  weaponToast("👑 O anfitrião saiu — você assumiu o lobby e a sala continua!");
+  return;
+ }
+ if(wasCounting&&!NET.started){
+  clearCountdown();NET.counting=false;
+  showOnlyScreen("lobbyScreen");G.state="menu";
+  document.body.classList.add("inMenu");
+  renderRoster(rosterArray());
+  weaponToast("👑 O anfitrião saiu — você assumiu e a partida vai começar!");
+  hostStartCountdown();return;
+ }
+ if(NET.started){
+  if(NET.waiting||(G.state!=="playing"&&G.state!=="paused")){
+   /* quem esperava assume a vaga do anfitrião que saiu e entra
+      na partida no lugar dele, sem resetar placar nem round */
+   var oldPl=null;
+   players.forEach(function(pl){if(pl.id===oldHost)oldPl=pl;});
+   var oldSnap=snapIds[oldHost];
+   if(oldPl){NET.myTeam=validTeam(oldPl.team);G.player.team=NET.myTeam;}
+   if(oldSnap){
+    G.player.pos.set(+oldSnap.x||0,0,+oldSnap.z||0);
+    G.player.y=+oldSnap.y||0;G.player.yaw=+oldSnap.yaw||0;
+    G.player.hp=Math.max(1,+oldSnap.hp||100);
+    G.player.alive=true;
+   }
+   NET.waiting=false;NET.inMatch=true;
+   hideOnlineScreens();$("endScreen").classList.add("hidden");
+   $("pauseScreen").classList.add("hidden");
+   G.state="playing";
+   document.body.classList.remove("inMenu","paused");
+   giveShield(G.player);
+  }
+  adjustBotFill(); /* bot entra no lugar de quem saiu */
+  if(G.state==="playing")hideOnlineScreens();
+  transmit(hostLobbyMsg());forceSnapshot();
+  banner("👑 VOCÊ ASSUMIU A PARTIDA!",
+   "O anfitrião saiu, mas ninguém cai: a partida continua de onde estava.");
+ }else{
+  NET.started=false;NET.inMatch=false;
+  showOnlyScreen("lobbyScreen");G.state="menu";
+  document.body.classList.add("inMenu");
+  document.body.classList.remove("paused");
+  renderRoster(rosterArray());hostLobbyStatus();
+  transmit(hostLobbyMsg());
+  weaponToast("👑 O anfitrião saiu — você assumiu o lobby, a sala continua!");
+ }
+ lobbyUI();
+}
+function handleHostMigration(msg){
+ if(!isGuest())return;
+ var oldHost=String(msg.oldHostId||NET.hostId||"");
+ var newHost=String(msg.newHostId||"");
+ if(!newHost||newHost===oldHost)return;
+ if(oldHost)NET.deadHosts[oldHost]=true;
+ if(newHost===NET.myId){becomeHost(msg);return;}
+ NET.hostId=newHost;NET.migratingAt=Date.now();NET.queueState="";
+ NET.lastSnapAt=Date.now();NET.lastLobbyAt=Date.now();
+ if(oldHost)removeRemote(oldHost);
+ /* hello de novo pro novo anfitrião me registrar (sem sair da partida) */
+ var hello=function(){if(isGuest())toHost(helloMsg());};
+ hello();setTimeout(hello,1500);setTimeout(hello,3500);
+ weaponToast("👑 O anfitrião saiu — a partida continua com novo anfitrião!");
+}
+function tryHostMigration(reason){
+ if(!isGuest()||!NET.welcomed)return false;
+ if(Date.now()-NET.migratingAt<3000)return true; /* já migrando */
+ var succ=migrationSuccessor(NET.roster);
+ if(!succ)return false;
+ handleHostMigration({oldHostId:NET.hostId,newHostId:succ,
+  players:NET.roster,snap:NET.lastScoreMsg,map:NET.map,
+  gm:NET.gameMode,mid:NET.matchId,qt:NET.quadTeams,
+  ts:NET.teamSize,qmode:NET.queueMode});
+ return true;
 }
 function hostLost(text){
  leaveOnline(false);
@@ -10031,8 +10434,16 @@ function hostStartCountdown(){
   partyKeys=["q:"+(hostAcc?hostAcc.id:NET.myId)].concat(
    guestPlayers.map(function(r){
     return r.party||("q:"+(hostAcc?hostAcc.id:NET.myId));}));
-  var dist=quadDistribution([NET.myTeam].concat(
-   guestPlayers.map(function(r){return r.team;})),partyKeys);
+  var prefs=[NET.myTeam].concat(
+   guestPlayers.map(function(r){return r.team;}));
+  if(NET.queueMode===1){
+   /* SOLO: ninguém precisa entrar no lobby do outro e ninguém cai
+      no mesmo time por party — times aleatórios, um pra cada um */
+   partyKeys=prefs.map(function(_,i){return "solo:"+i;});
+   prefs=[0,1,2,3].sort(function(){return Math.random()-.5;})
+    .concat(prefs.slice(4));
+  }
+  var dist=quadDistribution(prefs,partyKeys);
   NET.myTeam=dist.teams[0];selectedTeam=NET.myTeam;G.player.team=NET.myTeam;
   teamsMsg={};teamsMsg[NET.myId]=NET.myTeam;
   guestPlayers.forEach(function(r,i){
@@ -10382,7 +10793,8 @@ function failJoin(){
 var VOICE={joined:false,mic:false,stream:null,peers:{},peerState:{},
  roomKey:"",lastStateAt:0,blockedWarned:{},retryAfter:{},actx:null,
  localAnalyser:null,busy:false,noticeTimer:null,autoBlocked:false,
- requestPromise:null,requestGen:0};
+ requestPromise:null,requestGen:0,session:0,lastMicError:"",
+ pendingOffers:{},orphanIce:{},autoRetries:0,diagText:""};
 var VOICE_ICE=[{urls:"stun:stun.l.google.com:19302"},
  {urls:"stun:stun1.l.google.com:19302"}];
 function voiceName(id){
@@ -10397,7 +10809,7 @@ function voiceAudible(pl){
  return validTeam(pl.team)===validTeam(NET.myTeam);
 }
 function voiceSend(to,kind,data){
- var msg={t:"rtc",src:NET.myId,to:to||null,kind:kind};
+ var msg={t:"rtc",src:NET.myId,to:to||null,kind:kind,vs:VOICE.session};
  if(data)for(var k in data)msg[k]=data[k];
  if(isHost())transmit(msg);else toHost(msg);
 }
@@ -10419,6 +10831,12 @@ function voiceStopStream(stream){
   try{t.stop();}catch(e){}});}catch(e){}
 }
 function voiceLeave(){
+ /* avisa a sala na hora (senão o amigo fica 12s achando que ainda
+    estou na voz, segurando uma conexão morta) */
+ if(VOICE.joined){VOICE.joined=false;VOICE.mic=false;
+  try{voiceBroadcastState();}catch(e){}}
+ VOICE.session++;VOICE.pendingOffers={};VOICE.orphanIce={};
+ VOICE.autoRetries=0;VOICE.lastMicError="";
  Object.keys(VOICE.peers).forEach(voiceClosePeer);
  /* invalida um pedido de microfone ainda em andamento: quando ele
     voltar, a stream é descartada em vez de reabrir a voz sozinha.
@@ -10438,7 +10856,12 @@ function voiceAnalyser(stream){
   if(VOICE.actx.state==="suspended")VOICE.actx.resume();
   var src=VOICE.actx.createMediaStreamSource(stream);
   var an=VOICE.actx.createAnalyser();an.fftSize=512;
-  src.connect(an);return an;
+  src.connect(an);
+  /* saída muda só pra manter o grafo de áudio "puxando": analisador
+     solto já fez Chrome/WebView calar o áudio remoto do WebRTC */
+  var g=VOICE.actx.createGain();g.gain.value=0;
+  an.connect(g);g.connect(VOICE.actx.destination);
+  return an;
  }catch(e){return null;}
 }
 function voiceLevel(an){
@@ -10448,29 +10871,65 @@ function voiceLevel(an){
  var sum=0;for(var i=0;i<buf.length;i++){var d=(buf[i]-128)/128;sum+=d*d;}
  return Math.sqrt(sum/buf.length);
 }
-function voiceCreatePeer(id){
- if(VOICE.peers[id]||!VOICE.stream)return VOICE.peers[id];
+function voicePlayPeer(peer){
+ if(!peer||!peer.audioEl||!peer.hasTrack)return;
+ peer.lastPlayTry=Date.now();
+ if(VOICE.actx&&VOICE.actx.state==="suspended")
+  VOICE.actx.resume().catch(function(){});
+ var pr;
+ try{pr=peer.audioEl.play();}catch(e){peer.playBlocked=true;return;}
+ if(pr&&pr.then)pr.then(function(){peer.playBlocked=false;voiceDiagUpdate();},
+  function(){peer.playBlocked=true;voiceDiagUpdate();});
+}
+function voiceCreatePeer(id,remoteVs){
+ if(VOICE.peers[id])return VOICE.peers[id];
  var pc;
  try{pc=new RTCPeerConnection({iceServers:VOICE_ICE});}
  catch(e){return null;}
  var audioEl=document.createElement("audio");
  audioEl.autoplay=true;audioEl.playsInline=true;
- audioEl.style.display="none";document.body.appendChild(audioEl);
- var peer={pc:pc,audioEl:audioEl,analyser:null,iceQueue:[],createdAt:Date.now()};
+ audioEl.muted=false;audioEl.volume=1;
+ /* NÃO display:none — alguns WebView não tocam áudio escondido assim */
+ audioEl.style.cssText="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none";
+ document.body.appendChild(audioEl);
+ var peer={pc:pc,audioEl:audioEl,analyser:null,iceQueue:[],
+  createdAt:Date.now(),vs:remoteVs||0,hasTrack:false,
+  playBlocked:false,lastPlayTry:0};
  VOICE.peers[id]=peer;
- VOICE.stream.getTracks().forEach(function(t){
-  try{pc.addTrack(t,VOICE.stream);}catch(e){}});
+ /* candidatos que chegaram antes da oferta não se perdem */
+ var orphans=VOICE.orphanIce[id]||[];delete VOICE.orphanIce[id];
+ orphans.forEach(function(o){
+  if(Date.now()-o.at<30000)peer.iceQueue.push(o.cand);});
+ if(VOICE.stream&&voiceStreamAlive()){
+  VOICE.stream.getTracks().forEach(function(t){
+   try{pc.addTrack(t,VOICE.stream);}catch(e){}});
+ }else{
+  /* microfone não abriu: entra SÓ OUVINDO em vez de ficar sem voz */
+  try{pc.addTransceiver("audio",{direction:"recvonly"});}catch(e){}
+ }
  pc.onicecandidate=function(ev){
   if(ev.candidate)voiceSend(id,"ice",{cand:ev.candidate.toJSON()});};
  pc.ontrack=function(ev){
   var stream=ev.streams&&ev.streams[0];
   if(!stream)return;
+  peer.hasTrack=true;
   audioEl.srcObject=stream;
   peer.analyser=voiceAnalyser(stream);
-  var pr=audioEl.play();if(pr&&pr.catch)pr.catch(function(){});
+  voicePlayPeer(peer);voiceDiagUpdate();
  };
+ audioEl.onplaying=function(){peer.playBlocked=false;voiceDiagUpdate();};
  pc.onconnectionstatechange=function(){
   var st=pc.connectionState;
+  if(st==="connected"){
+   delete VOICE.blockedWarned[id];voicePlayPeer(peer);voiceDiagUpdate();
+  }
+  if(st==="disconnected"){
+   /* caiu: dá 3s pra voltar sozinho; não voltou, refaz a conexão */
+   setTimeout(function(){
+    if(VOICE.peers[id]===peer&&pc.connectionState==="disconnected"){
+     voiceClosePeer(id);VOICE.retryAfter[id]=Date.now()+1000;voiceSync();}
+   },3000);
+  }
   if(st==="failed"||st==="closed"){
    /* rede bloqueou a voz com este amigo: avisa 1x, fecha e só
       tenta de novo depois de um tempo — o jogo não trava */
@@ -10479,7 +10938,7 @@ function voiceCreatePeer(id){
     weaponToast("🎙️ A rede bloqueou a voz com "+voiceName(id)+
      " — o jogo continua normal.");
    }
-   VOICE.retryAfter[id]=Date.now()+20000;
+   VOICE.retryAfter[id]=Date.now()+6000;
    voiceClosePeer(id);
   }
  };
@@ -10497,15 +10956,49 @@ function voiceHandleSignal(msg){
  var from=String(msg.src||msg.from||"");
  if(!from||from===NET.myId)return;
  if(msg.kind==="state"){
-  VOICE.peerState[from]={on:!!msg.on,mic:!!msg.mic,at:Date.now()};
+  var prevSt=VOICE.peerState[from];
+  VOICE.peerState[from]={on:!!msg.on,mic:!!msg.mic,at:Date.now(),
+   vs:msg.vs||0};
+  /* amigo reabriu o microfone (sessão nova): a conexão velha tem a
+     faixa morta — fecha pra refazer com a faixa nova */
+  if(prevSt&&msg.vs&&prevSt.vs&&msg.vs!==prevSt.vs)voiceClosePeer(from);
   if(!msg.on)voiceClosePeer(from);
   voiceSync();return;
  }
  var pl=(NET.roster||[]).filter(function(p){return p.id===from;})[0];
- if(!VOICE.joined||!voiceAudible(pl))return; /* outro time: nem abre */
+ if(!voiceAudible(pl))return; /* outro time: nem abre */
+ if(msg.kind==="offer"&&!VOICE.joined){
+  /* oferta chegou enquanto meu microfone ainda está abrindo:
+     guarda e responde assim que entrar na voz, sem perder */
+  VOICE.pendingOffers[from]={msg:msg,at:Date.now()};
+  voiceAutoJoin();return;
+ }
+ if(!VOICE.joined){
+  if(msg.kind==="ice"&&msg.cand){
+   var buf=VOICE.orphanIce[from]||(VOICE.orphanIce[from]=[]);
+   if(buf.length<30)buf.push({cand:msg.cand,at:Date.now()});
+  }
+  return;
+ }
+ var oldPeer=VOICE.peers[from];
+ if(oldPeer&&msg.vs&&oldPeer.vs&&msg.vs!==oldPeer.vs){
+  voiceClosePeer(from);oldPeer=null; /* sessão nova do amigo */
+ }
  if(msg.kind==="offer"){
-  var peer=voiceCreatePeer(from);if(!peer)return;
-  peer.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp))
+  var peer=voiceCreatePeer(from,msg.vs);if(!peer)return;
+  if(msg.vs)peer.vs=msg.vs;
+  var startAnswer=function(){
+   return peer.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+  };
+  var answerFlow;
+  if(peer.pc.signalingState!=="stable"){
+   /* colisão de ofertas: o id menor cede (rollback) e responde;
+      o maior ignora — a oferta dele é a que vale */
+   if(!(NET.myId<from))return;
+   answerFlow=peer.pc.setLocalDescription({type:"rollback"})
+    .then(startAnswer);
+  }else answerFlow=startAnswer();
+  answerFlow
   .then(function(){
    peer.iceQueue.forEach(function(c){
     peer.pc.addIceCandidate(new RTCIceCandidate(c)).catch(function(){});});
@@ -10525,7 +11018,13 @@ function voiceHandleSignal(msg){
    p2.iceQueue=[];
   }).catch(function(){});
  }else if(msg.kind==="ice"){
-  var p3=VOICE.peers[from];if(!p3||!msg.cand)return;
+  if(!msg.cand)return;
+  var p3=VOICE.peers[from];
+  if(!p3){ /* ICE antes da oferta: guarda em vez de jogar fora */
+   var buf2=VOICE.orphanIce[from]||(VOICE.orphanIce[from]=[]);
+   if(buf2.length<30)buf2.push({cand:msg.cand,at:Date.now()});
+   return;
+  }
   if(p3.pc.remoteDescription)
    p3.pc.addIceCandidate(new RTCIceCandidate(msg.cand)).catch(function(){});
   else p3.iceQueue.push(msg.cand);
@@ -10546,7 +11045,7 @@ function voiceSync(){
  if(isOnline()&&!VOICE.joined&&!VOICE.busy&&!VOICE.autoBlocked&&
     (NET.roster||[]).some(function(pl){return voiceAudible(pl);}))
   voiceAutoJoin();
- if(!isOnline()||!VOICE.joined){voiceUI();return;}
+ if(!isOnline()||!VOICE.joined){voiceUI();voiceDiagUpdate();return;}
  if(Date.now()-VOICE.lastStateAt>4000)voiceBroadcastState();
  var desired={};
  (NET.roster||[]).forEach(function(pl){
@@ -10563,18 +11062,70 @@ function voiceSync(){
  });
  Object.keys(desired).forEach(function(id){
   var peer=VOICE.peers[id];
+  /* áudio remoto bloqueado pelo autoplay: tenta de novo (o toque
+     na tela também destrava — ver listener abaixo) */
+  if(peer&&peer.hasTrack&&peer.audioEl.paused&&!peer.audioEl.muted&&
+     Date.now()-peer.lastPlayTry>3000)voicePlayPeer(peer);
   /* conexão travada (offer perdido, rede lenta): fecha e tenta de
      novo em vez de ficar sem voz pra sempre */
   if(peer&&peer.pc.connectionState!=="connected"&&
-     Date.now()-peer.createdAt>8000){
+     Date.now()-peer.createdAt>7000){
    voiceClosePeer(id);VOICE.retryAfter[id]=Date.now()+1200;peer=null;
   }
   /* um lado só oferece (o de id menor) pra não dar colisão */
   if(!peer&&NET.myId<id&&
      Date.now()>(VOICE.retryAfter[id]||0))voiceOffer(id);
  });
- voiceUI();
+ voiceUI();voiceDiagUpdate();
 }
+/* diagnóstico simples da voz na tela do lobby: estado do meu
+   microfone e de cada amigo audível, pra mandar foto se falhar */
+function voiceDiagUpdate(){
+ var el=$("voiceDiag");if(!el)return;
+ if(!isOnline()){
+  if(VOICE.diagText){VOICE.diagText="";el.textContent="";}
+  el.className="";return;
+ }
+ var micTxt=VOICE.busy?"pedindo permissão…":
+  (VOICE.joined&&voiceStreamAlive()?
+   (VOICE.mic?"ABERTO 🔊":"MUTADO 🔇"):
+   (VOICE.lastMicError?
+    "ERRO "+VOICE.lastMicError+" (só ouvindo)":"fechado"));
+ var parts=["🎙️ Voz "+VERSAO_JOGO+" · seu mic: "+micTxt];
+ var audiveis=(NET.roster||[]).filter(function(pl){
+  return voiceAudible(pl);});
+ if(!audiveis.length)parts.push("sem amigo audível na sala");
+ audiveis.forEach(function(pl){
+  var nome=cleanName(pl.name)||"AMIGO";
+  var st=VOICE.peerState[pl.id],peer=VOICE.peers[pl.id];
+  var txt;
+  if(!st||Date.now()-st.at>12000)txt="sem sinal de voz dele";
+  else if(!st.on)txt="voz dele fechada";
+  else if(peer&&peer.pc.connectionState==="connected")
+   txt=peer.playBlocked?"CONECTADO mas áudio bloqueado — toca na tela":
+    (peer.hasTrack?(st.mic?"CONECTADO 🔊":"CONECTADO (mic dele mutado)"):
+     "conectado, esperando áudio…");
+  else if(peer)txt="conectando… ("+peer.pc.connectionState+")";
+  else txt="conectando…";
+  parts.push(nome+": "+txt);
+ });
+ var text=parts.join(" · ");
+ if(text!==VOICE.diagText){VOICE.diagText=text;el.textContent=text;}
+ var conectado=audiveis.some(function(pl){
+  var peer=VOICE.peers[pl.id];
+  return peer&&peer.pc.connectionState==="connected"&&peer.hasTrack&&
+   !peer.playBlocked;});
+ el.className="on"+(conectado?" ok":
+  (VOICE.lastMicError&&!voiceStreamAlive()?" err":""));
+}
+/* toque na tela destrava autoplay do áudio remoto + AudioContext */
+document.addEventListener("pointerdown",function(){
+ if(VOICE.actx&&VOICE.actx.state==="suspended")
+  VOICE.actx.resume().catch(function(){});
+ Object.keys(VOICE.peers).forEach(function(id){
+  var peer=VOICE.peers[id];
+  if(peer.hasTrack&&peer.audioEl.paused)voicePlayPeer(peer);});
+},true);
 function voiceUI(){
  /* só o alto-falante, sem texto comprido: 🔊 microfone aberto
     (verde), 🔇 mutado (vermelho), 🔊 amarelo piscando enquanto o
@@ -10699,6 +11250,7 @@ function voiceToggle(){
    VOICE.mic?"ok":"err");
   return;
  }
+ /* fechado ou só ouvindo (mic falhou): toque tenta abrir o mic */
  voiceJoin(false);
 }
 function voiceAutoJoin(){
@@ -10724,6 +11276,7 @@ function voiceJoin(auto){
  /* tracks antigas/mortas param ANTES de pedir de novo, senão o
     aparelho continua achando o microfone ocupado por nós mesmos */
  var hadOldStream=!!VOICE.stream;
+ var wasReceiveOnly=VOICE.joined&&!voiceStreamAlive();
  voiceStopStream(VOICE.stream);VOICE.stream=null;
  VOICE.localAnalyser=null;
  /* entrar na voz: símbolo muda NA HORA pra 🔊 amarelo piscando
@@ -10744,6 +11297,11 @@ function voiceJoin(auto){
    voiceUI();voiceSync();return;
   }
   VOICE.stream=stream;VOICE.joined=true;VOICE.mic=true;VOICE.autoBlocked=false;
+  VOICE.lastMicError="";VOICE.autoRetries=0;
+  /* sessão nova + conexões refeitas: faixa nova em todo mundo,
+     nunca a faixa morta da tentativa anterior */
+  VOICE.session++;
+  Object.keys(VOICE.peers).forEach(voiceClosePeer);
   stream.getAudioTracks().forEach(function(t){
    t.enabled=true;
    t.onended=function(){ /* permissão revogada no meio */
@@ -10759,7 +11317,12 @@ function voiceJoin(auto){
   Object.keys(VOICE.peers).forEach(function(id){
    var pr=VOICE.peers[id].audioEl.play();
    if(pr&&pr.catch)pr.catch(function(){});});
-  voiceBroadcastState();voiceSync();voiceUI();SFX.ui();
+  voiceBroadcastState();
+  /* ofertas que chegaram enquanto o mic abria */
+  var pend=VOICE.pendingOffers;VOICE.pendingOffers={};
+  Object.keys(pend).forEach(function(pid){
+   if(Date.now()-pend[pid].at<15000)voiceHandleSignal(pend[pid].msg);});
+  voiceSync();voiceUI();SFX.ui();
   voiceNotice(NET.started?
    "🔊 Voz ligada! Na partida, só seu time ouve você. Toca no 🔊 pra mutar.":
    "🔊 Voz ligada no lobby! Todo mundo da sala se ouve. Toca no 🔊 pra mutar.","ok");
@@ -10767,11 +11330,32 @@ function voiceJoin(auto){
   if(VOICE.requestPromise===req)VOICE.requestPromise=null;
   VOICE.busy=false;
   if(gen!==VOICE.requestGen){voiceUI();voiceSync();return;}
-  VOICE.joined=false;VOICE.mic=false;
+  VOICE.mic=false;
   voiceStopStream(VOICE.stream);VOICE.stream=null;
-  VOICE.autoBlocked=true; /* falhou: avisa uma vez, sem pedir de novo sozinho */
-  voiceUI();SFX.dry();
-  voiceNotice(voiceMicErrorText(err),"err");
+  VOICE.lastMicError=err&&err.name?String(err.name):"erro";
+  VOICE.autoBlocked=true; /* não fica pedindo permissão em loop */
+  /* SÓ OUVINDO: mesmo sem microfone, entra na voz pra ouvir o time */
+  VOICE.joined=isOnline();
+  if(!wasReceiveOnly){
+   VOICE.session++;
+   Object.keys(VOICE.peers).forEach(voiceClosePeer);
+  }
+  if(VOICE.joined)voiceBroadcastState();
+  var pend2=VOICE.pendingOffers;VOICE.pendingOffers={};
+  Object.keys(pend2).forEach(function(pid){
+   if(Date.now()-pend2[pid].at<15000)voiceHandleSignal(pend2[pid].msg);});
+  voiceSync();voiceUI();SFX.dry();
+  voiceNotice(voiceMicErrorText(err)+
+   " Você continua OUVINDO o time; toca no 🔊 pra tentar o mic de novo.","err");
+  /* erro passageiro (ocupado): tenta sozinho de novo em 12s, até 2x */
+  if(auto&&voiceMicRetryable(err)&&VOICE.autoRetries<2){
+   VOICE.autoRetries++;
+   setTimeout(function(){
+    if(isOnline()&&!VOICE.busy&&!voiceStreamAlive()&&
+       (NET.roster||[]).some(function(pl){return voiceAudible(pl);}))
+     voiceJoin(true);
+   },12000);
+  }
  });
 }
 /* indicador de quem está falando (eu + amigos audíveis) */
@@ -10854,7 +11438,7 @@ function queueCandidates(){
 }
 function queueTick(){
  if(!QUEUE.active||QUEUE.joining||!isHost())return;
- if(lobbyPartySize()>QUEUE.mode){
+ if(QUEUE.mode>1&&lobbyPartySize()>QUEUE.mode){
   startQueue(lobbyPartySize());return;
  }
  var info=queueModeInfo(QUEUE.mode);
@@ -10902,7 +11486,9 @@ function joinQueueMatch(entry){
  QUEUE.joining=true;
  var acc=myAccount();
  var info=queueModeInfo(QUEUE.mode);
- queueStatusUI("✅ Partida encontrada! Entrando com seu lobby no mesmo time 🤝");
+ queueStatusUI(QUEUE.mode===1?
+  "✅ Partida encontrada! No SOLO cada um cai em um time aleatório 🎲":
+  "✅ Partida encontrada! Entrando com seu lobby no mesmo time 🤝");
  stopQueueTimers();
  /* amigos do meu lobby vão junto, na minha party */
  if(isHost())transmit({t:"queue-join",code:entry.code,
@@ -10929,7 +11515,9 @@ function startQueue(mode){
  mode=validTeamSize(mode);
  if(!isHost()||NET.started||NET.counting)return false;
  var party=lobbyPartySize();
- if(party>mode){
+ /* SOLO: lobby junto pode procurar, mas cada um cai em time
+    aleatório separado (mesmo time só DUPLA/TRIO/SQUAD) */
+ if(party>mode&&!(mode===1&&party<=4)){
   queueStatusUI("👥 Seu lobby tem "+party+" amigos — escolha "+
    queueModeInfo(party).icon+" "+queueModeInfo(party).name+
    " ou maior pra todo mundo cair no mesmo time!");
@@ -10963,7 +11551,8 @@ function chooseMode(mode){
  mode=validTeamSize(mode);
  if(!myAccount()){pendingAfterAuth="online";setAuthMode("login");
   showOnlyScreen("authScreen");return;}
- if(isOnline()&&lobbyPartySize()>mode){
+ if(isOnline()&&lobbyPartySize()>mode&&
+    !(mode===1&&lobbyPartySize()<=4)){
   setStatus("roomStatus","👥 Seu lobby tem "+lobbyPartySize()+
    " amigos — o modo precisa caber todo mundo no mesmo time. Escolha "+
    queueModeInfo(lobbyPartySize()).name+" ou maior.","err");
@@ -11082,7 +11671,7 @@ function publishRoomPresence(online,codeOverride){
  var code=codeOverride||NET.code,sent=0,now=Date.now();
  Object.keys(PRES.sentInvites).forEach(function(inviteId){
   var s=PRES.sentInvites[inviteId];
-  if(s.exp<=now){delete PRES.sentInvites[inviteId];return;}
+  if(s.exp<now-2*60*60*1000){delete PRES.sentInvites[inviteId];return;}
   if(code&&s.code!==code)return;
   sent+=presencePublish(roomPresenceTopic(inviteId),
    {t:"room",online:!!online,ts:now},true);
@@ -11109,6 +11698,13 @@ function startPresence(){
   if(gen!==PRES.gen)return;
   publishMyPresence(true);
   if(isHost())publishRoomPresence(true);
+  Object.keys(PRES.sentInvites).forEach(function(inviteId){
+   var si=PRES.sentInvites[inviteId];
+   if(si.payload&&!si.accepted&&si.exp>Date.now()&&
+      Date.now()-si.payload.sentAt<90000&&
+      isOnline()&&NET.code===si.code)
+    presencePublish(inviteTopic(si.friendId),si.payload,false);
+  });
  },10000);
  if(PRES.uiTimer)clearInterval(PRES.uiTimer);
  PRES.uiTimer=setInterval(function(){
@@ -11189,7 +11785,7 @@ function presenceMessage(topic,msg,meta){
   return;
  }
  var acc=myAccount();if(!acc)return;
- if(topic===inviteTopic(acc.id)){handleInviteMessage(msg);return;}
+ if(topic===inviteTopic(acc.id)){handleInviteMessage(msg,meta);return;}
  if(PRES.checking&&topic===roomPresenceTopic(PRES.checking.invite.inviteId)){
   handleRoomPresenceMessage(msg,meta);return;
  }
@@ -11241,7 +11837,7 @@ function sendDirectInvite(friend,code){
  Object.keys(PRES.sentInvites).forEach(function(oldId){
   if(PRES.sentInvites[oldId].friendId===friend.id)delete PRES.sentInvites[oldId];
  });
- PRES.sentInvites[inviteId]={friendId:friend.id,code:code,exp:invite.exp};
+ PRES.sentInvites[inviteId]={friendId:friend.id,code:code,exp:invite.exp,payload:invite,accepted:false};
  /* se quem convida é convidado da sala, registra o token no
     anfitrião pra ele validar a party quando o amigo entrar */
  if(isGuest()&&NET.code===code)
@@ -11285,19 +11881,65 @@ function clearInviteRetained(inviteId,isRetry){
   PRES.pendingClears.push({inviteId:inviteId,queuedAt:Date.now()});
 }
 /* ---- receber convite ---- */
-function handleInviteMessage(msg){
+function handleInviteMessage(msg,meta){
  var acc=myAccount();if(!acc)return;
- if(msg.t==="invite-accept"){
-  /* amigo tocou ENTRAR: só responde o código se o convite é meu,
-     está no prazo e esta sala continua aberta */
+ if(msg.t==="invite-accept"||msg.t==="invite-check"){
+  /* amigo tocou ENTRAR (ou está conferindo): responde se o convite
+     é meu e esta sala continua aberta. SEM olhar o relógio: o
+     relógio do PC e o do celular podem diferir mais que os 15 min
+     do convite, e era isso que fazia convite novo "vencer" na hora.
+     Quem manda é a sala estar aberta com esse código. */
   var sent=PRES.sentInvites[String(msg.inviteId||"")];
-  if(!sent||sent.exp<=Date.now())return;
-  if(String(msg.fromId||"")!==sent.friendId)return;
-  /* quem convidou responde o código, seja anfitrião ou convidado
-     da sala — assim o amigo entra e fica no time de quem convidou */
-  if(!isOnline()||NET.code!==sent.code)return;
-  presencePublish(inviteTopic(sent.friendId),
-   {t:"invite-room",inviteId:String(msg.inviteId),fromId:acc.id,code:NET.code},false);
+  var fromId2=String(msg.fromId||"");
+  if(sent&&fromId2===sent.friendId&&isOnline()&&NET.code===sent.code){
+   if(msg.t==="invite-accept"){
+    sent.accepted=true;
+    presencePublish(inviteTopic(sent.friendId),
+     {t:"invite-room",inviteId:String(msg.inviteId),fromId:acc.id,code:NET.code},false);
+   }else{
+    presencePublish(inviteTopic(sent.friendId),
+     {t:"invite-alive",inviteId:String(msg.inviteId),fromId:acc.id},false);
+    publishRoomPresence(true,NET.code);
+   }
+  }else if(validAccountId(fromId2)&&fromId2!==acc.id){
+   /* anfitrião saiu / sala fechou / convite não é mais válido:
+      avisa na hora em vez de deixar o amigo esperando */
+   presencePublish(inviteTopic(fromId2),
+    {t:"invite-closed",inviteId:String(msg.inviteId||""),fromId:acc.id},false);
+  }
+  return;
+ }
+ if(msg.t==="invite-alive"){
+  var chkA=PRES.checking;
+  if(chkA&&String(msg.inviteId||"")===chkA.invite.inviteId&&
+     String(msg.fromId||"")===chkA.invite.fromId){
+   /* sala viva confirmada ao vivo: convite vale, relógio à parte */
+   chkA.invite.retainedExpired=false;
+   chkA.invite.exp=Date.now()+INVITE_TTL;
+   var invA=chkA.invite;finishInviteCheck();showInviteToast(invA);
+  }else if(PRES.currentInvite&&
+     String(msg.inviteId||"")===PRES.currentInvite.inviteId&&
+     String(msg.fromId||"")===PRES.currentInvite.fromId){
+   PRES.currentInvite.exp=Date.now()+INVITE_TTL;
+  }
+  return;
+ }
+ if(msg.t==="invite-closed"){
+  var cid2=String(msg.inviteId||"");
+  if(PRES.pendingAccept&&cid2===PRES.pendingAccept.invite.inviteId&&
+     String(msg.fromId||"")===PRES.pendingAccept.invite.fromId){
+   var invC=PRES.pendingAccept.invite;
+   cancelPendingAccept();clearInviteRetained(invC.inviteId);
+   showInviteNotice(invC.fromNick+" saiu do lobby — a sala fechou.",
+    "Peça pra ele criar o lobby de novo e te convidar outra vez.");
+  }else if(PRES.checking&&cid2===PRES.checking.invite.inviteId&&
+     String(msg.fromId||"")===PRES.checking.invite.fromId){
+   var invD=PRES.checking.invite,wasRetained=invD.retainedExpired;
+   finishInviteCheck();clearInviteRetained(invD.inviteId);
+   if(wasRetained)processInviteQueue(); /* velho guardado: silêncio */
+   else showInviteNotice(invD.fromNick+" saiu do lobby — a sala fechou.",
+    "Peça pra ele criar o lobby de novo e te convidar outra vez.");
+  }
   return;
  }
  if(msg.t==="invite-room"){
@@ -11341,17 +11983,26 @@ function handleInviteMessage(msg){
  var sentAt=+msg.sentAt||0,exp=+msg.exp||0;
  if(!inviteId||PRES.seen[inviteId])return;
  if(!validAccountId(fromId)||fromId===acc.id)return;
- if(!sentAt||!exp)return;
- if(exp<=sentAt||exp-sentAt>INVITE_TTL+60000)return;
- if(sentAt>Date.now()+5*60*1000)return;
+ if(!sentAt||!exp||exp<=sentAt)return;
+ /* Validade pelo MEU relógio, não pelo de quem convidou: PC e
+    celular com relógios diferentes faziam convite recém-enviado
+    aparecer "vencido". Ao vivo (não guardado) = acabou de chegar,
+    vale 15 min daqui. Guardado e já vencido no meu relógio pode
+    ser velho de verdade OU relógio diferente: confere se a sala
+    ainda está viva antes de decidir — e se não estiver, some em
+    silêncio, sem aviso de "venceu" travando a tela. */
+ var nowR=Date.now(),retained=!!(meta&&meta.retained);
+ var retainedExpired=retained&&exp<=nowR&&!msg._retainedValid;
+ var localExp=!retained?nowR+INVITE_TTL:
+  (retainedExpired?nowR+15000:
+   Math.max(Math.min(exp,nowR+INVITE_TTL),nowR+60000));
  var invite={inviteId:inviteId,fromId:fromId,map:validMapId(msg.map)?msg.map:null,
-  fromNick:cleanName(msg.fromNick)||"AMIGO",sentAt:sentAt,exp:exp};
+  fromNick:cleanName(msg.fromNick)||"AMIGO",sentAt:sentAt,exp:localExp,
+  retainedExpired:retainedExpired};
  PRES.seen[inviteId]=true;
- if(exp<=Date.now()){
-  clearInviteRetained(inviteId);
-  queueOrShowInviteNotice(invite.fromNick+" te convidou, mas o convite venceu.",
-   "O convite valia por 15 minutos. Peça pra ele convidar de novo.");
-  return;
+ if(retainedExpired&&(PRES.currentInvite||PRES.checking)){
+  /* convite guardado velho atrás de um convite atual: ignora */
+  clearInviteRetained(inviteId);return;
  }
  if(PRES.currentInvite&&PRES.currentInvite.fromId===fromId){showInviteToast(invite);return;}
  if(PRES.checking&&PRES.checking.invite.fromId===fromId){
@@ -11364,14 +12015,25 @@ function handleInviteMessage(msg){
 }
 /* confere se a sala do convite ainda existe antes de mostrar ENTRAR */
 function startInviteCheck(invite){
- PRES.checking={invite:invite,roomMsgs:[],graceTimer:null,
-  timer:setTimeout(function(){decideInviteCheck(true);},3500)};
+ PRES.checking={invite:invite,roomMsgs:[],graceTimer:null,askTimer:null,
+  timer:setTimeout(function(){decideInviteCheck(true);},
+   invite.retainedExpired?12000:3500)};
  presenceSubscribe(roomPresenceTopic(invite.inviteId));
+ /* pergunta direto a quem convidou se a sala ainda está aberta:
+    a resposta ao vivo vale mais que qualquer relógio */
+ var askAlive=function(){
+  var acc2=myAccount();if(!acc2||!PRES.checking)return;
+  presencePublish(inviteTopic(invite.fromId),
+   {t:"invite-check",inviteId:invite.inviteId,fromId:acc2.id},false);
+ };
+ askAlive();
+ PRES.checking.askTimer=setInterval(askAlive,2500);
 }
 function finishInviteCheck(){
  var chk=PRES.checking;if(!chk)return;
  clearTimeout(chk.timer);
  if(chk.graceTimer)clearTimeout(chk.graceTimer);
+ if(chk.askTimer)clearInterval(chk.askTimer);
  PRES.checking=null;
 }
 function handleRoomPresenceMessage(msg,meta){
@@ -11385,7 +12047,7 @@ function handleRoomPresenceMessage(msg,meta){
 function decideInviteCheck(final){
  var chk=PRES.checking;if(!chk)return;
  var invite=chk.invite,now=Date.now();
- if(invite.exp<=now){
+ if(invite.exp<=now&&!invite.retainedExpired){
   finishInviteCheck();clearInviteRetained(invite.inviteId);
   queueOrShowInviteNotice(invite.fromNick+" te convidou, mas o convite venceu.",
    "O convite valia por 15 minutos. Peça pra ele convidar de novo.");
@@ -11397,7 +12059,10 @@ function decideInviteCheck(final){
   return (age<PRESENCE_TTL&&age>-5*60*1000)||
    (!r.retained&&now-r.receivedAt<PRESENCE_TTL);
  });
- if(fresh){finishInviteCheck();showInviteToast(invite);return;}
+ if(fresh){
+  invite.retainedExpired=false;invite.exp=now+INVITE_TTL;
+  finishInviteCheck();showInviteToast(invite);return;
+ }
  var closed=chk.roomMsgs.some(function(r){
   return !r.online&&r.ts>=invite.sentAt-60000;});
  if(closed&&!final){
@@ -11407,14 +12072,20 @@ function decideInviteCheck(final){
  }
  if(!final)return;
  finishInviteCheck();
- var stale=chk.roomMsgs.some(function(r){
-  return r.online&&now-r.ts>90000;});
- if(closed||stale){
+ if(invite.retainedExpired){
+  /* guardado, vencido no meu relógio e sem sinal de sala viva:
+     ignora em silêncio — nada de aviso "convite venceu" */
+  clearInviteRetained(invite.inviteId);processInviteQueue();return;
+ }
+ if(closed){
   clearInviteRetained(invite.inviteId);
-  queueOrShowInviteNotice(invite.fromNick+" te convidou, mas a sala já fechou.",
-   "Peça pra ele criar outra sala e convidar de novo.");
+  queueOrShowInviteNotice(invite.fromNick+" saiu do lobby — a sala fechou.",
+   "Peça pra ele criar o lobby de novo e te convidar outra vez.");
   return;
  }
+ /* sem prova de fechamento, mostra o convite: ao tocar ENTRAR quem
+    decide é o anfitrião responder (ou não) com o código da sala.
+    Presença com horário "velho" pode ser só relógio diferente. */
  showInviteToast(invite);
 }
 function showInviteToast(invite){
@@ -11469,17 +12140,15 @@ function processInviteQueue(){
  if(PRES.currentInvite||PRES.checking||PRES.noticeActive)return;
  var next=PRES.queue.shift();if(!next)return;
  if(next.notice){showInviteNotice(next.title,next.sub);return;}
- if(next.exp<=Date.now()){
+ if(next.exp<=Date.now()&&!next.retainedExpired){
   clearInviteRetained(next.inviteId);
-  showInviteNotice(next.fromNick+" te convidou, mas o convite venceu.",
-   "O convite valia por 15 minutos. Peça pra ele convidar de novo.");
-  return;
+  processInviteQueue();return;
  }
  startInviteCheck(next);
 }
 function checkCurrentInviteExpiry(){
  var invite=PRES.currentInvite;
- if(!invite||Date.now()<invite.exp)return;
+ if(!invite||Date.now()<invite.exp||PRES.pendingAccept)return;
  cancelPendingAccept();
  clearInviteRetained(invite.inviteId);
  showInviteNotice(invite.fromNick+" te convidou, mas o convite venceu.",
@@ -11495,7 +12164,8 @@ function acceptCurrentInvite(){
  var invite=PRES.currentInvite;if(!invite||PRES.pendingAccept)return;
  var acc=myAccount();if(!acc)return;
  audio();
- if(invite.exp<=Date.now()){checkCurrentInviteExpiry();return;}
+ /* prazo local passou mas o convite está na tela: tenta mesmo
+    assim — se a sala do amigo continua aberta, entra no lobby */
  /* pede o código ao anfitrião: ele só responde se a sala continua
     aberta; sem resposta em 9s, avisa que a sala já fechou */
  $("btnInviteAccept").disabled=true;
@@ -11511,8 +12181,8 @@ function acceptCurrentInvite(){
   timer:setTimeout(function(){
    cancelPendingAccept();
    clearInviteRetained(invite.inviteId);
-   showInviteNotice(invite.fromNick+" te convidou, mas a sala já fechou.",
-    "Peça pra ele criar outra sala e convidar de novo.");
+   showInviteNotice(invite.fromNick+" saiu do lobby — a sala fechou.",
+    "Peça pra ele criar o lobby de novo e te convidar outra vez.");
   },9000)};
 }
 function declineCurrentInvite(){
@@ -11688,8 +12358,8 @@ function hostMessage(topic,msg){
    r.rk=clamp(Math.round(msg.rk),0,99999);
   var hostAcc2=myAccount();
   var qp=validAccountId(msg.queueParty)?String(msg.queueParty):"";
-  r.party=(qp&&(!hostAcc2||qp!==hostAcc2.id))?
-   "q:"+qp:("q:"+(hostAcc2?hostAcc2.id:NET.myId));
+  if(qp)r.party="q:"+qp;
+  else if(!r.party)r.party="q:"+(hostAcc2?hostAcc2.id:NET.myId);
   refreshEntLook(r);
   r.tag.querySelector(".nm").textContent=nickWithMedal(name,r.rk);
   sendTo(id,{t:"welcome",hostId:NET.myId,code:NET.code,map:NET.map,
@@ -11697,7 +12367,8 @@ function hostMessage(topic,msg){
    qmode:NET.queueMode,qstate:NET.queueState,ts:NET.teamSize,
    started:NET.started,phase:netPhase(),waiting:!!r.waiting,
    mid:NET.matchId,players:rosterArray()});
-  if(isHost()&&!QUEUE.active&&lobbyPartySize()>NET.queueMode){
+  if(isHost()&&!QUEUE.active&&NET.queueMode>1&&
+     lobbyPartySize()>NET.queueMode){
    NET.queueMode=lobbyPartySize();NET.teamSize=NET.queueMode;
   }
   transmit(hostLobbyMsg());
@@ -11921,6 +12592,7 @@ function guestSyncMode(msg,players){
  if(msg&&typeof msg.qstate==="string")NET.queueState=msg.qstate;
  var self=null;
  (players||[]).forEach(function(pl){if(pl.id===NET.myId)self=pl;});
+ if(self&&self.party)NET.myParty=String(self.party);
  if(self&&typeof self.team!=="undefined")NET.myTeam=validTeam(self.team);
  else if(msg&&msg.teams&&typeof msg.teams[NET.myId]!=="undefined")
   NET.myTeam=validTeam(msg.teams[NET.myId]);
@@ -11934,7 +12606,9 @@ function guestMessage(topic,msg){
  if(msg.t==="queue-join"){
   var qcode=String(msg.code||"").toUpperCase();
   if(!validRoomCode(qcode))return;
-  queueStatusUI("✅ Partida encontrada! Entrando com seu lobby no mesmo time 🤝");
+  queueStatusUI(validTeamSize(msg.mode)===1?
+   "✅ Partida encontrada! No SOLO cada um cai em um time aleatório 🎲":
+   "✅ Partida encontrada! Entrando com seu lobby no mesmo time 🤝");
   joinRoomWithCode(qcode,msg.hostNick||"","","",
    validAccountId(msg.partyKey)?String(msg.partyKey):"",
    validTeamSize(msg.mode));
@@ -12062,8 +12736,12 @@ function guestMessage(topic,msg){
    " lotado! Escolhe outra cor.","err");
   SFX.dry();
  }
+ else if(msg.t==="host-migrate"){
+  handleHostMigration(msg);
+ }
  else if(msg.t==="hostbye"){
-  hostLost("O anfitrião saiu da sala "+NET.code+". Crie uma sala ou entre em outra.");
+  if(!tryHostMigration("hostbye"))
+   hostLost("O anfitrião saiu da sala "+NET.code+". Crie uma sala ou entre em outra.");
  }
  else if(msg.t==="feed"){
   if(!NET.waiting)feed(String(msg.k||"").slice(0,16),msg.kc||"#fff",
@@ -12122,7 +12800,7 @@ function guestMessage(topic,msg){
  }
 }
 function applySnapshot(msg){
- NET.lastSnapAt=Date.now();
+ NET.lastSnapAt=Date.now();NET.lastScoreMsg=msg;
  if(msg.gm)NET.gameMode=validMode(msg.gm);
  if(msg.qt)NET.quadTeams=validQuadTeams(msg.qt);
  if(msg.ts)NET.teamSize=validTeamSize(msg.ts);
@@ -12340,6 +13018,8 @@ function interpolateGuestBots(dt){
  });
 }
 function netTick(dt){
+ var bp=$("btnPause");
+ if(bp)bp.style.display=isOnline()?"none":"";
  if(!isOnline())return;
  var now=Date.now();
  if(isHost()){
@@ -12397,13 +13077,18 @@ function netTick(dt){
      fu:+clamp(G.player.furyT||0,0,FURY_TIME).toFixed(2),
      cl:G.player.climbVis?1:0});
    }
-   if(NET.lastSnapAt&&now-NET.lastSnapAt>8000)
-    hostLost("A conexão com a sala "+NET.code+" caiu (o anfitrião precisa ficar no jogo). Crie uma sala ou entre em outra.");
+   if(NET.lastSnapAt&&now-NET.lastSnapAt>8000&&rede&&rede.ready){
+    if(!tryHostMigration("silencio"))
+     hostLost("A conexão com a sala "+NET.code+" caiu. Crie uma sala ou entre em outra.");
+   }
   }else{
    if(now-NET.lastInputAt>=3000){NET.lastInputAt=now;toHost({t:"ping"});}
    var lastSignal=Math.max(NET.lastLobbyAt||0,NET.lastSnapAt||0);
-   if(lastSignal&&now-lastSignal>16000&&G.state==="menu"&&!NET.counting)
-    hostLost("A sala "+NET.code+" não responde mais (o anfitrião precisa ficar no jogo). Crie uma sala ou entre em outra.");
+   if(lastSignal&&now-lastSignal>16000&&G.state==="menu"&&!NET.counting&&
+      rede&&rede.ready){
+    if(!tryHostMigration("silencio-lobby"))
+     hostLost("A sala "+NET.code+" não responde mais. Crie uma sala ou entre em outra.");
+   }
   }
  }
 }
@@ -12774,16 +13459,6 @@ function toggleSound(){
  updateAmbient(0); /* rio da selva obedece o botão na hora */
 }
 $("btnSound").addEventListener("click",toggleSound);
-$("btnAutoFire").addEventListener("click",function(){
- autoFire=!autoFire;
- try{localStorage.setItem("ala_autofire_v2",autoFire?"1":"0");}catch(e){}
- syncAutoFire();audio();SFX.ui();
-});
-$("btnAimAssist").addEventListener("click",function(){
- aimAssist=(aimAssist+1)%4;
- try{localStorage.setItem("ala_aimassist_v2",String(aimAssist));}catch(e){}
- syncAimAssist();audio();SFX.ui();
-});
 $("sensRange").addEventListener("input",function(){
  G.sens=this.value/100;$("sensVal").textContent=this.value+"%";});
 
@@ -13219,7 +13894,7 @@ function step(dt){
   /* tiro automático ligado: atira sozinho ao mirar. Desligado: só
      segurando o botão ATIRAR (ou o clique do mouse no computador).
      FORA DE ALCANCE não gasta tiro em nenhum dos dois modos. */
-  var querAtirar=autoFire||G.manualHeld||G.firing;
+  var querAtirar=G.manualHeld||G.firing; /* sempre manual */
   if(G.aimTarget&&querAtirar&&G.reloading<=0&&G.swapT<=0&&!NET.pausedOverlay)
    tryFire(G.aimTarget);
  }

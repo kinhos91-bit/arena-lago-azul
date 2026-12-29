@@ -8,18 +8,25 @@
 //
 //  O que este servidor faz:
 //   - Cadastro e login com nick + senha (senha guardada só
-//     como hash forte scrypt, nunca em texto puro)
-//   - ID numérico fixo de 8 dígitos para cada conta
+//     como hash forte scrypt, nunca em texto puro) NO SERVIDOR:
+//     a mesma conta entra no PC e no celular
+//   - ID numérico fixo de 8 dígitos para cada conta (conta local
+//     antiga migra preservando o ID e todo o progresso)
+//   - Perfil completo no banco do servidor: amigos, missões,
+//     troféus, inventário/equipados, ranking e visual
 //   - Amigos por ID (adicionar, remover, listar)
 //   - Presença online (bolinha verde) em tempo real
 //   - Convite direto para a sala (amigo online recebe na hora;
 //     amigo offline recebe ao abrir o jogo, válido por 15 min)
 //   - Salas com código de 5 letras e retransmissão (relay) das
 //     mensagens da partida entre os jogadores via WebSocket.
-//     Nesta primeira versão a simulação da partida continua no
-//     cliente anfitrião (quem cria a sala); o servidor só passa
-//     as mensagens de um jogador para o outro, sem depender de
-//     broker público.
+//   - A SALA vive no servidor: ele guarda o último lobby e o
+//     último snapshot de cada sala, os membros e a fila de
+//     partida. Se o anfitrião sair ou cair, o servidor elege o
+//     próximo jogador e manda host-migrate com o estado guardado;
+//     quem assume continua a partida e ninguém cai. A simulação
+//     (bots/dano) roda em quem está anfitrião no momento e migra
+//     junto, sem depender do aparelho de quem criou a sala.
 //   - Log claro na janela preta de quem entrou/saiu do jogo
 //     (nick + ID) com o total de jogadores online, e página de
 //     status com total online + lista de jogadores registrados
@@ -178,8 +185,8 @@ const MAX_CORPO = 64 * 1024;                        // 64 KB por requisição
 const MAX_MENSAGEM_WS = 256 * 1024;                 // 256 KB por mensagem
 
 // ---------------- Atualização automática ----------------
-const VERSAO_SERVIDOR = '1.2.0';
-const BUILD_SERVIDOR = 3;
+const VERSAO_SERVIDOR = '1.3.0';
+const BUILD_SERVIDOR = 4;
 const REPO_RAW = 'https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main';
 const URL_VERSAO_SERVIDOR = process.env.ARENA_ATUALIZACAO_URL ||
   (REPO_RAW + '/servidor-versao.json');
@@ -284,6 +291,41 @@ function contaPorNick(nick) {
   return banco.contas.find(c => c.nick.toLowerCase() === alvo) || null;
 }
 function perfilPublico(conta) { return { id: conta.id, nick: conta.nick }; }
+// Perfil completo do jogador guardado NO SERVIDOR (amigos detalhados,
+// visual, missões/troféus/inventário/ranking): é o que faz a mesma
+// conta valer no PC e no celular sem perder progresso.
+function perfilLimpo(perfil) {
+  if (!perfil || typeof perfil !== 'object') return null;
+  try {
+    const texto = JSON.stringify(perfil);
+    if (texto.length > 300000) return null;
+    const copia = JSON.parse(texto);
+    if (!Array.isArray(copia.friends)) copia.friends = [];
+    copia.friends = copia.friends.filter(f =>
+      f && /^\d{8}$/.test(String(f.id || ''))).slice(0, 200)
+      .map(f => ({ id: String(f.id),
+        nick: String(f.nick || '').slice(0, 32),
+        rankPts: Math.max(0, Math.min(1000000, Math.floor(+f.rankPts) || 0)) }));
+    if (!copia.missions || typeof copia.missions !== 'object')
+      copia.missions = null;
+    return copia;
+  } catch (e) { return null; }
+}
+function guardarPerfil(conta, perfil) {
+  const limpo = perfilLimpo(perfil);
+  if (!limpo) return false;
+  conta.perfil = limpo;
+  conta.perfilAtualizadoEm = Date.now();
+  conta.amigos = limpo.friends.map(f => f.id);
+  salvarBancoAgora(); // perfil é o progresso do jogador: grava já
+  return true;
+}
+function perfilDaConta(conta) {
+  return {
+    perfil: conta.perfil || null,
+    perfilAtualizadoEm: conta.perfilAtualizadoEm || 0
+  };
+}
 
 // Presença das contas deste servidor: contaId -> conexões WebSocket.
 const presenca = new Map();
@@ -421,6 +463,128 @@ function canalValido(ch) {
   return typeof ch === 'string' && ch.length >= 3 && ch.length <= 120 &&
     /^[A-Za-z0-9_\-\/]+$/.test(ch);
 }
+// ---- Sala/lobby/fila guardados no servidor (troca de anfitrião) ----
+// codigo -> { hostId, hostConn, membros:Map(id->conexao), players,
+//             snap, started, map, gm, mid, qt, ts, qmode, timer }
+const salasCanal = new Map();
+// canal da fila -> Map(qid -> { msg, expira })
+const filaCanal = new Map();
+function salaCanal(codigo) {
+  if (!salasCanal.has(codigo)) salasCanal.set(codigo, {
+    codigo, hostId: null, hostConn: null, membros: new Map(),
+    players: [], snap: null, started: false, map: null, gm: null,
+    mid: 0, qt: null, ts: null, qmode: null, timer: null,
+    atualizadoEm: Date.now()
+  });
+  return salasCanal.get(codigo);
+}
+function elegerNovoAnfitriao(sala, motivo) {
+  if (sala.timer) { clearTimeout(sala.timer); sala.timer = null; }
+  const antigo = sala.hostId;
+  const candidatos = (sala.players || []).filter(pl =>
+    pl && pl.id && pl.id !== antigo);
+  const vivos = candidatos.filter(pl => {
+    const c = sala.membros.get(pl.id);
+    return c && !c.encerrada;
+  });
+  const pool = vivos.length ? vivos : candidatos;
+  const escolhido = pool.find(pl => !pl.waiting) || pool[0] || null;
+  if (!escolhido) {
+    salasCanal.delete(sala.codigo);
+    log('Sala', sala.codigo, 'fechou (sem jogadores pra assumir).');
+    return;
+  }
+  sala.hostId = escolhido.id;
+  sala.hostConn = sala.membros.get(escolhido.id) || null;
+  sala.atualizadoEm = Date.now();
+  log('Sala', sala.codigo, '- anfitrião saiu (' + motivo + '),',
+    'novo anfitrião:', escolhido.name || escolhido.id);
+  publicarCanal(null, 'arenalagoazul/' + sala.codigo + '/a', {
+    t: 'host-migrate', from: 'servidor', oldHostId: antigo,
+    newHostId: escolhido.id, players: sala.players, snap: sala.snap,
+    started: sala.started, map: sala.map, gm: sala.gm, mid: sala.mid,
+    qt: sala.qt, ts: sala.ts, qmode: sala.qmode
+  }, false);
+}
+function observarCanal(deConexao, ch, msg) {
+  if (!msg || typeof msg !== 'object') return;
+  const fila = ch.match(/^arenalagoazul\/fila\/(\d)$/);
+  if (fila) {
+    if (!filaCanal.has(ch)) filaCanal.set(ch, new Map());
+    const mapa = filaCanal.get(ch);
+    if (msg.t === 'queue' && msg.qid)
+      mapa.set(String(msg.qid), { msg, expira: Date.now() + 12000 });
+    if (msg.t === 'queue-cancel' && msg.qid) mapa.delete(String(msg.qid));
+    return;
+  }
+  const m = ch.match(/^arenalagoazul\/([a-z]{5})\/([ah])$/);
+  if (!m) return;
+  const sala = salaCanal(m[1]);
+  sala.atualizadoEm = Date.now();
+  const de = String(msg.from || msg.id || '');
+  if (m[2] === 'h') {
+    // convidado falando com o anfitrião: registra o membro
+    if (de && deConexao) {
+      if (msg.t === 'bye') sala.membros.delete(de);
+      else sala.membros.set(de, deConexao);
+    }
+    return;
+  }
+  // canal de todos: mensagens do anfitrião guardam o estado da sala
+  if (['lobby', 'snap', 'countdown', 'start', 'tolobby', 'end']
+      .includes(msg.t) && de) {
+    if (sala.timer && sala.hostId === de) {
+      clearTimeout(sala.timer); sala.timer = null; // anfitrião voltou
+    }
+    sala.hostId = de;
+    if (deConexao) sala.hostConn = deConexao;
+    if (Array.isArray(msg.players) && msg.t !== 'snap')
+      sala.players = msg.players;
+    if (msg.t === 'snap') {
+      sala.snap = msg; sala.started = true;
+      if (Array.isArray(msg.players) && !sala.players.length)
+        sala.players = msg.players;
+    }
+    if (msg.t === 'lobby') sala.started = !!msg.started;
+    if (msg.t === 'start') sala.started = true;
+    if (msg.t === 'tolobby' || msg.t === 'end') sala.started = false;
+    if (msg.map) sala.map = msg.map;
+    if (msg.gm) sala.gm = msg.gm;
+    if (typeof msg.mid === 'number') sala.mid = msg.mid;
+    if (msg.qt) sala.qt = msg.qt;
+    if (msg.ts) sala.ts = msg.ts;
+    if (msg.qmode) sala.qmode = msg.qmode;
+    return;
+  }
+  if (msg.t === 'host-migrate' && msg.newHostId && deConexao) {
+    // anfitrião saindo de propósito já passou a sala: só registra
+    sala.hostId = String(msg.newHostId);
+    sala.hostConn = sala.membros.get(sala.hostId) || null;
+    if (Array.isArray(msg.players)) sala.players = msg.players;
+    if (msg.snap) sala.snap = msg.snap;
+    log('Sala', sala.codigo, '- anfitrião passou a sala pra',
+      sala.hostId);
+    return;
+  }
+  if (msg.t === 'hostbye') {
+    // cliente antigo saindo: servidor elege quem assume
+    if (!sala.timer)
+      sala.timer = setTimeout(() => elegerNovoAnfitriao(sala, 'saiu'), 300);
+  }
+}
+function conexaoCaiuNasSalas(conexao) {
+  for (const sala of [...salasCanal.values()]) {
+    for (const [id, c] of [...sala.membros])
+      if (c === conexao) sala.membros.delete(id);
+    if (sala.hostConn === conexao) {
+      sala.hostConn = null;
+      // espera um pouco: pode ser só reconexão do anfitrião
+      if (!sala.timer)
+        sala.timer = setTimeout(
+          () => elegerNovoAnfitriao(sala, 'conexão caiu'), 3500);
+    }
+  }
+}
 function assinarCanais(conexao, lista) {
   if (!Array.isArray(lista)) return;
   for (const ch of lista.slice(0, 64)) {
@@ -430,12 +594,26 @@ function assinarCanais(conexao, lista) {
     canais.get(ch).add(conexao);
     const retido = retidos.get(ch);
     if (retido && retido.expira > Date.now()) {
-      conexao.enviar({ ch, msg: retido.msg, retained: true });
+      let msgRetida = retido.msg;
+      // Convite guardado dentro do prazo DO SERVIDOR: o relógio do
+      // aparelho de quem recebe não pode fazer ele "vencer" na hora.
+      if (msgRetida && msgRetida.t === 'invite')
+        msgRetida = { ...msgRetida, _retainedValid: true, _srv: Date.now() };
+      conexao.enviar({ ch, msg: msgRetida, retained: true });
     } else if (retido) retidos.delete(ch);
+    const fila = filaCanal.get(ch);
+    if (fila) for (const [qid, item] of [...fila]) {
+      if (item.expira > Date.now())
+        conexao.enviar({ ch, msg: item.msg, retained: true });
+      else fila.delete(qid);
+    }
   }
 }
 function publicarCanal(deConexao, ch, msg, retain) {
   if (!canalValido(ch) || msg === undefined || msg === null) return;
+  if (msg && typeof msg === 'object' && msg.t === 'invite')
+    msg = { ...msg, _srv: Date.now() };
+  try { observarCanal(deConexao, ch, msg); } catch (e) {}
   if (retain) {
     const ehConvite = ch.includes('/c/');
     retidos.set(ch, { msg, expira: Date.now() + (ehConvite ? VALIDADE_CONVITE_MS : 7 * 24 * 60 * 60 * 1000) });
@@ -589,22 +767,32 @@ const servidor = http.createServer(async (req, res) => {
     // ---- Cadastro ----
     if (req.method === 'POST' && rota === '/api/cadastrar') {
       if (passouDoLimite(req.socket.remoteAddress)) return responderJson(res, 429, { erro: 'Muitas tentativas. Espera um minuto e tenta de novo.' });
-      const { nick, senha } = await lerCorpo(req);
+      const corpoCad = await lerCorpo(req);
+      const { nick, senha } = corpoCad;
       const nickLimpo = String(nick || '').trim();
       if (!/^[\p{L}\p{N}_ .-]{3,16}$/u.test(nickLimpo)) return responderJson(res, 400, { erro: 'Nick precisa ter de 3 a 16 letras ou números.' });
       if (!senha || String(senha).length < 4) return responderJson(res, 400, { erro: 'Senha precisa ter pelo menos 4 caracteres.' });
-      if (contaPorNick(nickLimpo)) return responderJson(res, 409, { erro: 'Esse nick já existe. Escolhe outro ou entra com ele.' });
+      if (contaPorNick(nickLimpo)) return responderJson(res, 409, { erro: 'Esse nick já existe no servidor. Entra com ele ou escolhe outro.' });
       const sal = crypto.randomBytes(16).toString('hex');
+      // Migração da conta local antiga: preserva o ID de 8 dígitos
+      // (amigos continuam achando ele) se ainda estiver livre.
+      const idDesejado = String(corpoCad.idDesejado || '').trim();
+      const idLivre = /^\d{8}$/.test(idDesejado) && !contaPorId(idDesejado);
       const conta = {
-        id: gerarId(), nick: nickLimpo, sal,
+        id: idLivre ? idDesejado : gerarId(), nick: nickLimpo, sal,
         hash: hashSenha(String(senha), sal),
-        amigos: [], criadaEm: new Date().toISOString()
+        amigos: [], criadaEm: new Date().toISOString(),
+        perfil: null, perfilAtualizadoEm: 0
       };
       banco.contas.push(conta);
-      salvarBanco();
-      log('📝 CONTA CRIADA:', conta.nick, '(ID ' + conta.id + ')',
+      if (corpoCad.perfil) guardarPerfil(conta, corpoCad.perfil);
+      salvarBancoAgora();
+      log('📝 CONTA CRIADA NO SERVIDOR:', conta.nick, '(ID ' + conta.id + ')',
+        corpoCad.perfil ? '(migrada do aparelho, progresso preservado)' : '',
         '| Online agora:', totalOnline(), 'jogador(es)');
-      return responderJson(res, 201, { ok: true, token: criarSessao(conta.id), ...perfilPublico(conta), amigos: [] });
+      return responderJson(res, 201, { ok: true, token: criarSessao(conta.id),
+        ...perfilPublico(conta), amigos: listaAmigos(conta),
+        ...perfilDaConta(conta) });
     }
 
     // ---- Login ----
@@ -617,7 +805,9 @@ const servidor = http.createServer(async (req, res) => {
       }
       log('🔑 LOGIN:', conta.nick, '(ID ' + conta.id + ')',
         '| Online agora:', totalOnline(), 'jogador(es)');
-      return responderJson(res, 200, { ok: true, token: criarSessao(conta.id), ...perfilPublico(conta), amigos: listaAmigos(conta) });
+      return responderJson(res, 200, { ok: true, token: criarSessao(conta.id),
+        ...perfilPublico(conta), amigos: listaAmigos(conta),
+        ...perfilDaConta(conta) });
     }
 
     // ---- Sincronização do jogo atual (conta local do celular) ----
@@ -696,7 +886,15 @@ const servidor = http.createServer(async (req, res) => {
     if (rota.startsWith('/api/') && !conta) return responderJson(res, 401, { erro: 'Sessão inválida. Entra de novo no jogo.' });
 
     if (req.method === 'GET' && rota === '/api/eu') {
-      return responderJson(res, 200, { ok: true, ...perfilPublico(conta), amigos: listaAmigos(conta) });
+      return responderJson(res, 200, { ok: true, ...perfilPublico(conta),
+        amigos: listaAmigos(conta), ...perfilDaConta(conta) });
+    }
+    // Perfil completo (missões/inventário/rank/amigos/visual) no servidor
+    if (req.method === 'POST' && rota === '/api/perfil') {
+      const corpoPerfil = await lerCorpo(req);
+      if (!guardarPerfil(conta, corpoPerfil.perfil))
+        return responderJson(res, 400, { ok: false, erro: 'Perfil inválido.' });
+      return responderJson(res, 200, { ok: true, ...perfilDaConta(conta) });
     }
     if (req.method === 'POST' && rota === '/api/sair') {
       const tokenHash = crypto.createHash('sha256').update(tokenDaRequisicao(req, url)).digest('hex');
@@ -850,6 +1048,7 @@ class ConexaoWS {
   encerrar() {
     if (this.encerrada) return;
     this.encerrada = true;
+    try { conexaoCaiuNasSalas(this); } catch (e) {}
     for (const ch of this.canais) {
       const assinantes = canais.get(ch);
       if (assinantes) { assinantes.delete(this); if (assinantes.size === 0) canais.delete(ch); }

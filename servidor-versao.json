@@ -1,9 +1,9 @@
 {
-  "buildServidor": 3,
+  "buildServidor": 4,
   "jogoHtml": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
   "jogoVersao": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json",
-  "novidades": "Log de entrada/saida com nick, ID e total online; pagina de status com jogadores registrados.",
+  "novidades": "Conta unica no servidor (nick+senha, ID, amigos, missoes, inventario, rank e visual) valendo no PC e no celular, com migracao da conta local sem perder progresso. Sala/lobby/fila guardados no servidor com troca de anfitriao sem derrubar ninguem. Convite guardado vale pelo relogio do servidor.",
   "servidor": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/servidor.js",
-  "sha256Servidor": "31c2a452e39ada702d8933448f678a39dff2ae351399db87b265faf906c89833",
-  "versaoServidor": "1.2.0"
+  "sha256Servidor": "98914822e4fef55ca7ecab163d4d76e91315ee40dbbb3c10b0ac6b6c68576d0f",
+  "versaoServidor": "1.3.0"
 }
