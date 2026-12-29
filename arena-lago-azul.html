@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.13";
-var ALA_BUILD=46;
+var ALA_VERSAO="1.22.14";
+var ALA_BUILD=47;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -2485,7 +2485,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
      <div class="svTitle">🖥️ SERVIDOR DEDICADO</div>
      <div class="svStatus" id="serverStatus"></div>
      <div class="svRow">
-      <input class="txtInput" id="serverUrl" maxlength="120" autocomplete="off" autocapitalize="none" placeholder="http://18.220.204.135:8080">
+      <input class="txtInput" id="serverUrl" maxlength="120" autocomplete="off" autocapitalize="none" placeholder="http://164.163.10.75:8080">
       <button class="svBtn" id="btnServerSave">SALVAR</button>
       <button class="svBtn" id="btnServerTest">TESTAR</button>
      </div>
@@ -2686,14 +2686,14 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.13";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||46;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.14";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||47;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 /* ============ SERVIDOR DEDICADO (obrigatório) ============
-   O servidor dedicado na AWS é o padrão ao abrir o jogo e é
+   O servidor dedicado na VPS nova é o padrão ao abrir o jogo e é
    OBRIGATÓRIO: sem ele o jogo NÃO roda no celular.
-   - Padrão: ALA_SERVER_URL_DEFAULT abaixo (AWS, porta 8080). Dá pra
+   - Padrão: ALA_SERVER_URL_DEFAULT abaixo (VPS nova, porta 8080). Dá pra
      trocar pela tela SALA ONLINE > SERVIDOR DEDICADO (fica guardado
      neste aparelho); deixar o campo vazio e salvar volta pro padrão.
    - Conta, sala, presença, convites, fila, ranking e resgate passam
@@ -2714,7 +2714,7 @@ var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
    /api/account em JSON; /api/redeem responde {ok:true/false,msg}.
    Conta/senha continuam locais até o servidor ter autenticação de
    verdade — nunca mande a senha nem o hash dela pela rede. */
-var ALA_SERVER_URL_DEFAULT="http://18.220.204.135:8080";
+var ALA_SERVER_URL_DEFAULT="http://164.163.10.75:8080";
 /* trava do servidor: "checando" no começo, "online" quando ele
    responde (ping, WebSocket ou API) e "fora" quando não responde.
    "fora" mostra a tela SERVIDOR FORA DO AR e bloqueia conta,
@@ -2749,8 +2749,15 @@ function marcarServidor(online){
 }
 function mostrarServidorFora(){marcarServidor(false);}
 function serverUrlSaved(){
- try{return String(localStorage.getItem("ala_server_url")||"").trim();}
- catch(e){return "";}
+ try{
+  var u=String(localStorage.getItem("ala_server_url")||"").trim();
+  /* migracao 1.22.14: servidor mudou pra VPS nova; endereco antigo
+     salvo neste aparelho e descartado pra cair no padrao novo */
+  if(u.indexOf(["18","220","204","135"].join("."))>=0){
+   localStorage.removeItem("ala_server_url");return "";
+  }
+  return u;
+ }catch(e){return "";}
 }
 function validServerUrl(u){
  return /^(wss?|https?):\/\/[^\s\/]+(:\d+)?(\/[^\s]*)?$/.test(String(u||"").trim());
@@ -14154,7 +14161,7 @@ $("btnServerSave").addEventListener("click",function(){
  audio();
  var u=String($("serverUrl").value||"").trim().replace(/\/+$/,"");
  if(u&&!validServerUrl(u)){
-  $("serverStatus").textContent="⚠️ Endereço inválido. Use algo como http://18.220.204.135:8080 — ou deixe vazio pra voltar pro servidor padrão.";
+  $("serverStatus").textContent="⚠️ Endereço inválido. Use algo como http://164.163.10.75:8080 — ou deixe vazio pra voltar pro servidor padrão.";
   SFX.dry();return;
  }
  try{
