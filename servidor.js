@@ -17,7 +17,15 @@
 //   - Amigos por ID com PEDIDO + ACEITE: adicionar manda o pedido,
 //     a outra pessoa aceita ou recusa; só depois os dois se veem
 //     na lista (online/offline) e podem chamar pro lobby. Amizade
-//     é sempre dos dois lados, guardada aqui no servidor.
+//     é sempre dos dois lados, guardada aqui no servidor. Amigo que
+//     ainda não migrou fica "aguardando cadastro" e recebe o pedido
+//     ao entrar. Lista antiga vira pedido pendente, nunca some.
+//   - Progresso NUNCA regride (1.6.0): perfil/ranking são mesclados
+//     com o maior valor vencendo; aparelho vazio não apaga missões,
+//     troféus, rank nem amigos. Rank antigo do mesmo nick sob outro
+//     ID é recuperado pra conta atual ao logar/sincronizar.
+//   - Login salvo: token de sessão de 180 dias que renova ao usar;
+//     abrir já logado, sem senha toda vez (senha só como hash).
 //   - Presença online (bolinha verde) em tempo real
 //   - Convite direto para a sala (amigo online recebe na hora;
 //     amigo offline recebe ao abrir o jogo, válido por 15 min)
@@ -265,14 +273,14 @@ const PASTA_DADOS = process.env.ARENA_DADOS || path.join(pastaBase(), 'dados');
 const PASTA_PUBLIC = process.env.ARENA_PUBLIC || path.join(pastaBase(), 'public');
 const ARQUIVO_BANCO = path.join(PASTA_DADOS, 'banco.json');
 const ARQUIVO_LOG = path.join(PASTA_DADOS, 'servidor.log');
-const VALIDADE_SESSAO_MS = 30 * 24 * 60 * 60 * 1000; // 30 dias
+const VALIDADE_SESSAO_MS = 180 * 24 * 60 * 60 * 1000; // 180 dias (login salvo; renova ao usar)
 const VALIDADE_CONVITE_MS = 15 * 60 * 1000;          // 15 minutos
 const MAX_CORPO = 64 * 1024;                        // 64 KB por requisição
 const MAX_MENSAGEM_WS = 256 * 1024;                 // 256 KB por mensagem
 
 // ---------------- Atualização automática ----------------
-const VERSAO_SERVIDOR = '1.5.0';
-const BUILD_SERVIDOR = 6;
+const VERSAO_SERVIDOR = '1.6.0';
+const BUILD_SERVIDOR = 7;
 const REPO_RAW = 'https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main';
 const URL_VERSAO_SERVIDOR = process.env.ARENA_ATUALIZACAO_URL ||
   (REPO_RAW + '/servidor-versao.json');
@@ -361,6 +369,13 @@ function contaDaSessao(token) {
   const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
   const sessao = banco.sessoes.find(s => s.tokenHash === tokenHash && s.expira > Date.now());
   if (!sessao) return null;
+  // Login salvo: usar o jogo renova a sessão (token, nunca a senha),
+  // então abrir já logado não pede senha toda vez. Só SAIR ou o
+  // token expirar de verdade (180 dias sem abrir) pede login de novo.
+  if (sessao.expira - Date.now() < VALIDADE_SESSAO_MS / 2) {
+    sessao.expira = Date.now() + VALIDADE_SESSAO_MS;
+    salvarBanco();
+  }
   return banco.contas.find(c => c.id === sessao.contaId) || null;
 }
 
@@ -397,17 +412,306 @@ function perfilLimpo(perfil) {
     return copia;
   } catch (e) { return null; }
 }
+// ---- Mescla de perfil: maior progresso vence, nunca regride ----
+// Um aparelho com perfil vazio/novo NÃO apaga o progresso guardado:
+// missões (progress/claimed/redeemed), troféus, rank (pts/vitórias/
+// derrotas/best), amigos (união por ID) e equip/visual (só se não
+// vazio) são mesclados campo a campo com o que já está no servidor.
+function numeroSeguro(v) { return Math.max(0, Math.floor(+v) || 0); }
+function objetoSeguro(v) { return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; }
+function mesclarMapaMaximo(antigo, novo) {
+  const saida = {};
+  for (const fonte of [objetoSeguro(antigo), objetoSeguro(novo)]) {
+    for (const chave of Object.keys(fonte)) {
+      saida[chave] = Math.max(numeroSeguro(saida[chave]), numeroSeguro(fonte[chave]));
+    }
+  }
+  return saida;
+}
+function mesclarMissoes(antiga, nova) {
+  if (!antiga && !nova) return null;
+  const a = objetoSeguro(antiga), b = objetoSeguro(nova);
+  const rankA = objetoSeguro(a.rank), rankB = objetoSeguro(b.rank);
+  const ptsA = numeroSeguro(rankA.pts), ptsB = numeroSeguro(rankB.pts);
+  const equipA = objetoSeguro(a.equip), equipB = objetoSeguro(b.equip);
+  const equip = {};
+  for (const campo of ['pet', 'skin', 'outfit']) {
+    equip[campo] = String(equipB[campo] || equipA[campo] || '');
+  }
+  const logPorChave = new Map();
+  for (const fonte of [a.log, b.log]) {
+    if (!Array.isArray(fonte)) continue;
+    for (const item of fonte) {
+      if (!item || typeof item !== 'object') continue;
+      const chave = String(item.id || '') + '|' + numeroSeguro(item.at);
+      logPorChave.set(chave, { id: String(item.id || ''),
+        reward: numeroSeguro(item.reward), at: numeroSeguro(item.at) });
+    }
+  }
+  return {
+    ...a, ...b,
+    progress: mesclarMapaMaximo(a.progress, b.progress),
+    claimed: mesclarMapaMaximo(a.claimed, b.claimed),
+    redeemed: mesclarMapaMaximo(a.redeemed, b.redeemed),
+    trophies: Math.max(numeroSeguro(a.trophies), numeroSeguro(b.trophies)),
+    log: [...logPorChave.values()].sort((x, y) => x.at - y.at).slice(-30),
+    lastRoundKey: String(b.lastRoundKey || a.lastRoundKey || ''),
+    petEquipped: a.petEquipped !== false || b.petEquipped !== false,
+    petAnnounced: !!(a.petAnnounced || b.petAnnounced),
+    equip,
+    rank: {
+      pts: Math.max(ptsA, ptsB),
+      wins: Math.max(numeroSeguro(rankA.wins), numeroSeguro(rankB.wins)),
+      losses: Math.max(numeroSeguro(rankA.losses), numeroSeguro(rankB.losses)),
+      best: Math.max(numeroSeguro(rankA.best), numeroSeguro(rankB.best), ptsA, ptsB),
+      streak: ptsB > ptsA ? numeroSeguro(rankB.streak)
+        : ptsA > ptsB ? numeroSeguro(rankA.streak)
+        : Math.max(numeroSeguro(rankA.streak), numeroSeguro(rankB.streak))
+    }
+  };
+}
+function mesclarAmigosPerfil(antigos, novos) {
+  const porId = new Map();
+  for (const fonte of [antigos, novos]) {
+    if (!Array.isArray(fonte)) continue;
+    for (const f of fonte) {
+      if (!f || !/^\d{8}$/.test(String(f.id || ''))) continue;
+      const id = String(f.id);
+      const atual = porId.get(id) || { id, nick: '', rankPts: 0 };
+      const nick = String(f.nick || '').slice(0, 32);
+      if (nick && !/^AMIGO \d{4}$/.test(nick)) atual.nick = nick;
+      else if (!atual.nick) atual.nick = nick;
+      atual.rankPts = Math.max(atual.rankPts, numeroSeguro(f.rankPts));
+      porId.set(id, atual);
+    }
+  }
+  return [...porId.values()].slice(0, 200);
+}
+function visualNaoVazio(look) {
+  if (Array.isArray(look)) return look.length > 0;
+  return !!(look && typeof look === 'object' && Object.keys(look).length > 0);
+}
+function mesclarPerfil(antigo, novo) {
+  const a = objetoSeguro(antigo), b = objetoSeguro(novo);
+  const saida = { ...a };
+  for (const chave of Object.keys(b)) {
+    if (chave === 'friends' || chave === 'missions' || chave === 'look') continue;
+    const valor = b[chave];
+    const vazio = valor === null || valor === undefined || valor === '' ||
+      (Array.isArray(valor) && valor.length === 0);
+    if (!vazio) saida[chave] = valor; // campo vazio não apaga o guardado
+  }
+  saida.friends = mesclarAmigosPerfil(a.friends, b.friends);
+  saida.missions = mesclarMissoes(a.missions, b.missions);
+  saida.look = visualNaoVazio(b.look) ? b.look
+    : (visualNaoVazio(a.look) ? a.look : null);
+  return saida;
+}
 function guardarPerfil(conta, perfil) {
   const limpo = perfilLimpo(perfil);
   if (!limpo) return false;
-  conta.perfil = limpo;
+  conta.perfil = mesclarPerfil(conta.perfil, limpo);
   conta.perfilAtualizadoEm = Date.now();
   // Amizade NÃO vem do perfil do aparelho: ela é dos dois lados e
   // só muda por pedido/aceite/recusa/remover aqui no servidor.
   // (Antes o perfil sobrescrevia conta.amigos e quem adicionava
   // via o outro online, mas o outro nunca via quem adicionou.)
+  // A lista antiga do perfil vira PEDIDO pendente (converter abaixo),
+  // nunca amizade aceita inventada e nunca some.
   salvarBancoAgora(); // perfil é o progresso do jogador: grava já
   return true;
+}
+// Ranking guardado nunca regride: mesmo ID ou mesmo nick, o maior
+// pts/vitórias/derrotas vence (aparelho zerado não zera a liga).
+function guardarRanking(id, nick, pts, liga, vitorias, derrotas) {
+  const idLimpo = String(id || '').trim();
+  const nickLimpo = String(nick || '').trim().slice(0, 32);
+  const anteriores = Object.values(banco.ranking).filter(r =>
+    r && (r.id === idLimpo ||
+      (nickLimpo && String(r.nick || '').toLowerCase() === nickLimpo.toLowerCase())));
+  const contaRank = contaPorId(idLimpo);
+  const rankPerfil = objetoSeguro(
+    objetoSeguro(objetoSeguro(contaRank && contaRank.perfil).missions).rank);
+  const maiorPts = Math.max(numeroSeguro(pts), numeroSeguro(rankPerfil.pts),
+    ...anteriores.map(r => numeroSeguro(r.pts)), 0);
+  const fonteMaior = anteriores.find(r => numeroSeguro(r.pts) === maiorPts);
+  const entrada = {
+    id: idLimpo,
+    nick: nickLimpo || (fonteMaior && fonteMaior.nick) || '',
+    pts: maiorPts,
+    liga: numeroSeguro(pts) >= maiorPts
+      ? String(liga || '').trim().slice(0, 24)
+      : String((fonteMaior && fonteMaior.liga) || liga || '').slice(0, 24),
+    vitorias: Math.max(numeroSeguro(vitorias), numeroSeguro(rankPerfil.wins),
+      ...anteriores.map(r => numeroSeguro(r.vitorias)), 0),
+    derrotas: Math.max(numeroSeguro(derrotas), numeroSeguro(rankPerfil.losses),
+      ...anteriores.map(r => numeroSeguro(r.derrotas)), 0),
+    atualizadoEm: new Date().toISOString()
+  };
+  banco.ranking[idLimpo] = entrada;
+  // Reflete no perfil da conta do servidor, se existir (mescla, sem regredir).
+  const conta = contaPorId(idLimpo);
+  if (conta) {
+    conta.perfil = mesclarPerfil(conta.perfil, { friends: [], look: null,
+      missions: { progress: {}, claimed: {}, redeemed: {}, trophies: 0,
+        rank: { pts: entrada.pts, wins: entrada.vitorias,
+          losses: entrada.derrotas, best: entrada.pts, streak: 0 } } });
+  }
+  return entrada;
+}
+// Recuperação do progresso antigo (2026-12-29): a conta do servidor
+// nasceu com ID novo e o rank antigo ficou sob outro ID do mesmo
+// nick. Ao logar/sincronizar, o maior valor volta pra conta atual
+// (perfil + ranking), sem apagar o registro antigo.
+const AMIGOS_RECUPERACAO = {
+  // Turma conhecida do dono antes da falha; volta como PEDIDO
+  // pendente/aguardando (nunca aceito sem a outra pessoa aceitar).
+  '93788729': [
+    { id: '48652916', nick: 'DANIEL' },
+    { id: '78466235', nick: 'TESTE' }
+  ]
+};
+function recuperarProgressoAntigo(conta) {
+  let mudou = false;
+  const recuperacao = {};
+  const antigos = Object.values(banco.ranking).filter(r =>
+    r && r.id !== conta.id &&
+    String(r.nick || '').toLowerCase() === conta.nick.toLowerCase());
+  if (antigos.length) {
+    const pts = Math.max(...antigos.map(r => numeroSeguro(r.pts)), 0);
+    const wins = Math.max(...antigos.map(r => numeroSeguro(r.vitorias)), 0);
+    const losses = Math.max(...antigos.map(r => numeroSeguro(r.derrotas)), 0);
+    const rankAtual = objetoSeguro(objetoSeguro(objetoSeguro(conta.perfil).missions).rank);
+    if (pts > numeroSeguro(rankAtual.pts) || wins > numeroSeguro(rankAtual.wins) ||
+        losses > numeroSeguro(rankAtual.losses)) {
+      conta.perfil = mesclarPerfil(conta.perfil, { friends: [], look: null,
+        missions: { progress: {}, claimed: {}, redeemed: {}, trophies: 0,
+          rank: { pts, wins, losses, best: pts, streak: 0 } } });
+      conta.perfilAtualizadoEm = Date.now();
+      recuperacao.rankAntigo = { pts, vitorias: wins, derrotas: losses,
+        deIds: antigos.map(r => r.id) };
+      mudou = true;
+      log('♻️ RANK ANTIGO RECUPERADO:', conta.nick, '(ID ' + conta.id + ')',
+        'voltou pra', pts, 'pts (registro antigo do mesmo nick, sem apagar o antigo)');
+    }
+    const entradaAtual = banco.ranking[conta.id];
+    if (!entradaAtual || numeroSeguro(entradaAtual.pts) < pts ||
+        numeroSeguro(entradaAtual.vitorias) < wins ||
+        numeroSeguro(entradaAtual.derrotas) < losses) {
+      guardarRanking(conta.id, conta.nick, pts, '', wins, losses);
+      mudou = true;
+    }
+  }
+  const idsAntigos = Object.values(banco.contasCliente)
+    .filter(c => c && c.id !== conta.id &&
+      String(c.nick || '').toLowerCase() === conta.nick.toLowerCase())
+    .map(c => String(c.id));
+  if (idsAntigos.length) {
+    const antes = JSON.stringify(conta.idsAntigos || []);
+    conta.idsAntigos = [...new Set([...(conta.idsAntigos || []), ...idsAntigos])];
+    if (JSON.stringify(conta.idsAntigos) !== antes) mudou = true;
+  }
+  const turma = AMIGOS_RECUPERACAO[conta.id];
+  if (turma && conta.nick.toUpperCase() === 'ANDRADE' &&
+      !conta.recuperacaoAmigosAplicada) {
+    conta.recuperacaoAmigosAplicada = true;
+    garantirCamposAmizade(conta);
+    const voltaram = [];
+    for (const amigo of turma) {
+      if (conta.amigos.includes(amigo.id)) continue;
+      if (conta.amigosRemovidos.includes(amigo.id)) continue;
+      const alvo = contaPorId(amigo.id);
+      if (alvo) {
+        garantirCamposAmizade(alvo);
+        if (conta.pedidosRecebidos.includes(alvo.id)) aceitarAmizade(conta, alvo);
+        else if (!alvo.amigos.includes(conta.id) &&
+                 !alvo.pedidosRecebidos.includes(conta.id) &&
+                 !alvo.pedidosRecusados.includes(conta.id)) {
+          alvo.pedidosRecebidos.push(conta.id);
+        }
+      } else if (!conta.pedidosEnviadosSemConta.some(x => x.id === amigo.id)) {
+        conta.pedidosEnviadosSemConta.push({ id: amigo.id, nick: amigo.nick });
+      }
+      voltaram.push(amigo.nick);
+    }
+    if (voltaram.length) {
+      recuperacao.amigosPendentes = voltaram;
+      log('♻️ AMIGOS DE VOLTA COMO PEDIDO PENDENTE:', conta.nick, '->',
+        voltaram.join(', '), '(aguardando aceite/cadastro, nada aceito sozinho)');
+    }
+    mudou = true;
+  }
+  if (mudou) salvarBancoAgora();
+  return Object.keys(recuperacao).length ? recuperacao : null;
+}
+// Pedido que estava "aguardando cadastro" é entregue quando a pessoa
+// migra/cadastra (mesmo ID preservado) ou entra com o mesmo nick.
+function entregarPedidosAguardando(conta) {
+  garantirCamposAmizade(conta);
+  let mudou = false;
+  for (const outra of banco.contas) {
+    if (outra.id === conta.id) continue;
+    garantirCamposAmizade(outra);
+    const restantes = [];
+    for (const pendente of outra.pedidosEnviadosSemConta) {
+      const ehEle = pendente.id === conta.id ||
+        String(pendente.nick || '').toLowerCase() === conta.nick.toLowerCase();
+      if (!ehEle) { restantes.push(pendente); continue; }
+      mudou = true;
+      if (conta.amigos.includes(outra.id)) continue;
+      if (outra.pedidosRecebidos.includes(conta.id)) {
+        aceitarAmizade(conta, outra);
+        log('👥 AMIZADE ACEITA (pedido aguardando cadastro):',
+          conta.nick, 'e', outra.nick);
+      } else if (!conta.pedidosRecebidos.includes(outra.id) &&
+                 !conta.pedidosRecusados.includes(outra.id) &&
+                 !conta.amigosRemovidos.includes(outra.id)) {
+        conta.pedidosRecebidos.push(outra.id);
+        log('👥 PEDIDO DE AMIZADE ENTREGUE:', outra.nick, '->', conta.nick,
+          '- esperando aceite');
+        enviarParaConta(conta.id, { tipo: 'pedido-amizade', de: perfilPublico(outra) });
+      }
+    }
+    outra.pedidosEnviadosSemConta = restantes;
+  }
+  if (mudou) salvarBancoAgora();
+  return mudou;
+}
+// Lista antiga de amigos (perfil do aparelho/servidor) vira pedido
+// pendente dos dois lados; quem ainda não tem conta no servidor fica
+// como "aguardando cadastro" e recebe o pedido ao migrar/entrar.
+function converterAmigosAntigosEmPedidos(conta) {
+  garantirCamposAmizade(conta);
+  const antigos = (conta.perfil && conta.perfil.friends) || [];
+  let mudou = false;
+  for (const f of antigos) {
+    const id = String((f && f.id) || '');
+    if (!/^\d{8}$/.test(id) || id === conta.id) continue;
+    if (conta.amigos.includes(id)) continue;
+    if (conta.amigosRemovidos.includes(id)) continue;
+    if (conta.pedidosEnviadosSemConta.some(x => x.id === id)) continue;
+    const alvo = contaPorId(id);
+    if (alvo) {
+      garantirCamposAmizade(alvo);
+      if (conta.pedidosRecebidos.includes(alvo.id)) { aceitarAmizade(conta, alvo); mudou = true; }
+      else if (!alvo.amigos.includes(conta.id) &&
+               !alvo.pedidosRecebidos.includes(conta.id) &&
+               !alvo.pedidosRecusados.includes(conta.id) &&
+               !alvo.amigosRemovidos.includes(conta.id)) {
+        alvo.pedidosRecebidos.push(conta.id); mudou = true;
+        log('👥 PEDIDO DE AMIZADE (lista antiga restaurada):',
+          conta.nick, '->', alvo.nick, '- esperando aceite');
+      }
+    } else if (banco.contasCliente[id] || banco.ranking[id]) {
+      conta.pedidosEnviadosSemConta.push({
+        id, nick: nickConhecido(id, f.nick) });
+      mudou = true;
+      log('👥 PEDIDO AGUARDANDO CADASTRO (lista antiga restaurada):',
+        conta.nick, '->', nickConhecido(id, f.nick), '(ID ' + id + ')');
+    }
+  }
+  if (mudou) salvarBancoAgora();
+  return mudou;
 }
 function perfilDaConta(conta) {
   return {
@@ -535,9 +839,21 @@ function garantirCamposAmizade(conta) {
   if (!Array.isArray(conta.amigos)) conta.amigos = [];
   if (!Array.isArray(conta.pedidosRecebidos)) conta.pedidosRecebidos = [];
   if (!Array.isArray(conta.pedidosRecusados)) conta.pedidosRecusados = [];
+  if (!Array.isArray(conta.pedidosEnviadosSemConta)) conta.pedidosEnviadosSemConta = [];
+  if (!Array.isArray(conta.amigosRemovidos)) conta.amigosRemovidos = [];
   conta.amigos = [...new Set(conta.amigos.filter(id => /^\d{8}$/.test(String(id))))];
   conta.pedidosRecebidos = [...new Set(conta.pedidosRecebidos.filter(id => /^\d{8}$/.test(String(id))))];
   conta.pedidosRecusados = [...new Set(conta.pedidosRecusados.filter(id => /^\d{8}$/.test(String(id))))];
+  conta.amigosRemovidos = [...new Set(conta.amigosRemovidos.filter(id => /^\d{8}$/.test(String(id))))];
+  const vistos = new Set();
+  conta.pedidosEnviadosSemConta = conta.pedidosEnviadosSemConta.filter(x => {
+    const id = String((x && x.id) || '');
+    // NÃO descartar porque a conta nasceu: entregarPedidosAguardando
+    // precisa ver o pedido pra entregar pra quem acabou de migrar.
+    if (!/^\d{8}$/.test(id) || vistos.has(id)) return false;
+    vistos.add(id); x.id = id; x.nick = String(x.nick || '').slice(0, 32);
+    return true;
+  });
 }
 function listaPedidosRecebidos(conta) {
   garantirCamposAmizade(conta);
@@ -548,10 +864,15 @@ function listaPedidosRecebidos(conta) {
   });
 }
 function listaPedidosEnviados(conta) {
-  return banco.contas
+  garantirCamposAmizade(conta);
+  const comConta = banco.contas
     .filter(outra => { garantirCamposAmizade(outra);
       return outra.pedidosRecebidos.includes(conta.id); })
     .map(outra => ({ id: outra.id, nick: outra.nick, online: estaOnline(outra.id) }));
+  const semConta = conta.pedidosEnviadosSemConta.map(x => ({
+    id: x.id, nick: nickConhecido(x.id, x.nick),
+    online: estaOnline(x.id), aguardandoCadastro: true }));
+  return [...comConta, ...semConta];
 }
 function estadoAmigos(conta) {
   garantirCamposAmizade(conta);
@@ -567,6 +888,10 @@ function aceitarAmizade(a, b) {
   b.pedidosRecebidos = b.pedidosRecebidos.filter(id => id !== a.id);
   a.pedidosRecusados = a.pedidosRecusados.filter(id => id !== b.id);
   b.pedidosRecusados = b.pedidosRecusados.filter(id => id !== a.id);
+  a.amigosRemovidos = a.amigosRemovidos.filter(id => id !== b.id);
+  b.amigosRemovidos = b.amigosRemovidos.filter(id => id !== a.id);
+  a.pedidosEnviadosSemConta = a.pedidosEnviadosSemConta.filter(x => x.id !== b.id);
+  b.pedidosEnviadosSemConta = b.pedidosEnviadosSemConta.filter(x => x.id !== a.id);
 }
 // Corrige o banco antigo: amizade de um lado só (quem adicionou via
 // o outro, mas o outro não via quem adicionou) vira PEDIDO pendente
@@ -584,7 +909,8 @@ function reconciliarAmizades() {
       if (!amigo.amigos.includes(conta.id)) {
         conta.amigos = conta.amigos.filter(x => x !== id);
         if (!amigo.pedidosRecebidos.includes(conta.id) &&
-            !amigo.pedidosRecusados.includes(conta.id)) {
+            !amigo.pedidosRecusados.includes(conta.id) &&
+            !conta.amigosRemovidos.includes(id)) {
           amigo.pedidosRecebidos.push(conta.id);
           log('👥 PEDIDO DE AMIZADE (corrigindo lista antiga):',
             conta.nick, '->', amigo.nick, '- esperando aceite');
@@ -948,33 +1274,27 @@ const servidor = http.createServer(async (req, res) => {
         id: idLivre ? idDesejado : gerarId(), nick: nickLimpo, sal,
         hash: hashSenha(String(senha), sal),
         amigos: [], pedidosRecebidos: [], pedidosRecusados: [],
+        pedidosEnviadosSemConta: [], amigosRemovidos: [],
         criadaEm: new Date().toISOString(),
         perfil: null, perfilAtualizadoEm: 0
       };
       banco.contas.push(conta);
+      entregarPedidosAguardando(conta);
       if (corpoCad.perfil) {
         guardarPerfil(conta, corpoCad.perfil);
         // Amigos da conta local antiga viram PEDIDO pra outra pessoa
-        // aceitar (se ela já tinha pedido pra esta conta, aceita já).
-        const amigosAntigos = (conta.perfil && conta.perfil.friends) || [];
-        for (const f of amigosAntigos) {
-          const alvo = contaPorId(String(f.id || ''));
-          if (!alvo || alvo.id === conta.id) continue;
-          garantirCamposAmizade(alvo);
-          if (conta.pedidosRecebidos.includes(alvo.id)) aceitarAmizade(conta, alvo);
-          else if (!alvo.amigos.includes(conta.id) &&
-                   !alvo.pedidosRecebidos.includes(conta.id) &&
-                   !alvo.pedidosRecusados.includes(conta.id))
-            alvo.pedidosRecebidos.push(conta.id);
-        }
+        // aceitar (se ela já tinha pedido pra esta conta, aceita já);
+        // quem ainda não migrou fica aguardando cadastro.
+        converterAmigosAntigosEmPedidos(conta);
       }
+      const recuperacaoCad = recuperarProgressoAntigo(conta);
       salvarBancoAgora();
       log('📝 CONTA CRIADA NO SERVIDOR:', conta.nick, '(ID ' + conta.id + ')',
         corpoCad.perfil ? '(migrada do aparelho, progresso preservado)' : '',
         '| Online agora:', totalOnline(), 'jogador(es)');
       return responderJson(res, 201, { ok: true, token: criarSessao(conta.id),
         ...perfilPublico(conta), ...estadoAmigos(conta),
-        ...perfilDaConta(conta) });
+        recuperacao: recuperacaoCad, ...perfilDaConta(conta) });
     }
 
     // ---- Login ----
@@ -985,11 +1305,14 @@ const servidor = http.createServer(async (req, res) => {
       if (!conta || !conferirSenha(String(senha || ''), conta)) {
         return responderJson(res, 401, { erro: 'Nick ou senha errados.' });
       }
+      entregarPedidosAguardando(conta);
+      converterAmigosAntigosEmPedidos(conta);
+      const recuperacaoLogin = recuperarProgressoAntigo(conta);
       log('🔑 LOGIN:', conta.nick, '(ID ' + conta.id + ')',
         '| Online agora:', totalOnline(), 'jogador(es)');
       return responderJson(res, 200, { ok: true, token: criarSessao(conta.id),
         ...perfilPublico(conta), ...estadoAmigos(conta),
-        ...perfilDaConta(conta) });
+        recuperacao: recuperacaoLogin, ...perfilDaConta(conta) });
     }
 
     // ---- Sincronização do jogo atual (conta local do celular) ----
@@ -1026,13 +1349,9 @@ const servidor = http.createServer(async (req, res) => {
       const idLimpo = String(corpo.id || '').trim();
       if (!/^\d{8}$/.test(idLimpo)) return responderJson(res, 400, { ok: false, erro: 'ID inválido.' });
       const pts = Math.max(0, Math.min(1000000, Math.floor(Number(corpo.pts) || 0)));
-      banco.ranking[idLimpo] = {
-        id: idLimpo, nick: String(corpo.nick || '').trim().slice(0, 32),
-        pts, liga: String(corpo.league || '').trim().slice(0, 24),
-        vitorias: Math.max(0, Math.floor(Number(corpo.wins) || 0)),
-        derrotas: Math.max(0, Math.floor(Number(corpo.losses) || 0)),
-        atualizadoEm: new Date().toISOString()
-      };
+      // Nunca sobrescreve com menos: aparelho zerado não zera a liga.
+      guardarRanking(idLimpo, corpo.nick, pts, corpo.league,
+        corpo.wins, corpo.losses);
       salvarBanco();
       const top = Object.values(banco.ranking).sort((a, b) => b.pts - a.pts).slice(0, 20);
       return responderJson(res, 200, { ok: true, ranking: top });
@@ -1068,15 +1387,22 @@ const servidor = http.createServer(async (req, res) => {
     if (rota.startsWith('/api/') && !conta) return responderJson(res, 401, { erro: 'Sessão inválida. Entra de novo no jogo.' });
 
     if (req.method === 'GET' && rota === '/api/eu') {
+      entregarPedidosAguardando(conta);
+      converterAmigosAntigosEmPedidos(conta);
+      const recuperacaoEu = recuperarProgressoAntigo(conta);
       return responderJson(res, 200, { ok: true, ...perfilPublico(conta),
-        ...estadoAmigos(conta), ...perfilDaConta(conta) });
+        ...estadoAmigos(conta), recuperacao: recuperacaoEu,
+        ...perfilDaConta(conta) });
     }
     // Perfil completo (missões/inventário/rank/amigos/visual) no servidor
     if (req.method === 'POST' && rota === '/api/perfil') {
       const corpoPerfil = await lerCorpo(req);
       if (!guardarPerfil(conta, corpoPerfil.perfil))
         return responderJson(res, 400, { ok: false, erro: 'Perfil inválido.' });
-      return responderJson(res, 200, { ok: true, ...perfilDaConta(conta) });
+      converterAmigosAntigosEmPedidos(conta);
+      const recuperacaoPerfil = recuperarProgressoAntigo(conta);
+      return responderJson(res, 200, { ok: true, ...estadoAmigos(conta),
+        recuperacao: recuperacaoPerfil, ...perfilDaConta(conta) });
     }
     if (req.method === 'POST' && rota === '/api/sair') {
       const tokenHash = crypto.createHash('sha256').update(tokenDaRequisicao(req, url)).digest('hex');
@@ -1086,19 +1412,51 @@ const servidor = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && rota === '/api/amigos') {
       reconciliarAmizades();
+      entregarPedidosAguardando(conta);
+      converterAmigosAntigosEmPedidos(conta);
+      recuperarProgressoAntigo(conta);
       return responderJson(res, 200, { ok: true, ...estadoAmigos(conta) });
     }
     // Adicionar pelo ID = MANDAR PEDIDO de amizade. A outra pessoa
     // vê o pedido e aceita ou recusa; só depois os dois se veem na
     // lista e podem chamar um ao outro pro lobby.
     if (req.method === 'POST' && rota === '/api/amigos') {
-      const { id } = await lerCorpo(req);
-      const idLimpo = String(id || '').trim();
+      const corpoAmigo = await lerCorpo(req);
+      const idLimpo = String(corpoAmigo.id || '').trim();
       if (!/^\d{8}$/.test(idLimpo)) return responderJson(res, 400, { erro: 'ID precisa ser o código de 8 números do amigo.' });
       if (idLimpo === conta.id) return responderJson(res, 400, { erro: 'Esse é o seu próprio ID.' });
+      garantirCamposAmizade(conta);
       const amigo = contaPorId(idLimpo);
-      if (!amigo) return responderJson(res, 404, { erro: 'Não achei nenhuma conta com esse ID. Confere os 8 números.' });
-      garantirCamposAmizade(conta); garantirCamposAmizade(amigo);
+      if (!amigo) {
+        // Amigo conhecido que ainda não migrou pro servidor: o pedido
+        // fica AGUARDANDO e é entregue quando ele cadastrar/entrar.
+        if (banco.contasCliente[idLimpo] || banco.ranking[idLimpo]) {
+          const nickAmigo = nickConhecido(idLimpo, corpoAmigo.nick);
+          conta.amigosRemovidos = conta.amigosRemovidos.filter(x => x !== idLimpo);
+          if (!conta.pedidosEnviadosSemConta.some(x => x.id === idLimpo)) {
+            conta.pedidosEnviadosSemConta.push({ id: idLimpo, nick: nickAmigo });
+            log('👥 PEDIDO AGUARDANDO CADASTRO:', conta.nick, '->', nickAmigo,
+              '(ID ' + idLimpo + ')');
+          }
+          salvarBancoAgora();
+          return responderJson(res, 200, { ok: true, estado: 'aguardando-cadastro',
+            amigo: { id: idLimpo, nick: nickAmigo, online: estaOnline(idLimpo),
+              aguardandoCadastro: true },
+            ...estadoAmigos(conta) });
+        }
+        return responderJson(res, 404, { erro: 'Não achei nenhuma conta com esse ID. Confere os 8 números.' });
+      }
+      garantirCamposAmizade(amigo);
+      // Pedido automático (lista antiga) não recria o que foi recusado
+      // nem o que a própria pessoa removeu; tocar em ADICIONAR pode.
+      if (corpoAmigo.automatico &&
+          (amigo.pedidosRecusados.includes(conta.id) ||
+           conta.amigosRemovidos.includes(idLimpo))) {
+        return responderJson(res, 200, { ok: true, estado: 'recusado',
+          amigo: { id: amigo.id, nick: amigo.nick, online: estaOnline(amigo.id) },
+          ...estadoAmigos(conta) });
+      }
+      conta.amigosRemovidos = conta.amigosRemovidos.filter(x => x !== idLimpo);
       if (conta.amigos.includes(idLimpo) && amigo.amigos.includes(conta.id))
         return responderJson(res, 409, { erro: amigo.nick + ' já está na sua lista de amigos.', ...estadoAmigos(conta) });
       // Ele já tinha pedido pra você: adicionar de volta = aceitar.
@@ -1153,10 +1511,19 @@ const servidor = http.createServer(async (req, res) => {
       garantirCamposAmizade(conta);
       conta.amigos = conta.amigos.filter(id => id !== remover[1]);
       conta.pedidosRecebidos = conta.pedidosRecebidos.filter(id => id !== remover[1]);
+      conta.pedidosEnviadosSemConta =
+        conta.pedidosEnviadosSemConta.filter(x => x.id !== remover[1]);
+      // Lápide: a lista antiga do perfil não recria quem foi removido.
+      if (!conta.amigosRemovidos.includes(remover[1]))
+        conta.amigosRemovidos.push(remover[1]);
       if (outro) {
         garantirCamposAmizade(outro);
         outro.amigos = outro.amigos.filter(id => id !== conta.id);
         outro.pedidosRecebidos = outro.pedidosRecebidos.filter(id => id !== conta.id);
+        outro.pedidosEnviadosSemConta =
+          outro.pedidosEnviadosSemConta.filter(x => x.id !== conta.id);
+        if (!outro.amigosRemovidos.includes(conta.id))
+          outro.amigosRemovidos.push(conta.id);
       }
       salvarBancoAgora();
       return responderJson(res, 200, { ok: true, ...estadoAmigos(conta) });

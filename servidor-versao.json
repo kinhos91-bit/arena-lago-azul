@@ -1,9 +1,9 @@
 {
-  "buildServidor": 6,
+  "buildServidor": 7,
   "jogoHtml": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
   "jogoVersao": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json",
-  "novidades": "Amizade dos dois lados: adicionar pelo ID manda pedido, a outra pessoa aceita ou recusa; so depois os dois se veem na lista (online/offline) e chamam pro lobby. Lista antiga de um lado so vira pedido pendente. Vigia e atualizacao de hora em hora (1.4.0).",
+  "novidades": "Progresso nunca regride: perfil/ranking mesclados com maior valor vencendo, rank antigo do mesmo nick recuperado, amigos aguardando cadastro recebem pedido ao migrar, login salvo 180 dias renovando ao usar.",
   "servidor": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/servidor.js",
-  "sha256Servidor": "211e9e4057d337edbb276d9b6f37f29ab1c3ab7337f1d8176117ede9daf732e2",
-  "versaoServidor": "1.5.0"
+  "sha256Servidor": "5a7f86473229f4562060f7b70c1766f153b1803ebe0dc62609a56cf9df057159",
+  "versaoServidor": "1.6.0"
 }
