@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.7";
-var ALA_BUILD=40;
+var ALA_VERSAO="1.22.8";
+var ALA_BUILD=41;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -2385,10 +2385,10 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
    <div class="friendAdd">
     <input class="txtInput" id="friendId" maxlength="8" inputmode="numeric" autocomplete="off" placeholder="ID: 12345678">
     <input class="txtInput" id="friendNick" maxlength="14" autocomplete="off" autocapitalize="characters" placeholder="APELIDO (OPCIONAL)">
-    <button class="inviteBtn" id="btnAddFriend">＋ ADICIONAR</button>
+    <button class="inviteBtn" id="btnAddFriend">＋ PEDIR AMIZADE</button>
    </div>
    <div class="friendsList" id="friendsList"></div>
-   <div class="friendsNote">🟢 Verde = amigo com o jogo aberto agora. Offline: o convite fica guardado por 15 minutos e aparece ao abrir o jogo — fechado, nenhum aviso chega no celular dele.</div>
+   <div class="friendsNote">👥 Adicionar pelo ID manda um <b>pedido de amizade</b>: a outra pessoa aceita ou recusa, e só depois vocês dois se veem aqui e podem chamar um ao outro pro lobby.<br>🟢 Verde = amigo com o jogo aberto agora. Offline: o convite fica guardado por 15 minutos e aparece ao abrir o jogo.</div>
   </div>
   <div class="screenBackBar">
    <div class="onlineStatus" id="friendsStatus"></div>
@@ -2641,8 +2641,8 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.7";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||40;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.8";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||41;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 /* ============ SERVIDOR DEDICADO (obrigatório) ============
@@ -8393,9 +8393,12 @@ function mergeAccountData(data){
   if(!accounts[nick]){accounts[nick]=a;changed=true;return;}
   var cur=accounts[nick];
   if(!Array.isArray(cur.friends))cur.friends=[];
-  var have={};cur.friends.forEach(function(f){if(f&&f.id)have[f.id]=1;});
+  var have={};cur.friends.forEach(function(f){if(f&&f.id)have[f.id]=f;});
   a.friends.forEach(function(f){
-   if(f&&f.id&&!have[f.id]){cur.friends.push(f);changed=true;}});
+   if(!f||!f.id)return;
+   if(have[f.id]){if(!have[f.id].status&&f.status){have[f.id].status=f.status;changed=true;}return;}
+   /* espelho antigo não ressuscita amigo removido/recusado */
+   if(incomingAt>=accountUpdatedAt){cur.friends.push(f);changed=true;}});
   if(!cur.look&&a.look){cur.look=a.look;changed=true;}
  });
  var sn=data.sessionNick||(data.session&&data.session.nick)||null;
@@ -8457,6 +8460,7 @@ function finishAccountRestore(){
  if(myAccount()&&!(window.__ALA_BOOT__&&window.__ALA_BOOT__.pending)){
   startPresence();publishMyPresence(true);
   if(typeof syncProfileFromServer==="function")syncProfileFromServer();
+  if(typeof iniciarSyncAmigos==="function")iniciarSyncAmigos();
   var accMig=myAccount();
   if(accMig&&!accMig.serverToken)
    setTimeout(function(){weaponToast("☁️ Sua conta ainda está só neste aparelho. Pra migrar pro servidor sem perder nick, ID, amigos, missões, inventário e rank: saia da conta e entre de novo com sua senha — aí ela vale no PC e no celular.");},2500);
@@ -8619,8 +8623,89 @@ function serverApi(path,data,token,method){
   marcarServidor(false);return null;});
 }
 function profileOf(acc){
- return{friends:acc.friends||[],look:acc.look||null,
-  missions:acc.missions||null};
+ /* perfil guarda só amizade ACEITA; pedido pendente/recebido mora
+    no servidor e não volta pelo perfil do aparelho */
+ return{friends:(acc.friends||[]).filter(function(f){
+   return !f.status||f.status==="amigo";}),
+  look:acc.look||null,missions:acc.missions||null};
+}
+/* ---- amizade dos dois lados (pedido -> aceite/recusa) ----
+   Quem manda é o servidor: amigos = aceitos (os dois se veem e
+   chamam pro lobby), pedidosEnviados = aguardando aceite,
+   pedidosRecebidos = esperando você aceitar/recusar. */
+var amigosSyncTimer=null,amigosSyncBusy=false,amigosMigracaoTentada={};
+function aplicarEstadoAmigos(acc,body,avisar){
+ if(!acc||!body||!Array.isArray(body.amigos))return false;
+ var antes={};(acc.friends||[]).forEach(function(f){antes[f.id]=f;});
+ var novos=[],vistos={};
+ function por(lista,status){
+  (lista||[]).forEach(function(f){
+   if(!f||!validAccountId(f.id)||vistos[f.id])return;
+   vistos[f.id]=1;
+   var velho=antes[f.id]||{};
+   novos.push({id:String(f.id),nick:cleanName(f.nick)||velho.nick||"AMIGO",
+    rankPts:typeof velho.rankPts==="number"?velho.rankPts:0,status:status});
+   if(avisar&&status==="recebido"&&(!velho.id||velho.status!=="recebido"))
+    weaponToast("👥 "+(cleanName(f.nick)||"Alguém")+" quer ser seu amigo! Toque em AMIGOS pra aceitar ou recusar.");
+   if(avisar&&status==="amigo"&&velho.status==="pendente")
+    weaponToast("✅ "+(cleanName(f.nick)||"Seu amigo")+" aceitou seu pedido! Agora vocês se veem na lista e podem chamar pro lobby.");
+  });
+ }
+ por(body.pedidosRecebidos,"recebido");
+ por(body.amigos,"amigo");
+ por(body.pedidosEnviados,"pendente");
+ /* lista antiga deste aparelho (adicionado antes do pedido/aceite):
+    manda o pedido agora, pra outra pessoa aceitar */
+ var migrar=[];
+ (acc.friends||[]).forEach(function(f){
+  if(vistos[f.id])return;
+  if(f.status==="pendente"){
+   if(avisar)weaponToast("👥 "+f.nick+" não aceitou o pedido de amizade.");
+   return; /* recusado/cancelado: sai da lista */
+  }
+  if(f.status==="recebido"||f.status==="semconta"){
+   if(f.status==="semconta")novos.push(f);
+   return;
+  }
+  migrar.push(f);novos.push({id:f.id,nick:f.nick,rankPts:f.rankPts||0,status:"pendente"});
+ });
+ acc.friends=novos;
+ persistAccountData(true);
+ refreshPresenceSubscriptions();
+ var btn=$("btnFriends");
+ if(btn){var nRec=(body.pedidosRecebidos||[]).length;
+  btn.textContent=nRec?("👥 AMIGOS ("+nRec+" pedido"+(nRec>1?"s":"")+")"):"👥 AMIGOS";}
+ if(!$("friendsScreen").classList.contains("hidden"))renderFriends();
+ migrar.forEach(function(f){
+  var chave=acc.id+":"+f.id;
+  if(amigosMigracaoTentada[chave])return;
+  amigosMigracaoTentada[chave]=1;
+  serverApi("/api/amigos",{id:f.id},acc.serverToken).then(function(r){
+   var a=myAccount();if(!a||a.id!==acc.id)return;
+   if(r&&r.body&&Array.isArray(r.body.amigos)){aplicarEstadoAmigos(a,r.body,true);return;}
+   if(r&&r.status===404){ /* ID sem conta no servidor */
+    (a.friends||[]).forEach(function(x){if(x.id===f.id)x.status="semconta";});
+    persistAccountData(true);
+    if(!$("friendsScreen").classList.contains("hidden"))renderFriends();
+   }
+  });
+ });
+ return true;
+}
+function sincronizarAmigos(avisar){
+ var acc=myAccount();
+ if(!acc||!acc.serverToken||amigosSyncBusy)return;
+ amigosSyncBusy=true;
+ serverApi("/api/amigos",null,acc.serverToken,"GET").then(function(r){
+  amigosSyncBusy=false;
+  var a=myAccount();if(!a||a.id!==acc.id)return;
+  if(r&&r.status===200&&r.body)aplicarEstadoAmigos(a,r.body,avisar!==false);
+ });
+}
+function iniciarSyncAmigos(){
+ sincronizarAmigos(true);
+ if(amigosSyncTimer)clearInterval(amigosSyncTimer);
+ amigosSyncTimer=setInterval(function(){sincronizarAmigos(true);},8000);
 }
 function mergeServerProfile(acc,perfil,perfilAtualizadoEm){
  if(!acc||!perfil||typeof perfil!=="object")return;
@@ -8696,7 +8781,8 @@ function syncProfileFromServer(){
   var a=myAccount();if(!a||a.nick!==acc.nick)return;
   if(r.body.id)a.id=String(r.body.id);
   mergeServerProfile(a,r.body.perfil,r.body.perfilAtualizadoEm);
-  saveAccounts();updateProfileUI();
+  aplicarEstadoAmigos(a,r.body,true);
+  saveAccounts();updateProfileUI();iniciarSyncAmigos();
   applyViewmodelLook(refreshLookCache());
   uploadProfileToServer(); /* devolve o progresso juntado */
  });
@@ -8712,6 +8798,7 @@ function setAuthMode(mode){
 function finishAuth(nick,aviso){
  currentNick=nick;authGateOpen=false;$("btnAuthBack").style.display="";
  saveSession();updateProfileUI();startPresence();
+ if(typeof iniciarSyncAmigos==="function")iniciarSyncAmigos();
  registrarContaNoServidor(true);
  if(!accounts[nick].look){
   var guestWire=null;
@@ -8736,6 +8823,7 @@ function applyServerAccount(nick,pass,body){
  if(!Array.isArray(acc.friends))acc.friends=[];
  accounts[acc.nick]=acc;
  mergeServerProfile(acc,body.perfil,body.perfilAtualizadoEm);
+ aplicarEstadoAmigos(acc,body,false);
  saveAccounts();
  return acc.nick;
 }
@@ -8809,6 +8897,7 @@ function authSubmit(){
 }
 function logout(){
  if(isOnline())leaveOnline(false);
+ if(amigosSyncTimer){clearInterval(amigosSyncTimer);amigosSyncTimer=null;}
  stopPresence(true);
  var accOut=myAccount();
  if(accOut&&accOut.serverToken){
@@ -8831,10 +8920,14 @@ function renderFriends(){
  var list=$("friendsList");list.innerHTML="";
  if(!acc.friends.length){
   var em=document.createElement("div");em.className="emptyFriends";
-  em.textContent="Nenhum amigo ainda. Peça o ID de 8 dígitos do seu amigo e adicione aqui em cima.";
+  em.textContent="Nenhum amigo ainda. Peça o ID de 8 dígitos do seu amigo, mande o pedido aqui em cima e ele aceita no jogo dele.";
   list.appendChild(em);return;
  }
- acc.friends.forEach(function(f,i){
+ /* pedidos recebidos primeiro, depois amigos, depois pendentes */
+ var ordem={recebido:0,amigo:1,pendente:2,semconta:3};
+ var ordenados=acc.friends.slice().sort(function(a,b){
+  return (ordem[a.status||"amigo"]||0)-(ordem[b.status||"amigo"]||0);});
+ ordenados.forEach(function(f){
   var item=document.createElement("div");item.className="friendItem";
   item.setAttribute("data-friend-id",f.id);
   var left=document.createElement("div");
@@ -8844,29 +8937,81 @@ function renderFriends(){
   var fid=document.createElement("div");fid.className="fid";
   var rkPts=(presEntry&&typeof presEntry.rk==="number")?presEntry.rk:
    (typeof f.rankPts==="number"?f.rankPts:null);
-  fid.textContent="ID "+f.id+(rkPts===null?"":" · "+
-   leagueOf(rkPts).league.icon+" "+leagueOf(rkPts).league.name+
-   " · "+rkPts+" pts");
+  var rotulo=f.status==="recebido"?"👥 quer ser seu amigo":
+   f.status==="pendente"?"⏳ pedido enviado, aguardando aceite":
+   f.status==="semconta"?"⚠️ conta não achada no servidor (confere o ID)":
+   (rkPts===null?"":leagueOf(rkPts).league.icon+" "+leagueOf(rkPts).league.name+" · "+rkPts+" pts");
+  fid.textContent="ID "+f.id+(rotulo?" · "+rotulo:"");
   left.appendChild(fn);left.appendChild(fid);
   var pres=document.createElement("span");pres.className="presence";
   var dot=document.createElement("span");dot.className="presenceDot";
   var ptxt=document.createElement("span");ptxt.className="presenceText";ptxt.textContent="offline";
   pres.appendChild(dot);pres.appendChild(ptxt);
   var sp=document.createElement("div");sp.className="sp";
-  var inv=document.createElement("button");inv.className="inviteBtn";inv.textContent="CHAMAR PRO LOBBY";
-  inv.addEventListener("click",function(){inviteFriend(f);});
-  var rem=document.createElement("button");rem.className="removeBtn";rem.textContent="✕";
-  rem.setAttribute("aria-label","Remover "+f.nick);
-  rem.addEventListener("click",function(){
-   acc.friends.splice(i,1);saveAccounts();
-   if(typeof PRES!=="undefined")delete PRES.byId[f.id];
-   renderFriends();
-   setStatus("friendsStatus",f.nick+" removido dos amigos.","ok");
-  });
-  item.appendChild(left);item.appendChild(pres);item.appendChild(sp);item.appendChild(inv);item.appendChild(rem);
+  item.appendChild(left);item.appendChild(pres);item.appendChild(sp);
+  if(f.status==="recebido"){
+   var ok=document.createElement("button");ok.className="inviteBtn";ok.textContent="✅ ACEITAR";
+   ok.addEventListener("click",function(){responderPedidoAmizade(f,true);});
+   var nao=document.createElement("button");nao.className="removeBtn";nao.textContent="RECUSAR";
+   nao.addEventListener("click",function(){responderPedidoAmizade(f,false);});
+   item.appendChild(ok);item.appendChild(nao);
+  }else if(f.status==="pendente"||f.status==="semconta"){
+   var espera=document.createElement("button");espera.className="inviteBtn";
+   espera.textContent=f.status==="pendente"?"⏳ AGUARDANDO":"⚠️ SEM CONTA";
+   espera.disabled=true;espera.style.opacity=".65";
+   var rem=document.createElement("button");rem.className="removeBtn";rem.textContent="✕";
+   rem.setAttribute("aria-label","Cancelar pedido para "+f.nick);
+   rem.addEventListener("click",function(){removerAmigo(f);});
+   item.appendChild(espera);item.appendChild(rem);
+  }else{
+   var inv=document.createElement("button");inv.className="inviteBtn";inv.textContent="CHAMAR PRO LOBBY";
+   inv.addEventListener("click",function(){inviteFriend(f);});
+   var rem2=document.createElement("button");rem2.className="removeBtn";rem2.textContent="✕";
+   rem2.setAttribute("aria-label","Remover "+f.nick);
+   rem2.addEventListener("click",function(){removerAmigo(f);});
+   item.appendChild(inv);item.appendChild(rem2);
+  }
   list.appendChild(item);
  });
  updateFriendPresenceUI();
+}
+function responderPedidoAmizade(f,aceitar){
+ audio();
+ var acc=myAccount();if(!acc||!acc.serverToken)return;
+ setStatus("friendsStatus",aceitar?"Aceitando…":"Recusando…","");
+ serverApi(aceitar?"/api/amigos/aceitar":"/api/amigos/recusar",
+  {id:f.id},acc.serverToken).then(function(r){
+  var a=myAccount();if(!a)return;
+  if(r&&r.body&&Array.isArray(r.body.amigos)){
+   aplicarEstadoAmigos(a,r.body,false);renderFriends();SFX.ui();
+   setStatus("friendsStatus",aceitar?
+    ("✅ "+f.nick+" agora é seu amigo! Vocês dois se veem na lista — toque em CHAMAR PRO LOBBY pra jogar no mesmo time."):
+    ("Pedido de "+f.nick+" recusado."),"ok");
+  }else{
+   setStatus("friendsStatus",(r&&r.body&&r.body.erro)||"Não consegui falar com o servidor. Tenta de novo.","err");
+   sincronizarAmigos(false);
+  }
+ });
+}
+function removerAmigo(f){
+ audio();
+ var acc=myAccount();if(!acc)return;
+ var tirarLocal=function(){
+  acc.friends=acc.friends.filter(function(x){return x.id!==f.id;});
+  if(typeof PRES!=="undefined")delete PRES.byId[f.id];
+  persistAccountData(true);renderFriends();
+ };
+ if(!acc.serverToken||f.status==="semconta"){tirarLocal();
+  setStatus("friendsStatus",f.nick+" removido da lista.","ok");return;}
+ serverApi("/api/amigos/"+f.id,null,acc.serverToken,"DELETE").then(function(r){
+  var a=myAccount();if(!a)return;
+  if(r&&r.body&&Array.isArray(r.body.amigos)){
+   aplicarEstadoAmigos(a,r.body,false);renderFriends();
+   setStatus("friendsStatus",f.status==="pendente"?
+    ("Pedido para "+f.nick+" cancelado."):
+    (f.nick+" removido dos amigos (some da lista dele também)."),"ok");
+  }else setStatus("friendsStatus","Não consegui falar com o servidor. Tenta de novo.","err");
+ });
 }
 function addFriend(){
  audio();
@@ -8876,17 +9021,42 @@ function addFriend(){
  if(!id){setStatus("friendsStatus","Digite o ID do seu amigo (8 números).","err");return;}
  if(id.length!==8){setStatus("friendsStatus","O ID precisa ter 8 números. Confira e tente de novo.","err");return;}
  if(id===acc.id){setStatus("friendsStatus","Esse é o seu próprio ID! Peça o ID do seu amigo.","err");return;}
- for(var i=0;i<acc.friends.length;i++)
-  if(acc.friends[i].id===id){setStatus("friendsStatus","Esse amigo já está na sua lista.","err");return;}
- if(!nick)nick="AMIGO "+id.slice(-4);
- acc.friends.push({id:id,nick:nick});saveAccounts();
- refreshPresenceSubscriptions();
- $("friendId").value="";$("friendNick").value="";
- renderFriends();SFX.ui();
- setStatus("friendsStatus",nick+" adicionado! Toque em CHAMAR PRO LOBBY pra jogar junto no mesmo time.","ok");
+ for(var i=0;i<acc.friends.length;i++){
+  if(acc.friends[i].id!==id)continue;
+  if(acc.friends[i].status==="recebido"){
+   responderPedidoAmizade(acc.friends[i],true);return;}
+  setStatus("friendsStatus",acc.friends[i].status==="pendente"?
+   "Você já mandou pedido pra ele — aguardando ele aceitar.":
+   "Esse amigo já está na sua lista.","err");return;
+ }
+ if(!acc.serverToken){
+  setStatus("friendsStatus","☁️ Pra mandar pedido de amizade sua conta precisa estar no servidor: saia e entre de novo com sua senha pra migrar (mesmo ID e progresso).","err");
+  return;
+ }
+ setStatus("friendsStatus","Mandando pedido de amizade…","");
+ serverApi("/api/amigos",{id:id},acc.serverToken).then(function(r){
+  var a=myAccount();if(!a)return;
+  if(r&&r.body&&r.body.ok){
+   aplicarEstadoAmigos(a,r.body,false);
+   $("friendId").value="";$("friendNick").value="";
+   renderFriends();SFX.ui();
+   var nome=(r.body.amigo&&r.body.amigo.nick)||nick||"Ele";
+   setStatus("friendsStatus",r.body.estado==="aceito"?
+    ("✅ "+nome+" já tinha te pedido amizade — agora vocês são amigos! Toque em CHAMAR PRO LOBBY."):
+    ("👥 Pedido enviado pra "+nome+"! Quando ele aceitar no jogo dele, vocês dois se veem na lista e podem chamar pro lobby."),"ok");
+  }else{
+   setStatus("friendsStatus",(r&&r.body&&r.body.erro)||
+    "Não consegui falar com o servidor. Tenta de novo.","err");
+   if(r&&r.body&&Array.isArray(r.body.amigos))aplicarEstadoAmigos(a,r.body,false);
+  }
+ });
 }
 function inviteFriend(f){
  audio();
+ if(f.status&&f.status!=="amigo"){
+  setStatus("friendsStatus","⏳ "+f.nick+" ainda não aceitou seu pedido. Quando aceitar, dá pra chamar pro lobby.","err");
+  return;
+ }
  if(servidorFora()){mostrarServidorFora();return;}
  if(!validAccountId(f.id)){
   setStatus("friendsStatus","O ID desse amigo está inválido. Remova e adicione de novo com os 8 números.","err");
@@ -9590,7 +9760,7 @@ function renderRankFriends(st){
  st=st||loadMissionState();
  var acc=myAccount();
  var rows=[{name:acc?acc.nick:"VOCÊ",pts:rankOf(st).pts,me:true}];
- if(acc)(acc.friends||[]).forEach(function(f){
+ if(acc)(acc.friends||[]).filter(function(f){return !f.status||f.status==="amigo";}).forEach(function(f){
   var pres=(typeof PRES!=="undefined")?PRES.byId[f.id]:null;
   var pts=(pres&&typeof pres.rk==="number")?pres.rk:
    (typeof f.rankPts==="number"?f.rankPts:null);
@@ -9899,6 +10069,7 @@ function openInviteFriends(){
  audio();
  if(!myAccount()){pendingAfterAuth="friends";setAuthMode("login");showOnlyScreen("authScreen");return;}
  startPresence();refreshPresenceSubscriptions();publishMyPresence(true);
+ if(typeof sincronizarAmigos==="function")sincronizarAmigos(true);
  renderFriends();
  /* já no lobby, esta tela é pra CONVIDAR: aviso direto e a lista de
     amigos à vista, sem cair no formulário de adicionar amigo */

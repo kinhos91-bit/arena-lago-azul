@@ -14,7 +14,10 @@
 //     antiga migra preservando o ID e todo o progresso)
 //   - Perfil completo no banco do servidor: amigos, missões,
 //     troféus, inventário/equipados, ranking e visual
-//   - Amigos por ID (adicionar, remover, listar)
+//   - Amigos por ID com PEDIDO + ACEITE: adicionar manda o pedido,
+//     a outra pessoa aceita ou recusa; só depois os dois se veem
+//     na lista (online/offline) e podem chamar pro lobby. Amizade
+//     é sempre dos dois lados, guardada aqui no servidor.
 //   - Presença online (bolinha verde) em tempo real
 //   - Convite direto para a sala (amigo online recebe na hora;
 //     amigo offline recebe ao abrir o jogo, válido por 15 min)
@@ -268,8 +271,8 @@ const MAX_CORPO = 64 * 1024;                        // 64 KB por requisição
 const MAX_MENSAGEM_WS = 256 * 1024;                 // 256 KB por mensagem
 
 // ---------------- Atualização automática ----------------
-const VERSAO_SERVIDOR = '1.4.0';
-const BUILD_SERVIDOR = 5;
+const VERSAO_SERVIDOR = '1.5.0';
+const BUILD_SERVIDOR = 6;
 const REPO_RAW = 'https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main';
 const URL_VERSAO_SERVIDOR = process.env.ARENA_ATUALIZACAO_URL ||
   (REPO_RAW + '/servidor-versao.json');
@@ -399,7 +402,10 @@ function guardarPerfil(conta, perfil) {
   if (!limpo) return false;
   conta.perfil = limpo;
   conta.perfilAtualizadoEm = Date.now();
-  conta.amigos = limpo.friends.map(f => f.id);
+  // Amizade NÃO vem do perfil do aparelho: ela é dos dois lados e
+  // só muda por pedido/aceite/recusa/remover aqui no servidor.
+  // (Antes o perfil sobrescrevia conta.amigos e quem adicionava
+  // via o outro online, mas o outro nunca via quem adicionou.)
   salvarBancoAgora(); // perfil é o progresso do jogador: grava já
   return true;
 }
@@ -514,12 +520,89 @@ function listaJogadoresRegistrados() {
       a.nick.localeCompare(b.nick, 'pt-BR'));
 }
 function listaAmigos(conta) {
-  return conta.amigos.map(id => {
+  return (conta.amigos || []).map(id => {
     const amigo = contaPorId(id);
     return amigo ? { id: amigo.id, nick: amigo.nick, online: estaOnline(amigo.id) }
                  : { id, nick: '(conta removida)', online: false };
   });
 }
+// ---- Amizade dos dois lados: pedido -> aceite/recusa ----
+// conta.amigos = só amizade ACEITA (sempre nos dois lados).
+// conta.pedidosRecebidos = IDs de quem pediu pra ser amigo dela.
+// conta.pedidosRecusados = quem ela recusou (o perfil antigo do
+// aparelho não recria o pedido sozinho; pedir de novo na tela pode).
+function garantirCamposAmizade(conta) {
+  if (!Array.isArray(conta.amigos)) conta.amigos = [];
+  if (!Array.isArray(conta.pedidosRecebidos)) conta.pedidosRecebidos = [];
+  if (!Array.isArray(conta.pedidosRecusados)) conta.pedidosRecusados = [];
+  conta.amigos = [...new Set(conta.amigos.filter(id => /^\d{8}$/.test(String(id))))];
+  conta.pedidosRecebidos = [...new Set(conta.pedidosRecebidos.filter(id => /^\d{8}$/.test(String(id))))];
+  conta.pedidosRecusados = [...new Set(conta.pedidosRecusados.filter(id => /^\d{8}$/.test(String(id))))];
+}
+function listaPedidosRecebidos(conta) {
+  garantirCamposAmizade(conta);
+  return conta.pedidosRecebidos.map(id => {
+    const quem = contaPorId(id);
+    return quem ? { id: quem.id, nick: quem.nick, online: estaOnline(quem.id) }
+                : { id, nick: '(conta removida)', online: false };
+  });
+}
+function listaPedidosEnviados(conta) {
+  return banco.contas
+    .filter(outra => { garantirCamposAmizade(outra);
+      return outra.pedidosRecebidos.includes(conta.id); })
+    .map(outra => ({ id: outra.id, nick: outra.nick, online: estaOnline(outra.id) }));
+}
+function estadoAmigos(conta) {
+  garantirCamposAmizade(conta);
+  return { amigos: listaAmigos(conta),
+    pedidosRecebidos: listaPedidosRecebidos(conta),
+    pedidosEnviados: listaPedidosEnviados(conta) };
+}
+function aceitarAmizade(a, b) {
+  garantirCamposAmizade(a); garantirCamposAmizade(b);
+  if (!a.amigos.includes(b.id)) a.amigos.push(b.id);
+  if (!b.amigos.includes(a.id)) b.amigos.push(a.id);
+  a.pedidosRecebidos = a.pedidosRecebidos.filter(id => id !== b.id);
+  b.pedidosRecebidos = b.pedidosRecebidos.filter(id => id !== a.id);
+  a.pedidosRecusados = a.pedidosRecusados.filter(id => id !== b.id);
+  b.pedidosRecusados = b.pedidosRecusados.filter(id => id !== a.id);
+}
+// Corrige o banco antigo: amizade de um lado só (quem adicionou via
+// o outro, mas o outro não via quem adicionou) vira PEDIDO pendente
+// pra outra pessoa aceitar. Amizade dos dois lados fica como está.
+function reconciliarAmizades() {
+  let mudou = false;
+  for (const conta of banco.contas) garantirCamposAmizade(conta);
+  for (const conta of banco.contas) {
+    for (const id of [...conta.amigos]) {
+      const amigo = contaPorId(id);
+      if (!amigo || amigo.id === conta.id) {
+        conta.amigos = conta.amigos.filter(x => x !== id); mudou = true; continue;
+      }
+      garantirCamposAmizade(amigo);
+      if (!amigo.amigos.includes(conta.id)) {
+        conta.amigos = conta.amigos.filter(x => x !== id);
+        if (!amigo.pedidosRecebidos.includes(conta.id) &&
+            !amigo.pedidosRecusados.includes(conta.id)) {
+          amigo.pedidosRecebidos.push(conta.id);
+          log('👥 PEDIDO DE AMIZADE (corrigindo lista antiga):',
+            conta.nick, '->', amigo.nick, '- esperando aceite');
+        }
+        mudou = true;
+      }
+    }
+    // pedido de quem já é amigo (ou de conta sumida) não fica pendente
+    const antes = conta.pedidosRecebidos.length;
+    conta.pedidosRecebidos = conta.pedidosRecebidos.filter(id =>
+      id !== conta.id && contaPorId(id) && !conta.amigos.includes(id));
+    if (conta.pedidosRecebidos.length !== antes) mudou = true;
+  }
+  if (mudou) salvarBancoAgora();
+  return mudou;
+}
+
+reconciliarAmizades();
 
 // Convites guardados para quem está offline: contaId -> [convites]
 const convitesPendentes = new Map();
@@ -864,17 +947,33 @@ const servidor = http.createServer(async (req, res) => {
       const conta = {
         id: idLivre ? idDesejado : gerarId(), nick: nickLimpo, sal,
         hash: hashSenha(String(senha), sal),
-        amigos: [], criadaEm: new Date().toISOString(),
+        amigos: [], pedidosRecebidos: [], pedidosRecusados: [],
+        criadaEm: new Date().toISOString(),
         perfil: null, perfilAtualizadoEm: 0
       };
       banco.contas.push(conta);
-      if (corpoCad.perfil) guardarPerfil(conta, corpoCad.perfil);
+      if (corpoCad.perfil) {
+        guardarPerfil(conta, corpoCad.perfil);
+        // Amigos da conta local antiga viram PEDIDO pra outra pessoa
+        // aceitar (se ela já tinha pedido pra esta conta, aceita já).
+        const amigosAntigos = (conta.perfil && conta.perfil.friends) || [];
+        for (const f of amigosAntigos) {
+          const alvo = contaPorId(String(f.id || ''));
+          if (!alvo || alvo.id === conta.id) continue;
+          garantirCamposAmizade(alvo);
+          if (conta.pedidosRecebidos.includes(alvo.id)) aceitarAmizade(conta, alvo);
+          else if (!alvo.amigos.includes(conta.id) &&
+                   !alvo.pedidosRecebidos.includes(conta.id) &&
+                   !alvo.pedidosRecusados.includes(conta.id))
+            alvo.pedidosRecebidos.push(conta.id);
+        }
+      }
       salvarBancoAgora();
       log('📝 CONTA CRIADA NO SERVIDOR:', conta.nick, '(ID ' + conta.id + ')',
         corpoCad.perfil ? '(migrada do aparelho, progresso preservado)' : '',
         '| Online agora:', totalOnline(), 'jogador(es)');
       return responderJson(res, 201, { ok: true, token: criarSessao(conta.id),
-        ...perfilPublico(conta), amigos: listaAmigos(conta),
+        ...perfilPublico(conta), ...estadoAmigos(conta),
         ...perfilDaConta(conta) });
     }
 
@@ -889,7 +988,7 @@ const servidor = http.createServer(async (req, res) => {
       log('🔑 LOGIN:', conta.nick, '(ID ' + conta.id + ')',
         '| Online agora:', totalOnline(), 'jogador(es)');
       return responderJson(res, 200, { ok: true, token: criarSessao(conta.id),
-        ...perfilPublico(conta), amigos: listaAmigos(conta),
+        ...perfilPublico(conta), ...estadoAmigos(conta),
         ...perfilDaConta(conta) });
     }
 
@@ -970,7 +1069,7 @@ const servidor = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && rota === '/api/eu') {
       return responderJson(res, 200, { ok: true, ...perfilPublico(conta),
-        amigos: listaAmigos(conta), ...perfilDaConta(conta) });
+        ...estadoAmigos(conta), ...perfilDaConta(conta) });
     }
     // Perfil completo (missões/inventário/rank/amigos/visual) no servidor
     if (req.method === 'POST' && rota === '/api/perfil') {
@@ -986,26 +1085,81 @@ const servidor = http.createServer(async (req, res) => {
       return responderJson(res, 200, { ok: true });
     }
     if (req.method === 'GET' && rota === '/api/amigos') {
-      return responderJson(res, 200, { ok: true, amigos: listaAmigos(conta) });
+      reconciliarAmizades();
+      return responderJson(res, 200, { ok: true, ...estadoAmigos(conta) });
     }
+    // Adicionar pelo ID = MANDAR PEDIDO de amizade. A outra pessoa
+    // vê o pedido e aceita ou recusa; só depois os dois se veem na
+    // lista e podem chamar um ao outro pro lobby.
     if (req.method === 'POST' && rota === '/api/amigos') {
       const { id } = await lerCorpo(req);
       const idLimpo = String(id || '').trim();
       if (!/^\d{8}$/.test(idLimpo)) return responderJson(res, 400, { erro: 'ID precisa ser o código de 8 números do amigo.' });
       if (idLimpo === conta.id) return responderJson(res, 400, { erro: 'Esse é o seu próprio ID.' });
       const amigo = contaPorId(idLimpo);
-      if (!amigo) return responderJson(res, 404, { erro: 'Não achei nenhuma conta com esse ID.' });
-      if (conta.amigos.includes(idLimpo)) return responderJson(res, 409, { erro: amigo.nick + ' já está na sua lista de amigos.' });
-      conta.amigos.push(idLimpo);
-      salvarBanco();
-      log(conta.nick, 'adicionou o amigo', amigo.nick, '(' + amigo.id + ')');
-      return responderJson(res, 200, { ok: true, amigo: { id: amigo.id, nick: amigo.nick, online: estaOnline(amigo.id) }, amigos: listaAmigos(conta) });
+      if (!amigo) return responderJson(res, 404, { erro: 'Não achei nenhuma conta com esse ID. Confere os 8 números.' });
+      garantirCamposAmizade(conta); garantirCamposAmizade(amigo);
+      if (conta.amigos.includes(idLimpo) && amigo.amigos.includes(conta.id))
+        return responderJson(res, 409, { erro: amigo.nick + ' já está na sua lista de amigos.', ...estadoAmigos(conta) });
+      // Ele já tinha pedido pra você: adicionar de volta = aceitar.
+      if (conta.pedidosRecebidos.includes(idLimpo)) {
+        aceitarAmizade(conta, amigo); salvarBancoAgora();
+        log('👥 AMIZADE ACEITA:', conta.nick, 'e', amigo.nick, 'agora se veem na lista');
+        enviarParaConta(amigo.id, { tipo: 'amizade-aceita', de: perfilPublico(conta) });
+        return responderJson(res, 200, { ok: true, estado: 'aceito',
+          amigo: { id: amigo.id, nick: amigo.nick, online: estaOnline(amigo.id) },
+          ...estadoAmigos(conta) });
+      }
+      amigo.pedidosRecusados = amigo.pedidosRecusados.filter(x => x !== conta.id);
+      if (!amigo.pedidosRecebidos.includes(conta.id)) {
+        amigo.pedidosRecebidos.push(conta.id);
+        log('👥 PEDIDO DE AMIZADE:', conta.nick, '->', amigo.nick, '- esperando aceite');
+      }
+      salvarBancoAgora();
+      enviarParaConta(amigo.id, { tipo: 'pedido-amizade', de: perfilPublico(conta) });
+      return responderJson(res, 200, { ok: true, estado: 'pendente',
+        amigo: { id: amigo.id, nick: amigo.nick, online: estaOnline(amigo.id) },
+        ...estadoAmigos(conta) });
+    }
+    if (req.method === 'POST' && rota === '/api/amigos/aceitar') {
+      const { id } = await lerCorpo(req);
+      const quem = contaPorId(String(id || '').trim());
+      garantirCamposAmizade(conta);
+      if (!quem || !conta.pedidosRecebidos.includes(quem.id))
+        return responderJson(res, 404, { erro: 'Esse pedido de amizade não está mais pendente.', ...estadoAmigos(conta) });
+      aceitarAmizade(conta, quem); salvarBancoAgora();
+      log('👥 AMIZADE ACEITA:', conta.nick, 'aceitou', quem.nick, '- os dois se veem na lista');
+      enviarParaConta(quem.id, { tipo: 'amizade-aceita', de: perfilPublico(conta) });
+      return responderJson(res, 200, { ok: true, estado: 'aceito',
+        amigo: { id: quem.id, nick: quem.nick, online: estaOnline(quem.id) },
+        ...estadoAmigos(conta) });
+    }
+    if (req.method === 'POST' && rota === '/api/amigos/recusar') {
+      const { id } = await lerCorpo(req);
+      const quem = contaPorId(String(id || '').trim());
+      garantirCamposAmizade(conta);
+      if (!quem || !conta.pedidosRecebidos.includes(quem.id))
+        return responderJson(res, 404, { erro: 'Esse pedido de amizade não está mais pendente.', ...estadoAmigos(conta) });
+      conta.pedidosRecebidos = conta.pedidosRecebidos.filter(x => x !== quem.id);
+      if (!conta.pedidosRecusados.includes(quem.id)) conta.pedidosRecusados.push(quem.id);
+      salvarBancoAgora();
+      log('👥 PEDIDO RECUSADO:', conta.nick, 'recusou o pedido de', quem.nick);
+      return responderJson(res, 200, { ok: true, estado: 'recusado', ...estadoAmigos(conta) });
     }
     const remover = rota.match(/^\/api\/amigos\/(\d{8})$/);
     if (req.method === 'DELETE' && remover) {
+      // Remover/cancelar vale pros DOIS lados e cancela pedido pendente.
+      const outro = contaPorId(remover[1]);
+      garantirCamposAmizade(conta);
       conta.amigos = conta.amigos.filter(id => id !== remover[1]);
-      salvarBanco();
-      return responderJson(res, 200, { ok: true, amigos: listaAmigos(conta) });
+      conta.pedidosRecebidos = conta.pedidosRecebidos.filter(id => id !== remover[1]);
+      if (outro) {
+        garantirCamposAmizade(outro);
+        outro.amigos = outro.amigos.filter(id => id !== conta.id);
+        outro.pedidosRecebidos = outro.pedidosRecebidos.filter(id => id !== conta.id);
+      }
+      salvarBancoAgora();
+      return responderJson(res, 200, { ok: true, ...estadoAmigos(conta) });
     }
     if (req.method === 'POST' && rota === '/api/convite') {
       const { paraId, codigoSala } = await lerCorpo(req);
@@ -1191,7 +1345,7 @@ class ConexaoWS {
         this.enviar({ tipo: 'pong' });
         break;
       case 'amigos':
-        this.enviar({ tipo: 'amigos', amigos: listaAmigos(conta) });
+        this.enviar({ tipo: 'amigos', ...estadoAmigos(conta) });
         break;
       case 'convite': {
         const resultado = enviarConvite(conta, String(msg.paraId || ''), String(msg.codigoSala || ''));
@@ -1308,7 +1462,7 @@ servidor.on('upgrade', (req, socket) => {
   presenca.get(conta.id).add(conexao);
   registrarJogadorOnline(conexao, conta.id, conta.nick);
   if (eraOffline) avisarPresenca(conta, true);
-  conexao.enviar({ tipo: 'bem-vindo', ...perfilPublico(conta), amigos: listaAmigos(conta) });
+  conexao.enviar({ tipo: 'bem-vindo', ...perfilPublico(conta), ...estadoAmigos(conta) });
   // Entrega convites guardados enquanto estava offline (dentro dos 15 min).
   const pendentes = (convitesPendentes.get(conta.id) || []).filter(c => c.expira > Date.now());
   convitesPendentes.delete(conta.id);
