@@ -1,7 +1,7 @@
 {
   "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/apk-v9/arena-lago-azul-v9.apk",
-  "build": 56,
-  "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=56",
-  "novidades": "Novo fluxo de abertura: introducao normal, depois tela Procurando atualizacao sem abrir o menu; se tiver versao nova, baixa com progresso, atualiza e so depois abre o jogo ja atualizado. Sem novidade ou sem internet, abre normal. Inclui graficos mais bonitos, bots no extremo e armas realistas.",
-  "versao": "1.22.23"
+  "build": 57,
+  "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=57",
+  "novidades": "Correcao do erro da tela azul vazia na partida: as armas realistas eram detalhadas antes de existirem e derrubavam o jogo. Agora a partida abre normal, com mapa, bots e armas, mantendo introducao, procurando atualizacao, graficos, bots no extremo e armas realistas.",
+  "versao": "1.22.24"
 }

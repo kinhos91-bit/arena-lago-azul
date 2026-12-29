@@ -57,8 +57,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.23";
-var ALA_BUILD=56;
+var ALA_VERSAO="1.22.24";
+var ALA_BUILD=57;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -3680,11 +3680,11 @@ function quadOutcomeText(humans,party,size){
   " · bots completam as vagas";
 }
 function teamBasePos(team,slot){
- var b=TEAMS[validTeam(team)].base;
+ var b=(TEAMS[validTeam(team)]&&TEAMS[validTeam(team)].base)||[0,36];
  var len=Math.hypot(b[0],b[1])||1;
  var ix=-b[0]/len,iz=-b[1]/len;      /* pra dentro da arena */
  var lx=-iz,lz=ix;                    /* lateral */
- var off=[[0,0],[2.6,2.6],[2.6,-2.6],[5.2,0]][clamp(slot|0,0,3)];
+ var off=[[0,0],[2.6,2.6],[2.6,-2.6],[5.2,0]][clamp(slot|0,0,3)]||[0,0];
  return [b[0]+off[0]*ix+off[1]*lx,b[1]+off[0]*iz+off[1]*lz];
 }
 /* NASCIMENTO FIXO POR TIME (1.22.10), em TODOS os modos: cada time
@@ -3814,7 +3814,8 @@ function addDeck(minX,maxX,minZ,maxZ,top,wallSide,ladderSide,color){
  return addPlatform(minX,maxX,minZ,maxZ,top);
 }
 function buildMapParts(group,key){
- var list=MAP_PARTS[key];if(!list.length)return;
+ var list=(typeof MAP_PARTS!=="undefined"&&MAP_PARTS[key])||[];
+ if(!group||!list.length)return;
  var m=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),
   new THREE.MeshStandardMaterial({roughness:.9,metalness:.02}),list.length);
  var o=new THREE.Object3D(),col=new THREE.Color();
@@ -3826,11 +3827,11 @@ function buildMapParts(group,key){
 }
 /* chão na altura dos pés: telhado/varanda/muro/caixa, ou o solo */
 function groundHeightAt(x,z,feetY){
- var g=0,i,pl,list=PLATFORMS[currentMap];
+ var g=0,i,pl,list=(PLATFORMS&&PLATFORMS[currentMap])||[];
  for(i=0;i<list.length;i++){pl=list[i];
   if(pl.top>g&&pl.top<=feetY+.55&&x>=pl.minX&&x<=pl.maxX&&
      z>=pl.minZ&&z<=pl.maxZ)g=pl.top;}
- list=AUTO_PLATFORMS[currentMap];
+ list=(AUTO_PLATFORMS&&AUTO_PLATFORMS[currentMap])||[];
  for(i=0;i<list.length;i++){pl=list[i];
   if(pl.top>g&&pl.top<=feetY+.55&&x>=pl.minX&&x<=pl.maxX&&
      z>=pl.minZ&&z<=pl.maxZ)g=pl.top;}
@@ -5769,6 +5770,11 @@ function gtrigger(parent,y,z){
  gbox(parent,.014,.045,.012,0x222b33,0,y-.015,z-.06);
 }
 function detailWeapons(){
+ /* 1.22.24: nunca rodar antes das armas existirem (a chamada
+    duplicada antes da criacao derrubava o script inteiro com
+    "Cannot read properties of undefined (reading '0')" e a
+    partida abria na tela azul vazia) */
+ if(typeof weaponMeshes==="undefined"||!weaponMeshes||weaponMeshes.length<5)return;
  var D=0x222b33,BL=0x11181f,ST=0x9fb4c4;
  /* ---------- FUZIL ---------- */
  var g=weaponMeshes[0];
@@ -5857,8 +5863,6 @@ function detailWeapons(){
   });
  });
 }
-detailWeapons();
-
 var weaponMeshes=[buildRifle(),buildPistol(),buildBat(),buildSniper(),buildShotgun()];
 weaponMeshes.forEach(function(m,i){m.visible=i===0;gunGroup.add(m);});
 detailWeapons();
@@ -15356,16 +15360,24 @@ function loop(){
  if(window.__ALA_BOOT__&&window.__ALA_BOOT__.superseded){loopActive=false;return;}
  loopActive=true;
  requestAnimationFrame(loop);
- try{
-  var dtRaw=clock.getDelta();
-  var dt=Math.min(dtRaw,.05);
-  if(dtRaw>0&&dtRaw<=.25)
-   fpsEMA+=(1/Math.max(dtRaw,1/240)-fpsEMA)*Math.min(1,dtRaw*4);
-  adaptQuality(dtRaw);
-  step(dt);
-  renderer.render(scene,camera);
- }catch(err){
-  var b=$("errBox");b.style.display="block";b.textContent="Erro: "+err.message;
+ var dtRaw=clock.getDelta();
+ var dt=Math.min(dtRaw,.05);
+ if(dtRaw>0&&dtRaw<=.25)
+  fpsEMA+=(1/Math.max(dtRaw,1/240)-fpsEMA)*Math.min(1,dtRaw*4);
+ try{adaptQuality(dtRaw);}catch(eQ){}
+ try{step(dt);}catch(err){
+  /* 1.22.24: erro num subsistema nao congela a tela azul:
+     mostra o erro uma vez e desenha a cena mesmo assim */
+  if(window.__alaLastErr!==err.message){
+   window.__alaLastErr=err.message;
+   var b=$("errBox");b.style.display="block";b.textContent="Erro: "+err.message;
+  }
+ }
+ try{renderer.render(scene,camera);}catch(err2){
+  if(window.__alaLastErr!==err2.message){
+   window.__alaLastErr=err2.message;
+   var b2=$("errBox");b2.style.display="block";b2.textContent="Erro: "+err2.message;
+  }
  }
 }
 applyMap(selectedMap);
