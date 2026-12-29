@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.4";
-var ALA_BUILD=37;
+var ALA_VERSAO="1.22.5";
+var ALA_BUILD=38;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -2217,7 +2217,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
  </div>
  <div class="hud" id="rankBox"><div class="rkTitle">🏆 TOP 3 · KILLS</div><div id="rankRows"></div></div>
  <div class="hud" id="feed"></div>
- <div id="pingBox" class="rightSide off" title="Ping até o servidor"><span id="pingDot"></span><span id="pingVal">— ms</span></div>
+ <div id="pingBox" class="rightSide off" title="Ping da conexão online"><span id="pingDot"></span><span id="pingVal">— ms</span></div>
  <div class="hud" id="rangeWarn"><div class="t"><span class="x">✕</span>FORA DE ALCANCE</div><div class="m" id="rangeMeters">2M</div></div>
  <div class="hud rightSide" id="ammo"><div class="nums"><span id="ammoNow">30</span><small> / <span id="ammoRes">∞</span></small></div><div id="reloadHint">RECARREGANDO</div></div>
  <div class="hud" id="weaponToast"></div>
@@ -2252,7 +2252,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
    <button id="btnRedeemHome">🎁 RESGATE SEU CÓDIGO</button>
    <div class="studioLine"><span class="mark">A</span> ANDRADE <span class="games">GAMES</span></div>
    <img class="menuLogo" data-ala-nome alt="Arena Lago Azul">
-   <div class="tagline" id="menuTagline">🛡️ Todo mundo de <b>colete</b> · toque em <b>JOGAR</b> e escolha: contra bots ou online com amigos!</div>
+   <div class="tagline" id="menuTagline">🛡️ Todo mundo de <b>colete</b> · toque em <b>JOGAR</b> e caia direto no lobby com seus amigos!</div>
    <div id="profileBar"><span>👤 <span id="profileNick"></span></span><span id="profileLeague"></span><span>ID <span class="pid" id="profileId"></span></span><button class="miniBtn" id="btnCopyProfileId">COPIAR ID</button><button class="miniBtn" id="btnLogout">SAIR</button></div>
    <div id="homeMain">
     <div class="homeSide">
@@ -2590,8 +2590,8 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.4";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||37;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.5";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||38;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 /* ============ SERVIDOR DEDICADO (ligado, 1.19.0) ============
@@ -2711,6 +2711,7 @@ if(isTouch)document.body.classList.add("touch");
    80ms, amarelo até 150ms, vermelho acima; sem resposta, "— ms".
    Não mede com a aba escondida e nunca trava o jogo. */
 var pingEmVoo=false,pingSuave=null,pingFalhas=0,pingAquecido=false;
+var pingSeq=0,pingInicio=0,pingUltimoFallback=0;
 function pingMostra(ms){
  var box=$("pingBox"),val=$("pingVal");
  if(!box||!val)return;
@@ -2718,37 +2719,93 @@ function pingMostra(ms){
  box.className="rightSide "+(ms<=80?"bom":ms<=150?"medio":"alto");
  val.textContent=Math.round(ms)+" ms";
 }
+function pingAgora(){
+ return (window.performance&&performance.now)?performance.now():Date.now();
+}
 function medirPing(){
- if(pingEmVoo||document.hidden)return;
- if(!serverConfigured()||typeof fetch!=="function"){pingMostra(null);return;}
- /* página HTTPS não pode chamar o servidor HTTP (o navegador bloqueia):
-    mostra "— ms" sem tentar; no APK e no jogo do próprio servidor mede */
- if(location.protocol==="https:"&&/^http:/i.test(serverHttpBase())){
-  pingMostra(null);return;
+ if(document.hidden)return;
+ /* trava de segurança: se uma medição emperrar (fetch que nunca
+    responde nem aborta no WebView), destrava e mede de novo —
+    o ms nunca fica congelado em "— ms" com o jogo aberto */
+ if(pingEmVoo){
+  if(pingAgora()-pingInicio<6500)return;
+  pingSeq++;pingEmVoo=false;
  }
- pingEmVoo=true;
+ if(!serverConfigured()){pingMostra(null);return;}
+ var seq=++pingSeq,settled=false;
+ pingEmVoo=true;pingInicio=pingAgora();
+ function finish(ok,rtt){
+  if(settled||seq!==pingSeq)return;
+  settled=true;pingEmVoo=false;
+  if(ok){
+   pingFalhas=0;
+   if(!pingAquecido){pingAquecido=true;medirPing();return;}
+   pingSuave=(pingSuave==null)?rtt:(pingSuave*.55+rtt*.45);
+   pingMostra(pingSuave);
+  }else{
+   pingFalhas++;pingAquecido=false;
+   if(pingFalhas>=2||pingSuave==null)pingMostra(null);
+  }
+ }
+ /* reserva por WebSocket: se o GET /status falhar (CORS, rota ou
+    página HTTPS chamando servidor HTTP, que o navegador bloqueia),
+    mede o aperto de mão do WebSocket — do servidor dedicado e, na
+    página HTTPS, do canal seguro que a presença/voz já usa. O
+    aperto de mão são ~2 idas e voltas, então vale metade do tempo.
+    No máximo 1 reserva a cada 4s pra não martelar a rede. */
+ function fallback(){
+  if(settled||seq!==pingSeq)return;
+  var agoraMs=Date.now();
+  if(pingSuave!=null&&agoraMs-pingUltimoFallback<4000){
+   settled=true;pingEmVoo=false;return; /* mantém o valor na tela */
+  }
+  pingUltimoFallback=agoraMs;
+  var httpsPage=location.protocol==="https:";
+  var urls=[];
+  var wsUrl=serverWsUrl();
+  if(httpsPage&&/^ws:/i.test(wsUrl))wsUrl=wsUrl.replace(/^ws:/i,"wss:");
+  if(wsUrl)urls.push(wsUrl);
+  if(httpsPage)urls.push("wss://broker.emqx.io:8084/mqtt");
+  (function tenta(k){
+   if(settled||seq!==pingSeq)return;
+   if(k>=urls.length||typeof WebSocket==="undefined"){finish(false);return;}
+   var t0=pingAgora(),ws=null,feito=false;
+   var timer=setTimeout(function(){encerra(false);},2600);
+   function encerra(ok){
+    if(feito)return;feito=true;clearTimeout(timer);
+    try{if(ws)ws.close();}catch(e){}
+    if(ok)finish(true,Math.max(1,(pingAgora()-t0)/2));
+    else tenta(k+1);
+   }
+   try{ws=new WebSocket(urls[k]);}catch(e){encerra(false);return;}
+   ws.onopen=function(){encerra(true);};
+   ws.onerror=function(){encerra(false);};
+   ws.onclose=function(){encerra(false);};
+  })(0);
+ }
+ /* página HTTPS não pode chamar o servidor HTTP (conteúdo misto):
+    pula direto pra reserva segura em vez de mostrar "— ms" */
+ if(location.protocol==="https:"&&/^http:/i.test(serverHttpBase())||
+    typeof fetch!=="function"){fallback();return;}
  var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
- var timer=ctrl?setTimeout(function(){ctrl.abort();},3000):null;
- var agora=function(){
-  return (window.performance&&performance.now)?performance.now():Date.now();
- };
- var t0=agora();
+ var t0=pingAgora(),respondeu=false;
+ var timer=setTimeout(function(){
+  if(respondeu)return;respondeu=true;
+  if(ctrl)try{ctrl.abort();}catch(e){}
+  fallback();
+ },2600);
+ /* no-cors: a resposta opaca já prova que o servidor respondeu e
+    o tempo continua medindo, mesmo sem cabeçalho CORS no /status */
  fetch(serverHttpBase()+"/status?ping="+Date.now(),
-  {method:"GET",cache:"no-store",credentials:"omit",
+  {method:"GET",cache:"no-store",credentials:"omit",mode:"no-cors",
    signal:ctrl?ctrl.signal:undefined})
- .then(function(r){return r.text().catch(function(){return "";});})
  .then(function(){
-  if(timer)clearTimeout(timer);
-  pingEmVoo=false;pingFalhas=0;
-  var rtt=Math.max(1,agora()-t0);
-  if(!pingAquecido){pingAquecido=true;medirPing();return;}
-  pingSuave=(pingSuave==null)?rtt:(pingSuave*.55+rtt*.45);
-  pingMostra(pingSuave);
+  if(respondeu)return;respondeu=true;clearTimeout(timer);
+  finish(true,Math.max(1,pingAgora()-t0));
  })
  .catch(function(){
-  if(timer)clearTimeout(timer);
-  pingEmVoo=false;pingFalhas++;pingAquecido=false;
-  if(pingFalhas>=2||pingSuave==null)pingMostra(null);
+  if(respondeu)return;respondeu=true;clearTimeout(timer);
+  fallback();
  });
 }
 medirPing();
@@ -8571,6 +8628,7 @@ function finishAuth(nick,aviso){
  SFX.ui();
  if(aviso)weaponToast(aviso);
  if(pendingAfterAuth==="friends"){renderFriends();showOnlyScreen("friendsScreen");}
+ else if(pendingAfterAuth==="lobby")createRoom(false);
  else if(pendingAfterAuth==="menu")showOnlyScreen("menuScreen");
  else showOnlyScreen("roomScreen");
 }
@@ -9798,8 +9856,32 @@ function openInviteFriends(){
  audio();
  if(!myAccount()){pendingAfterAuth="friends";setAuthMode("login");showOnlyScreen("authScreen");return;}
  startPresence();refreshPresenceSubscriptions();publishMyPresence(true);
- renderFriends();setStatus("friendsStatus","");
+ renderFriends();
+ /* já no lobby, esta tela é pra CONVIDAR: aviso direto e a lista de
+    amigos à vista, sem cair no formulário de adicionar amigo */
+ var noLobby=isOnline()&&NET.code;
+ setStatus("friendsStatus",noLobby?
+  "👥 Toque em CHAMAR PRO LOBBY no amigo pra ele cair no seu lobby e no seu time 🤝":"",noLobby?"ok":"");
  showOnlyScreen("friendsScreen");
+ if(noLobby){
+  var lista=$("friendsList");
+  if(lista&&lista.children.length)
+   setTimeout(function(){try{lista.scrollIntoView({block:"start"});}catch(e){}},60);
+ }
+}
+/* + verde dos espaços vazios no MENU: vai pro LOBBY (cria o seu ou
+   volta pro que já existe) — convidar é lá dentro, pelo + verde ou
+   pelo CHAMAR AMIGO. Não abre a tela de adicionar amigo. */
+function openLobbyFromHome(){
+ audio();
+ if(!myAccount()){pendingAfterAuth="lobby";setAuthMode("login");showOnlyScreen("authScreen");return;}
+ if(isOnline()&&NET.code){
+  showOnlyScreen("lobbyScreen");lobbyUI();
+  renderRoster(isHost()?rosterArray():NET.roster);
+  if(isHost())hostLobbyStatus();
+  return;
+ }
+ createRoom(false);
 }
 function renderSlotBar(el){
  if(!el)return;
@@ -9819,8 +9901,9 @@ function renderSlotBar(el){
    cell.className="slotCell empty";
    var plus=document.createElement("button");
    plus.className="slotPlus";plus.textContent="+";
-   plus.setAttribute("aria-label","Convidar amigo pra sala");
-   plus.addEventListener("click",openInviteFriends);
+   var noMenu=el.id==="homeSlots";
+   plus.setAttribute("aria-label",noMenu?"Ir pro lobby pra convidar amigo":"Convidar amigo pra sala");
+   plus.addEventListener("click",noMenu?openLobbyFromHome:openInviteFriends);
    cell.appendChild(plus);
   }
   el.appendChild(cell);
@@ -10040,7 +10123,7 @@ function lobbyUI(){
   "Você está no lobby do amigo e cai NO TIME dele 🤝 · 🎙️ microfone abre sozinho, 🔊 muta":
   lobbyPickerOpen?"Escolha o modo pra procurar partida 👇 SOLO = cada um em time aleatório 🎲 · DUPLA/TRIO/SQUAD = lobby no mesmo time 🤝":
   NET.queueMode===1?"SOLO 🎲 cada jogador cai em um time aleatório — sem precisar entrar no lobby de ninguém!":
-  "Amigos do lobby jogam NO SEU TIME 🤝 Toque JOGAR e escolha o modo!";
+  "Amigos do lobby jogam NO SEU TIME 🤝 Toque no + verde ou em CHAMAR AMIGO pra convidar, depois JOGAR!";
  /* modos escondidos no lobby: o painel só abre pelo botão JOGAR do dono */
  $("lobbyModes").classList.toggle("open",lobbyPickerOpen);
  var party=lobbyPartySize();
@@ -13195,11 +13278,10 @@ Array.prototype.forEach.call(
    selectLobbyMode(+b.getAttribute("data-mode"));});
  });
 $("btnRoomFriends").addEventListener("click",function(){
- audio();
- if(!myAccount()){pendingAfterAuth="friends";setAuthMode("login");
-  showOnlyScreen("authScreen");return;}
- if(!isOnline())createRoom(false); /* lobby pra receber o amigo */
- openInviteFriends();
+ /* vai PRO LOBBY (cria o seu ou volta pro que já existe) e fica lá:
+    convidar é pelo + verde ou pelo CHAMAR AMIGO de dentro do lobby,
+    sem cair na tela de adicionar amigo */
+ openLobbyFromHome();
 });
 $("btnFriends").addEventListener("click",openInviteFriends);
 $("btnFriendsBack").addEventListener("click",function(){
@@ -13464,8 +13546,11 @@ $("diffRow").addEventListener("click",function(e){
 });
 /* nenhuma cor pra escolher no menu, na sala ou no lobby:
    o time de cada pessoa é automático na distribuição ao iniciar. */
+/* JOGAR do menu vai DIRETO pro lobby, sem tela intermediária:
+   cria o seu lobby ou volta pro que já existe; modo, convite e
+   partida são escolhidos lá dentro */
 $("btnPlay").addEventListener("click",function(){
- audio();SFX.ui();showOnlyScreen("modeScreen");});
+ SFX.ui();openLobbyFromHome();});
 $("btnModeBack").addEventListener("click",function(){
  audio();showOnlyScreen("menuScreen");});
 $("btnPlayBots").addEventListener("click",function(){
