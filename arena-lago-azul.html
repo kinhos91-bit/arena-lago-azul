@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.20";
-var ALA_BUILD=53;
+var ALA_VERSAO="1.22.21";
+var ALA_BUILD=54;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -156,23 +156,54 @@ function idbOp(mode,fn){
     tx=db.transaction("files",mode);
     req=fn(tx.objectStore("files"));
    }catch(e){reject(e);return;}
-   req.onsuccess=function(){resolve(req.result);};
+   var result;
+   req.onsuccess=function(){result=req.result;
+    if(mode==="readonly")resolve(result);};
    req.onerror=function(){reject(req.error||new Error("indexeddb"));};
+   tx.oncomplete=function(){resolve(result);};
    tx.onerror=function(){reject(tx.error||new Error("indexeddb"));};
+   tx.onabort=function(){reject(tx.error||new Error("indexeddb abortado"));};
   });
  });
 }
 /* dois lugares: "gameHtml" é a última versão que ABRIU BEM;
    "gameHtmlPending" é a recém-baixada, ainda não testada. A nova só
    vira a guardada depois de abrir — se quebrar, a boa continua lá. */
+var CACHE_NAME="ala-update-cache-v1";
+function cacheApiRead(slot){
+ if(!window.caches)return Promise.reject(new Error("sem cache api"));
+ return caches.open(CACHE_NAME).then(function(c){
+  return c.match("https://ala.local/"+slot);
+ }).then(function(r){
+  if(!r)return null;
+  return r.text().then(function(html){
+   return {build:parseInt(r.headers.get("x-ala-build")||"0",10),
+    versao:r.headers.get("x-ala-versao")||"",html:html};
+  });
+ });
+}
+function cacheApiSave(slot,build,versao,html){
+ if(!window.caches)return Promise.reject(new Error("sem cache api"));
+ return caches.open(CACHE_NAME).then(function(c){
+  return c.put("https://ala.local/"+slot,new Response(html,{headers:{
+   "content-type":"text/html; charset=utf-8",
+   "x-ala-build":String(build),"x-ala-versao":String(versao||"")}}));
+ }).then(function(){return true;});
+}
 function cacheReadSlot(slot){
  var localKey=slot==="pending"?HTML_KEY+"_pending":HTML_KEY;
  var idbKey=slot==="pending"?"gameHtmlPending":"gameHtml";
  return withTimeout(idbOp("readonly",function(s){return s.get(idbKey);}),6000)
   .then(function(rec){
-   if(rec&&typeof rec.html==="string"&&rec.html)return rec;
-   return cacheReadLocal(localKey);
-  },function(){return cacheReadLocal(localKey);});
+    if(rec&&typeof rec.html==="string"&&rec.html)return rec;
+    return withTimeout(cacheApiRead(slot),6000).then(function(r2){
+     return (r2&&r2.html)?r2:cacheReadLocal(localKey);
+    },function(){return cacheReadLocal(localKey);});
+   },function(){
+    return withTimeout(cacheApiRead(slot),6000).then(function(r2){
+     return (r2&&r2.html)?r2:cacheReadLocal(localKey);
+    },function(){return cacheReadLocal(localKey);});
+   });
 }
 function cacheReadLocal(localKey){
  try{
@@ -185,13 +216,14 @@ function cacheSaveSlot(slot,build,versao,html){
  var localKey=slot==="pending"?HTML_KEY+"_pending":HTML_KEY;
  var idbKey=slot==="pending"?"gameHtmlPending":"gameHtml";
  var rec={build:build,versao:versao,html:html,savedAt:Date.now()};
- return withTimeout(idbOp("readwrite",function(s){return s.put(rec,idbKey);}),10000)
-  .then(function(){
-   try{localStorage.removeItem(localKey);}catch(e){}
-   return true;
-  },function(){
-   try{localStorage.setItem(localKey,JSON.stringify(rec));return true;}
-   catch(e){return false;}
+ try{localStorage.removeItem(localKey);}catch(e){}
+ return withTimeout(idbOp("readwrite",function(s){return s.put(rec,idbKey);}),15000)
+  .then(function(){return true;},function(){
+   return withTimeout(cacheApiSave(slot,build,versao,html),15000)
+    .then(function(){return true;},function(){
+     try{localStorage.setItem(localKey,JSON.stringify(rec));return true;}
+     catch(e){return false;}
+    });
   });
 }
 function cacheDeleteSlot(slot){
@@ -199,6 +231,8 @@ function cacheDeleteSlot(slot){
  var idbKey=slot==="pending"?"gameHtmlPending":"gameHtml";
  try{localStorage.removeItem(localKey);}catch(e){}
  idbOp("readwrite",function(s){return s.delete(idbKey);}).then(function(){},function(){});
+ if(window.caches)caches.open(CACHE_NAME).then(function(c){
+  return c.delete("https://ala.local/"+slot);}).then(function(){},function(){});
 }
 function cacheClear(){
  cacheDeleteSlot("good");
@@ -420,7 +454,7 @@ function applyHtml(html,build,versao,info){
   var m=loadMeta();
   if(m.okBuild===awaitingBuild){applyOk();return;}
   applyFail();
- },12000);
+ },25000);
 }
 function applyOk(){
  if(!boot.applying)return;
@@ -464,10 +498,12 @@ function applyFail(){
  if(frame&&frame.parentNode)frame.parentNode.removeChild(frame);
  frame=null;
  meta=loadMeta();
- meta.failedBuild=build;
+ if(meta.applyFailBuild===build)meta.applyFailCount=(meta.applyFailCount||0)+1;
+ else{meta.applyFailBuild=build;meta.applyFailCount=1;}
+ if(meta.applyFailCount>=2)meta.failedBuild=build;
+ else if(meta.failedBuild===build)delete meta.failedBuild;
  delete meta.attemptBuild;delete meta.attemptCount;
- /* descarta a versão que quebrou; a última boa guardada continua valendo */
- if(meta.pendingBuild===build){
+ if(meta.applyFailCount>=2&&meta.pendingBuild===build){
   delete meta.pendingBuild;delete meta.pendingVersao;
   cacheDeleteSlot("pending");
  }
@@ -524,7 +560,7 @@ if(fromCache){
    if(window.parent&&window.parent!==window)
     window.parent.postMessage({ala:"boot-failed",build:ALA_BUILD},"*");
   }catch(e){}
- },10000);
+ },20000);
 }
 
 /* ---- conferir + baixar a versão nova ---- */
@@ -546,27 +582,99 @@ function fetchWithTimeout(url,ms,opts){
   throw err;
  });
 }
+function bustUrl(url,build,attempt){
+ var sep=url.indexOf("?")>=0?"&":"?";
+ return url+sep+"alaBuild="+build+"&alaT="+Date.now()+"-"+attempt;
+}
+function htmlCandidates(url,build,attempt){
+ var list=[bustUrl(url,build,attempt)];
+ /* espelho jsDelivr do mesmo repositorio, caso o raw esteja atrasado */
+ if(url.indexOf("raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/")>=0){
+  var mirror="https://cdn.jsdelivr.net/gh/kinhos91-bit/arena-lago-azul@main/"+
+   url.split("/main/")[1].split("?")[0];
+  list.push(bustUrl(mirror,build,attempt));
+ }
+ return list;
+}
 function downloadHtml(url,onProgress){
- return fetchWithTimeout(url,60000,{cache:"no-store"}).then(function(r){
-  if(!r.ok)throw new Error("http "+r.status);
+ var ctrl=null,timer=null;
+ var opts={cache:"no-store"};
+ try{
+  if(window.AbortController){
+   ctrl=new AbortController();opts.signal=ctrl.signal;
+   timer=setTimeout(function(){try{ctrl.abort();}catch(e){}},90000);
+  }
+ }catch(e){}
+ function done(){if(timer){clearTimeout(timer);timer=null;}}
+ return fetch(url,opts).then(function(r){
+  if(!r.ok){done();throw new Error("http "+r.status);}
   var total=parseInt(r.headers.get("content-length")||"0",10)||0;
   if(r.body&&r.body.getReader&&window.TextDecoder){
    var reader=r.body.getReader(),decoder=new TextDecoder("utf-8");
    var received=0,text="";
    function pump(){
     return reader.read().then(function(res){
-     if(res.done){text+=decoder.decode();return text;}
+     if(res.done){done();text+=decoder.decode();return text;}
      received+=res.value.length;
-     if(received>9000000){try{reader.cancel();}catch(e){}throw new Error("grande demais");}
+     if(received>9000000){done();try{reader.cancel();}catch(e){}
+      throw new Error("grande demais");}
      text+=decoder.decode(res.value,{stream:true});
      if(onProgress)onProgress(received,total);
      return pump();
-    });
+    },function(err){done();throw err;});
    }
    return pump();
   }
-  return r.text();
- });
+  return r.text().then(function(t){done();return t;},
+   function(err){done();throw err;});
+ },function(err){done();throw err;});
+}
+var updateFailures=0;
+function scheduleUpdateRetry(info){
+ updateFailures++;
+ hideOverlay();
+ if(updateFailures<3){
+  /* falha passageira (CDN atrasado, rede): tenta de novo sozinho,
+     sem jogar o aviso manual na tela */
+  setTimeout(function(){
+   boot.checkStarted=false;checkForUpdateAuto();
+  },updateFailures*15000);
+  return;
+ }
+ if(info)manualFallback(info);
+}
+function downloadValidated(url,build,versao,showDl){
+ var attempt=0;
+ function tryOnce(){
+  attempt++;
+  var cands=htmlCandidates(url,build,attempt);
+  var ci=0;
+  function tryCand(){
+   var u=cands[ci++];
+   if(showDl)showOverlay("Baixando a versão "+(versao||("build "+build))+
+    (attempt>1?" (tentando de novo "+attempt+")":"")+"...",0);
+   return downloadHtml(u,function(received,total){
+    if(!showDl)return;
+    var mb=(received/1048576).toFixed(1).replace(".",",");
+    var pct=total?Math.min(99,Math.round(received/total*100)):null;
+    showOverlay("Baixando a versão "+(versao||("build "+build))+"... "+mb+" MB",pct);
+   }).then(function(html){
+    if(validateHtml(html,build))return html;
+    /* CDN ainda servindo a versao anterior: nao e erro do jogo,
+       e so esperar/propagar e baixar de novo */
+    throw new Error("build divergente "+extractBuild(html));
+   }).catch(function(err){
+    if(ci<cands.length)return tryCand();
+    throw err;
+   });
+  }
+  return tryCand().catch(function(err){
+   if(attempt>=3)throw err;
+   return new Promise(function(res){setTimeout(res,attempt*5000);})
+    .then(tryOnce);
+  });
+ }
+ return tryOnce();
 }
 function waitAndApply(html,build,versao,info){
  function attempt(){
@@ -583,7 +691,7 @@ function checkForUpdateAuto(){
  if(typeof fetch!=="function")return;
  var info=null;
  var url=ALA_UPDATE_URL+"?t="+Date.now();
- fetchWithTimeout(url,7000,{cache:"no-store"})
+ fetchWithTimeout(url,12000,{cache:"no-store"})
   .then(function(r){
    if(!r.ok)throw new Error("http "+r.status);
    return r.json();
@@ -607,39 +715,27 @@ function checkForUpdateAuto(){
     novidades:String(data.novidades||"").trim().slice(0,300),
     apk:validHttpsUrl(data.apk),html:validHttpsUrl(data.html)};
    if(build===meta.failedBuild){manualFallback(info);return null;}
-   if(meta.autoFailBuild===build&&meta.autoFailAt&&
-      Date.now()-meta.autoFailAt<6*60*60*1000){manualFallback(info);return null;}
+   /* trava antiga de 6h apos falha removida: falha de download/CDN
+      nao pode impedir a atualizacao nas proximas aberturas */
+   if(meta.autoFailBuild){delete meta.autoFailBuild;delete meta.autoFailAt;saveMeta();}
    var htmlUrl=allowedHtmlUrl(data.html);
    if(!htmlUrl){manualFallback(info);return null;}
    var showDl=canApply();
-   if(showDl)showOverlay("Baixando a versão "+(info.versao||("build "+build))+"...",0);
-   return downloadHtml(htmlUrl,function(received,total){
-    if(!showDl)return;
-    var mb=(received/1048576).toFixed(1).replace(".",",");
-    var pct=total?Math.min(99,Math.round(received/total*100)):null;
-    showOverlay("Baixando a versão "+(info.versao||("build "+build))+"... "+mb+" MB",pct);
-   }).then(function(html){
-    if(!validateHtml(html,build)){
-     meta.autoFailBuild=build;meta.autoFailAt=Date.now();saveMeta();
-     hideOverlay();manualFallback(info);return;
-    }
-    /* guarda como pendente: só vira a versão oficial depois de abrir bem */
-    return cacheSaveSlot("pending",build,info.versao,html).then(function(saved){
-     if(saved){
-      meta.pendingBuild=build;meta.pendingVersao=info.versao;
-      delete meta.autoFailBuild;delete meta.autoFailAt;
-      saveMeta();
-     }
-     if(showDl&&!canApply())hideOverlay();
-     waitAndApply(html,build,info.versao,info);
+    return downloadValidated(htmlUrl,build,info.versao,showDl)
+    .then(function(html){
+     updateFailures=0;
+     return cacheSaveSlot("pending",build,info.versao,html).then(function(saved){
+      if(saved){
+       meta.pendingBuild=build;meta.pendingVersao=info.versao;
+       saveMeta();
+      }
+      if(showDl&&!canApply())hideOverlay();
+      waitAndApply(html,build,info.versao,info);
+     });
     });
-   });
   })
   .catch(function(){
-   /* sem internet antes de saber da versão nova: segue o jogo calado.
-      Já sabendo da versão nova e falhando o download: aviso manual. */
-   hideOverlay();
-   if(info)manualFallback(info);
+   scheduleUpdateRetry(info);
   });
 }
 boot.scheduleCheck=function(){
@@ -663,8 +759,7 @@ function openStored(list,idx,hadInvalid){
   boot.pending=false;
   hideOverlay();
   resumeEmbedded();
-  if(hadInvalid)manualFallback(hadInvalid);
-  else setTimeout(checkForUpdateAuto,600);
+  setTimeout(checkForUpdateAuto,600);
   return;
  }
  var cand=list[idx];
