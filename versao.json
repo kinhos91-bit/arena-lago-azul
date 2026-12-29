@@ -1,7 +1,7 @@
 {
   "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/v1.9.0/arena-lago-azul-v5.apk",
-  "build": 34,
+  "build": 35,
   "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
-  "novidades": "Lobby limpo, modos so ao tocar em JOGAR, microfone abre sozinho com amigo do time.",
-  "versao": "1.22.1"
+  "novidades": "Microfone: tenta de varios jeitos antes de avisar ocupado.",
+  "versao": "1.22.2"
 }

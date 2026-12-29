@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.1";
-var ALA_BUILD=34;
+var ALA_VERSAO="1.22.2";
+var ALA_BUILD=35;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -315,6 +315,9 @@ function injectBootFlag(html,build,versao){
 }
 function stopCurrentGame(){
  try{if(typeof window.stopPresence==="function")window.stopPresence(false);}catch(e){}
+ /* solta o microfone da versão de trás: se ela ficar com ele aberto,
+    a versão nova no quadro recebe NotReadableError ("ocupado") */
+ try{if(typeof window.voiceLeave==="function")window.voiceLeave();}catch(e){}
  /* a música de abertura é um <audio> separado do AudioContext:
     sem parar ela aqui, a versão antiga continua tocando atrás da
     nova (duas músicas sobrepostas, inclusive durante a partida) */
@@ -2583,8 +2586,8 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.1";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||34;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.2";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||35;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 /* ============ SERVIDOR DEDICADO (ligado, 1.19.0) ============
@@ -10378,7 +10381,8 @@ function failJoin(){
    jogo segue normal, sem travar nada. */
 var VOICE={joined:false,mic:false,stream:null,peers:{},peerState:{},
  roomKey:"",lastStateAt:0,blockedWarned:{},retryAfter:{},actx:null,
- localAnalyser:null,busy:false,noticeTimer:null,autoBlocked:false};
+ localAnalyser:null,busy:false,noticeTimer:null,autoBlocked:false,
+ requestPromise:null,requestGen:0};
 var VOICE_ICE=[{urls:"stun:stun.l.google.com:19302"},
  {urls:"stun:stun1.l.google.com:19302"}];
 function voiceName(id){
@@ -10408,11 +10412,22 @@ function voiceClosePeer(id){
  if(p.audioEl){try{p.audioEl.pause();p.audioEl.srcObject=null;
   p.audioEl.remove();}catch(e){}}
 }
+function voiceStopStream(stream){
+ if(!stream)return;
+ try{stream.getTracks().forEach(function(t){
+  try{t.onended=null;}catch(e){}
+  try{t.stop();}catch(e){}});}catch(e){}
+}
 function voiceLeave(){
  Object.keys(VOICE.peers).forEach(voiceClosePeer);
- if(VOICE.stream){VOICE.stream.getTracks().forEach(function(t){
-  try{t.stop();}catch(e){}});VOICE.stream=null;}
- VOICE.joined=false;VOICE.mic=false;VOICE.busy=false;VOICE.peerState={};
+ /* invalida um pedido de microfone ainda em andamento: quando ele
+    voltar, a stream é descartada em vez de reabrir a voz sozinha.
+    O busy só cai quando esse pedido termina — assim nunca há dois
+    getUserMedia ao mesmo tempo (o 2º dá NotReadableError no Android) */
+ VOICE.requestGen++;
+ voiceStopStream(VOICE.stream);VOICE.stream=null;
+ VOICE.joined=false;VOICE.mic=false;VOICE.peerState={};
+ if(!VOICE.requestPromise)VOICE.busy=false;
  VOICE.autoBlocked=false;
  VOICE.localAnalyser=null;voiceUI();
 }
@@ -10597,40 +10612,75 @@ function voiceStreamAlive(){
  return !!(VOICE.stream&&VOICE.stream.getAudioTracks().some(function(t){
   return t.readyState==="live";}));
 }
-function voiceRequestMic(){
- /* tenta com cancelamento de eco; se o aparelho/WebView recusar
-    essas opções, tenta de novo do jeito simples — e também pelo
-    caminho antigo (webkit) de WebViews velhas do APK */
+function voiceMicAttempts(){
+ /* Ordem pensada pro WebView do Android, onde pedir eco/ruído/ganho
+    de cara faz o getUserMedia falhar com NotReadableError ("ocupado
+    por outro app") mesmo sem nenhum outro app usando o microfone:
+    1) simples, 2) tudo desligado, 3) tudo ligado e 4) simples de
+    novo depois de uma pausa maior (o aparelho às vezes demora pra
+    soltar o microfone da tentativa anterior). */
+ return [
+  {audio:true,video:false},
+  {audio:{echoCancellation:false,noiseSuppression:false,
+    autoGainControl:false},video:false},
+  {audio:{echoCancellation:true,noiseSuppression:true,
+    autoGainControl:true},video:false},
+  {audio:true,video:false}
+ ];
+}
+function voiceMicRetryable(err){
+ var name=err&&err.name?String(err.name):"";
+ /* permissão negada / sem microfone: outra configuração não resolve
+    e só faria o aparelho pedir permissão de novo à toa */
+ if(name==="NotAllowedError"||name==="SecurityError"||
+    name==="PermissionDeniedError"||name==="NotFoundError"||
+    name==="DevicesNotFoundError"||name==="NotSupportedError")
+  return false;
+ return true; /* NotReadableError, TrackStartError, AbortError… */
+}
+function voiceGetUserMedia(constraints){
  var md=navigator.mediaDevices;
- if(md&&md.getUserMedia){
-  return md.getUserMedia({audio:{echoCancellation:true,
-    noiseSuppression:true,autoGainControl:true},video:false})
-   .catch(function(err){
-    if(err&&(err.name==="OverconstrainedError"||
-       err.name==="NotFoundError"||err.name==="TypeError"))
-     return md.getUserMedia({audio:true,video:false});
-    throw err;
-   });
- }
+ if(md&&md.getUserMedia)return md.getUserMedia(constraints);
  var legacy=navigator.getUserMedia||navigator.webkitGetUserMedia||
   navigator.mozGetUserMedia;
  if(legacy)return new Promise(function(resolve,reject){
-  legacy.call(navigator,{audio:true,video:false},resolve,reject);});
+  legacy.call(navigator,constraints,resolve,reject);});
  return Promise.reject({name:"NotSupportedError"});
 }
+function voiceRequestMic(hadOldStream){
+ /* Uma tentativa por vez, em sequência (nunca duas chamadas juntas),
+    com uma pausa entre elas pra o Android soltar o aparelho. Só
+    desiste depois de esgotar todas — aí sim o aviso de "ocupado"
+    aparece, com o nome do erro pra diagnóstico. */
+ var attempts=voiceMicAttempts();
+ var delays=[hadOldStream?500:0,450,800,1300];
+ function tryAt(i){
+  var wait=delays[i]||0;
+  var start=wait?new Promise(function(r){setTimeout(r,wait);})
+   :Promise.resolve();
+  return start.then(function(){
+   return voiceGetUserMedia(attempts[i]);
+  }).catch(function(err){
+   if(i+1<attempts.length&&voiceMicRetryable(err))return tryAt(i+1);
+   throw err;
+  });
+ }
+ return tryAt(0);
+}
 function voiceMicErrorText(err){
- var name=err&&err.name?String(err.name):"";
+ var name=err&&err.name?String(err.name):"erro";
+ var diag=" ("+name+")";
  if(name==="NotAllowedError"||name==="SecurityError"||
     name==="PermissionDeniedError")
-  return "🔇 Microfone NÃO liberado pelo aparelho. Libera assim: Configurações do Android → Apps → Arena Lago Azul → Permissões → Microfone → Permitir. Depois volta e toca no 🔇 de novo. Se já estiver permitido, fecha e abre o jogo pra ele pedir de novo.";
+  return "🔇 Microfone NÃO liberado pelo aparelho"+diag+". Libera assim: Configurações do Android → Apps → Arena Lago Azul → Permissões → Microfone → Permitir. Depois volta e toca no 🔇 de novo. Se já estiver permitido, fecha e abre o jogo pra ele pedir de novo.";
  if(name==="NotFoundError"||name==="DevicesNotFoundError")
-  return "🔇 Nenhum microfone encontrado neste aparelho — sem voz, mas o jogo continua normal.";
+  return "🔇 Nenhum microfone encontrado neste aparelho"+diag+" — sem voz, mas o jogo continua normal.";
  if(name==="NotReadableError"||name==="TrackStartError")
-  return "🔇 O microfone está ocupado por outro app. Fecha o outro app e toca no 🔇 de novo.";
+  return "🔇 Tentei abrir o microfone de vários jeitos e o aparelho não soltou"+diag+". Se tiver ligação ou outro app de voz aberto, fecha ele; senão fecha e abre o jogo e toca no 🔇 de novo.";
  if(name==="NotSupportedError"||window.isSecureContext===false)
-  return "🔇 Este aparelho/navegador não liberou o microfone pro jogo (precisa da permissão de microfone do app). Libera em Configurações → Apps → Arena Lago Azul → Permissões → Microfone e toca de novo.";
- return "🔇 Não consegui abrir o microfone ("+(name||"erro")+
-  "). Toca no 🔇 de novo pra tentar — o jogo continua normal sem voz.";
+  return "🔇 Este aparelho/navegador não liberou o microfone pro jogo"+diag+" (precisa da permissão de microfone do app). Libera em Configurações → Apps → Arena Lago Azul → Permissões → Microfone e toca de novo.";
+ return "🔇 Não consegui abrir o microfone"+diag+
+  ". Toca no 🔇 de novo pra tentar — o jogo continua normal sem voz.";
 }
 function voiceToggle(){
  audio();
@@ -10665,23 +10715,40 @@ function voiceJoin(auto){
   if(!auto)voiceNotice("🎙️ Voz não disponível neste aparelho/navegador — o jogo continua normal.","err");
   return;
  }
+ /* um pedido de microfone por vez: o automático (entrou amigo do
+    time) e o toque no alto-falante nunca pedem juntos — dois
+    getUserMedia ao mesmo tempo fazem o Android responder
+    NotReadableError ("ocupado por outro app") nos dois celulares */
+ if(VOICE.busy||VOICE.requestPromise)return;
+ if(VOICE.joined&&voiceStreamAlive())return;
+ /* tracks antigas/mortas param ANTES de pedir de novo, senão o
+    aparelho continua achando o microfone ocupado por nós mesmos */
+ var hadOldStream=!!VOICE.stream;
+ voiceStopStream(VOICE.stream);VOICE.stream=null;
+ VOICE.localAnalyser=null;
  /* entrar na voz: símbolo muda NA HORA pra 🔊 amarelo piscando
     enquanto pede a permissão; liberou, fica 🔊 verde aberto;
     negou, volta 🔇 com o aviso do que fazer (nunca preso) */
+ var gen=++VOICE.requestGen;
  VOICE.busy=true;VOICE.joined=false;VOICE.mic=false;voiceUI();
  voiceNotice(auto?"🎙️ Abrindo seu microfone automaticamente… se o aparelho perguntar, toca em PERMITIR.":
   "🎙️ Abrindo o microfone… se o aparelho perguntar, toca em PERMITIR.","");
- voiceRequestMic().then(function(stream){
+ var req=voiceRequestMic(hadOldStream);
+ VOICE.requestPromise=req;
+ req.then(function(stream){
+  if(VOICE.requestPromise===req)VOICE.requestPromise=null;
   VOICE.busy=false;
-  if(!isOnline()){ /* saiu da sala enquanto pedia permissão */
-   stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});
-   voiceUI();return;
+  if(gen!==VOICE.requestGen||!isOnline()){
+   /* saiu da sala (ou trocou de sala) enquanto pedia permissão */
+   voiceStopStream(stream);
+   voiceUI();voiceSync();return;
   }
   VOICE.stream=stream;VOICE.joined=true;VOICE.mic=true;VOICE.autoBlocked=false;
   stream.getAudioTracks().forEach(function(t){
    t.enabled=true;
    t.onended=function(){ /* permissão revogada no meio */
     if(VOICE.stream===stream){VOICE.joined=false;VOICE.mic=false;
+     voiceStopStream(stream);VOICE.stream=null;VOICE.localAnalyser=null;
      VOICE.autoBlocked=true; /* não reabre sozinho: toque manual tenta de novo */
      voiceBroadcastState();voiceUI();
      voiceNotice("🔇 O microfone foi desligado pelo aparelho. Toca no 🔇 pra abrir de novo.","err");}
@@ -10697,8 +10764,12 @@ function voiceJoin(auto){
    "🔊 Voz ligada! Na partida, só seu time ouve você. Toca no 🔊 pra mutar.":
    "🔊 Voz ligada no lobby! Todo mundo da sala se ouve. Toca no 🔊 pra mutar.","ok");
  }).catch(function(err){
-  VOICE.busy=false;VOICE.joined=false;VOICE.mic=false;VOICE.stream=null;
-  VOICE.autoBlocked=true; /* negou: avisa uma vez, sem pedir de novo sozinho */
+  if(VOICE.requestPromise===req)VOICE.requestPromise=null;
+  VOICE.busy=false;
+  if(gen!==VOICE.requestGen){voiceUI();voiceSync();return;}
+  VOICE.joined=false;VOICE.mic=false;
+  voiceStopStream(VOICE.stream);VOICE.stream=null;
+  VOICE.autoBlocked=true; /* falhou: avisa uma vez, sem pedir de novo sozinho */
   voiceUI();SFX.dry();
   voiceNotice(voiceMicErrorText(err),"err");
  });
