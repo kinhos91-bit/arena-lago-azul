@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.17";
-var ALA_BUILD=50;
+var ALA_VERSAO="1.22.18";
+var ALA_BUILD=51;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -740,7 +740,8 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b1622;font
 #stage.rot.realLand .screen,#stage.rot.realLand .scrollPanel,#stage.rot.realLand #customRows,#stage.rot.realLand .roster{touch-action:pan-y}
 
 #gl{position:absolute;inset:0}
-#gl canvas{display:block;width:100%;height:100%}
+#gl canvas{display:block;width:100%;height:100%;filter:saturate(1.22) contrast(1.07) brightness(1.02)}
+#gl::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(8,18,38,.28) 100%)}
 .hud{position:absolute;pointer-events:none;z-index:5}
 #tags{position:absolute;inset:0;pointer-events:none;z-index:4}
 /* vida */
@@ -3293,13 +3294,13 @@ var SFX={
 var stage=$("stage");
 var renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,stencil:false,
  powerPreference:"high-performance"});
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;
 $("gl").appendChild(renderer.domElement);
 /* Textura nítida de longe e de raspão (rua/rio vistos em ângulo):
    filtragem anisotrópica + mipmaps trilinear em toda textura desenhada. */
 var MAX_ANISO=1;
-try{MAX_ANISO=Math.min(8,renderer.capabilities.getMaxAnisotropy()||1);}catch(e){}
+try{MAX_ANISO=Math.min(16,renderer.capabilities.getMaxAnisotropy()||1);}catch(e){}
 function sharpTexture(tex){
  tex.anisotropy=MAX_ANISO;
  tex.generateMipmaps=true;
@@ -3311,19 +3312,55 @@ function sharpTexture(tex){
 var scene=new THREE.Scene();
 scene.background=new THREE.Color(0x8ecfee);
 /* névoa só bem ao fundo: o outro lado do mapa fica nítido */
-scene.fog=new THREE.Fog(0xa8d8f0,120,350);
-var camera=new THREE.PerspectiveCamera(75,1.7,.12,560);
+scene.fog=new THREE.Fog(0xa8d8f0,150,460);
+var camera=new THREE.PerspectiveCamera(75,1.7,.12,720);
 scene.add(camera);
 var hemi=new THREE.HemisphereLight(0xcfeaff,0x7a9a5a,.95);scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xfff2d8,2.0);
-sun.position.set(45,70,25);sun.castShadow=true;
-sun.shadow.mapSize.set(isTouch?1024:2048,isTouch?1024:2048);
-sun.shadow.camera.left=-84;sun.shadow.camera.right=84;sun.shadow.camera.top=84;sun.shadow.camera.bottom=-84;
-sun.shadow.camera.far=240;sun.shadow.bias=-0.0006;
-scene.add(sun);
+sun.castShadow=true;
+sun.shadow.mapSize.set(isTouch?1536:2048,isTouch?1536:2048);
+/* 1.22.18 grafico CG leve: sombra acompanha o jogador numa area
+   menor (mais nitida sem custar mais), ceu em degrade com sol
+   visivel e luz de contorno — tudo desenhado pelo celular, com a
+   resolucao adaptativa protegendo o FPS. */
+sun.shadow.camera.left=-58;sun.shadow.camera.right=58;sun.shadow.camera.top=58;sun.shadow.camera.bottom=-58;
+sun.shadow.camera.near=20;sun.shadow.camera.far=260;
+sun.shadow.bias=-0.0004;sun.shadow.normalBias=.035;sun.shadow.radius=2;
+scene.add(sun);scene.add(sun.target);
+var sunDir=new THREE.Vector3(45,70,25).normalize();
+var rim=new THREE.DirectionalLight(0xbfe3ff,.55);
+rim.position.set(-40,26,-50);scene.add(rim);
+var skyUni={top:{value:new THREE.Color(0x3f8fd2)},
+ hor:{value:new THREE.Color(0xcfeaf7)},bot:{value:new THREE.Color(0x8ecfee)},
+ sunDir:{value:sunDir},sunCol:{value:new THREE.Color(0xfff3d0)}};
+var skyDome=new THREE.Mesh(new THREE.SphereGeometry(480,24,14),
+ new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
+  uniforms:skyUni,
+  vertexShader:"varying vec3 vW;void main(){vW=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  fragmentShader:"varying vec3 vW;uniform vec3 top,hor,bot,sunCol;uniform vec3 sunDir;"+
+   "void main(){float h=vW.y;vec3 c=h>0.?mix(hor,top,pow(min(h*1.6,1.),.75)):mix(hor,bot,min(-h*3.,1.));"+
+   "float d=max(dot(vW,normalize(sunDir)),0.);c+=sunCol*(pow(d,600.)*1.6+pow(d,24.)*.28+pow(d,4.)*.10);"+
+   "gl_FragColor=vec4(c,1.);}"}));
+skyDome.renderOrder=-10;skyDome.frustumCulled=false;scene.add(skyDome);
+function setSky(top,hor,bot,sunC){
+ skyUni.top.value.set(top);skyUni.hor.value.set(hor);
+ skyUni.bot.value.set(bot);if(sunC)skyUni.sunCol.value.set(sunC);}
 
 var MATS={};
-function mat(color,rough){var k=color+"_"+(rough||.85);if(!MATS[k])MATS[k]=new THREE.MeshStandardMaterial({color:color,roughness:rough||.85,metalness:.02});return MATS[k];}
+/* grao procedural compartilhado: da textura a chao/parede sem
+   baixar imagem nenhuma e sem custo por material */
+var grainTex=(function(){var cv=document.createElement("canvas");
+ cv.width=cv.height=128;var c=cv.getContext("2d");
+ c.fillStyle="#808080";c.fillRect(0,0,128,128);
+ for(var i=0;i<2600;i++){var g=96+Math.floor(Math.random()*64);
+  c.fillStyle="rgb("+g+","+g+","+g+")";
+  c.fillRect(Math.random()*128,Math.random()*128,2,2);}
+ var t=new THREE.CanvasTexture(cv);
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);return t;})();
+function mat(color,rough){var k=color+"_"+(rough||.85);
+ if(!MATS[k])MATS[k]=new THREE.MeshStandardMaterial({color:color,
+  roughness:rough||.85,metalness:.04,bumpMap:grainTex,bumpScale:.25});
+ return MATS[k];}
 /* dois mapas no mesmo cenário: cada um num grupo, com suas próprias
    colisões, nascimentos e rotas; applyMap() troca tudo de uma vez */
 var villageGroup=new THREE.Group();scene.add(villageGroup);
@@ -5236,24 +5273,24 @@ function applyMap(id){
   id==="deserto"?WAYPOINTS_DESERTO:WAYPOINTS_VILA;
  if(id==="selva"){
   scene.background.set(0xf3cd96);
-  scene.fog.color.set(0xb7c48f);scene.fog.near=95;scene.fog.far=310;
+  scene.fog.color.set(0xb7c48f);scene.fog.near=125;scene.fog.far=430;
   hemi.color.set(0xffe6bb);hemi.groundColor.set(0x2e5d33);hemi.intensity=.9;
-  sun.color.set(0xffb066);sun.intensity=2.15;sun.position.set(-52,40,24);
+  sun.color.set(0xffb066);sun.intensity=2.3;sunDir.set(-52,40,24).normalize();setSky(0x5a7fb8,0xf7c98b,0xb7c48f,0xffb066);rim.color.set(0xffd9a8);
  }else if(id==="base"){
   scene.background.set(0x87cdea);
-  scene.fog.color.set(0xbfe0f2);scene.fog.near=130;scene.fog.far=370;
+  scene.fog.color.set(0xbfe0f2);scene.fog.near=160;scene.fog.far=480;
   hemi.color.set(0xcfeaff);hemi.groundColor.set(0x9a8f7a);hemi.intensity=.95;
-  sun.color.set(0xfff2d8);sun.intensity=2.05;sun.position.set(50,75,30);
+  sun.color.set(0xfff2d8);sun.intensity=2.2;sunDir.set(50,75,30).normalize();setSky(0x3a8fd0,0xd6f0fa,0xbfe0f2,0xfff3d0);rim.color.set(0xbfe3ff);
  }else if(id==="deserto"){
   scene.background.set(0xa8d8f0);
-  scene.fog.color.set(0xe8cf9f);scene.fog.near=105;scene.fog.far=330;
+  scene.fog.color.set(0xe8cf9f);scene.fog.near=140;scene.fog.far=450;
   hemi.color.set(0xffe9c4);hemi.groundColor.set(0xc2a06b);hemi.intensity=1;
-  sun.color.set(0xffe3b3);sun.intensity=2.25;sun.position.set(-45,70,-35);
+  sun.color.set(0xffe3b3);sun.intensity=2.35;sunDir.set(-45,70,-35).normalize();setSky(0x4a9fd8,0xf2dfae,0xe8cf9f,0xffe3b3);rim.color.set(0xffe0b0);
  }else{
   scene.background.set(0x8ecfee);
-  scene.fog.color.set(0xa8d8f0);scene.fog.near=120;scene.fog.far=350;
+  scene.fog.color.set(0xa8d8f0);scene.fog.near=150;scene.fog.far=460;
   hemi.color.set(0xcfeaff);hemi.groundColor.set(0x7a9a5a);hemi.intensity=.95;
-  sun.color.set(0xfff2d8);sun.intensity=2.0;sun.position.set(45,70,25);
+  sun.color.set(0xfff2d8);sun.intensity=2.2;sunDir.set(45,70,25).normalize();setSky(0x3f8fd2,0xcfeaf7,0xa8d8f0,0xfff3d0);rim.color.set(0xbfe3ff);
  }
  updateMapUI();
  if(typeof bots!=="undefined"&&bots&&bots.length&&
@@ -14505,15 +14542,15 @@ $("sensRange").addEventListener("input",function(){
    em vez do 1 fixo que deixava o fundo embaçado) e ajusta sozinho
    pela taxa de quadros — sobe enquanto o aparelho aguenta, desce
    antes de travar. Teto por pixels totais pra não fritar o celular. */
-var MAX_RENDER_PR=isTouch?2.1:2;
+var MAX_RENDER_PR=isTouch?2.4:2.2;
 var MIN_RENDER_PR=.7;
-var renderPR=isTouch?1.35:1.5;
+var renderPR=isTouch?1.55:1.6;
 var shadowOffByPerf=false;
 function renderPRCap(w,h){
  var dpr=window.devicePixelRatio||1;
- var byPixels=Math.sqrt((isTouch?1900000:4200000)/Math.max(1,w*h));
+ var byPixels=Math.sqrt((isTouch?2700000:5200000)/Math.max(1,w*h));
  return Math.max(MIN_RENDER_PR,
-  Math.min(MAX_RENDER_PR,Math.max(dpr,1.25),byPixels));
+  Math.min(MAX_RENDER_PR,Math.max(dpr,1.55),byPixels));
 }
 var uiScale=1;
 function layout(){
@@ -14570,7 +14607,7 @@ function adaptQuality(dtRaw){
  var w=rotated?window.innerHeight:window.innerWidth;
  var h=rotated?window.innerWidth:window.innerHeight;
  var cap=renderPRCap(w,h);
- if(fps<45){
+ if(fps<42){
   if(renderPR>MIN_RENDER_PR+.01){
    var drop=fps<30?.36:.18;
    renderPR=Math.max(MIN_RENDER_PR,Math.round((renderPR-drop)*20)/20);
@@ -14578,7 +14615,7 @@ function adaptQuality(dtRaw){
   }else if(renderer.shadowMap.enabled){
    shadowOffByPerf=true;setShadows(false);qualityUpCooldown=10;
   }
- }else if(fps>=57&&qualityUpCooldown<=0){
+ }else if(fps>=55&&qualityUpCooldown<=0){
   if(shadowOffByPerf&&renderPR>=1.2){
    shadowOffByPerf=false;setShadows(true);qualityUpCooldown=4;
   }else if(renderPR<cap-.01){
@@ -14643,6 +14680,11 @@ function updateTags(w,h){
 }
 function step(dt){
  var p=G.player;
+ /* sombra nitida perto do jogador + ceu sempre ao redor */
+ var sx=Math.round(camera.position.x/4)*4,sz=Math.round(camera.position.z/4)*4;
+ sun.target.position.set(sx,0,sz);
+ sun.position.set(sx+sunDir.x*130,sunDir.y*130,sz+sunDir.z*130);
+ skyDome.position.copy(camera.position);
  /* nuvens e pétalas sempre vivos */
  clouds.forEach(function(c,i){c.position.x+=dt*(.7+i*.06);if(c.position.x>130)c.position.x=-130;});
  updateJungleLife(dt);updateAmbient(dt);
