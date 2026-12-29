@@ -1,7 +1,7 @@
 {
   "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/v1.9.0/arena-lago-azul-v5.apk",
-  "build": 38,
+  "build": 40,
   "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
-  "novidades": "Botao + convida pro lobby, JOGAR vai direto pro lobby e ping corrigido.",
-  "versao": "1.22.5"
+  "novidades": "Itens voltam a cada round; sem servidor nao roda.",
+  "versao": "1.22.7"
 }
