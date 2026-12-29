@@ -20,6 +20,10 @@
 //     cliente anfitrião (quem cria a sala); o servidor só passa
 //     as mensagens de um jogador para o outro, sem depender de
 //     broker público.
+//   - Log claro na janela preta de quem entrou/saiu do jogo
+//     (nick + ID) com o total de jogadores online, e página de
+//     status com total online + lista de jogadores registrados
+//     (só nick e ID, nunca senha/hash).
 //   - Serve /versao.json e os arquivos da pasta "public"
 //     (o jogo em HTML) para o sistema de atualização.
 //   - Protocolo do jogo atual (1.18.0): canais WebSocket de
@@ -174,8 +178,8 @@ const MAX_CORPO = 64 * 1024;                        // 64 KB por requisição
 const MAX_MENSAGEM_WS = 256 * 1024;                 // 256 KB por mensagem
 
 // ---------------- Atualização automática ----------------
-const VERSAO_SERVIDOR = '1.1.0';
-const BUILD_SERVIDOR = 2;
+const VERSAO_SERVIDOR = '1.2.0';
+const BUILD_SERVIDOR = 3;
 const REPO_RAW = 'https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main';
 const URL_VERSAO_SERVIDOR = process.env.ARENA_ATUALIZACAO_URL ||
   (REPO_RAW + '/servidor-versao.json');
@@ -281,11 +285,108 @@ function contaPorNick(nick) {
 }
 function perfilPublico(conta) { return { id: conta.id, nick: conta.nick }; }
 
-// Presença: contaId -> conjunto de conexões WebSocket abertas
+// Presença das contas deste servidor: contaId -> conexões WebSocket.
 const presenca = new Map();
+
+// Jogadores online no total, juntando os dois jeitos de entrar:
+//  1) conta deste servidor com token (presença/amigos);
+//  2) jogo atual pelos canais de presença (hello-net com
+//     clientId "ala-presenca-<ID de 8 dígitos>-<n>").
+// Um jogador com mais de uma conexão conta uma vez só.
+const jogadoresOnline = new Map(); // id -> { id, nick, conexoes:Set }
+function totalOnline() {
+  return [...jogadoresOnline.values()].filter(j => j.conexoes.size > 0).length;
+}
+function nickConhecido(id, nick) {
+  const limpo = String(nick || '').trim().slice(0, 32);
+  if (limpo) return limpo;
+  const cliente = banco.contasCliente[String(id)];
+  if (cliente && cliente.nick) return cliente.nick;
+  const conta = contaPorId(id);
+  if (conta && conta.nick) return conta.nick;
+  const rank = banco.ranking[String(id)];
+  if (rank && rank.nick) return rank.nick;
+  return '(sem nick)';
+}
+function registrarJogadorOnline(conexao, id, nick) {
+  const idLimpo = String(id || '').trim();
+  if (!/^\d{8}$/.test(idLimpo)) return false;
+  if (conexao.jogadorOnlineId && conexao.jogadorOnlineId !== idLimpo) {
+    removerJogadorOnline(conexao);
+  }
+  let jogador = jogadoresOnline.get(idLimpo);
+  const eraOffline = !jogador || jogador.conexoes.size === 0;
+  if (!jogador) {
+    jogador = {
+      id: idLimpo, nick: nickConhecido(idLimpo, nick),
+      conexoes: new Set(), anunciado: false
+    };
+    jogadoresOnline.set(idLimpo, jogador);
+  }
+  const nickNovo = nickConhecido(idLimpo, nick);
+  if (nickNovo !== '(sem nick)') jogador.nick = nickNovo;
+  jogador.conexoes.add(conexao);
+  conexao.jogadorOnlineId = idLimpo;
+  // Se a presença conectar um instante antes de o nick chegar
+  // (/api/account ou publicação de presença), espera o nick para
+  // anunciar a entrada uma vez só, já com nick + ID.
+  if ((eraOffline || !jogador.anunciado) && jogador.nick !== '(sem nick)') {
+    jogador.anunciado = true;
+    log('🟢 ENTROU NO JOGO:', jogador.nick, '(ID ' + jogador.id + ')',
+      '| Online agora:', totalOnline(), 'jogador(es)');
+  }
+  return true;
+}
+function removerJogadorOnline(conexao) {
+  const id = conexao.jogadorOnlineId;
+  if (!id) return false;
+  conexao.jogadorOnlineId = null;
+  const jogador = jogadoresOnline.get(id);
+  if (!jogador) return false;
+  jogador.conexoes.delete(conexao);
+  if (jogador.conexoes.size === 0) {
+    jogadoresOnline.delete(id);
+    if (jogador.anunciado) {
+      log('🔴 SAIU DO JOGO:', jogador.nick, '(ID ' + jogador.id + ')',
+        '| Online agora:', totalOnline(), 'jogador(es)');
+    }
+  }
+  return true;
+}
 function estaOnline(contaId) {
+  const jogador = jogadoresOnline.get(String(contaId));
+  if (jogador && jogador.conexoes.size > 0) return true;
   const conjunto = presenca.get(contaId);
   return !!(conjunto && conjunto.size > 0);
+}
+function listaJogadoresOnline() {
+  return [...jogadoresOnline.values()]
+    .filter(j => j.conexoes.size > 0)
+    .map(j => ({ id: j.id, nick: j.nick }))
+    .sort((a, b) => a.nick.localeCompare(b.nick, 'pt-BR'));
+}
+function listaJogadoresRegistrados() {
+  const porId = new Map();
+  for (const conta of banco.contas) {
+    porId.set(conta.id, {
+      id: conta.id, nick: conta.nick,
+      registradoEm: conta.criadaEm || null, vistoEm: null
+    });
+  }
+  for (const cliente of Object.values(banco.contasCliente)) {
+    if (!cliente || !/^\d{8}$/.test(String(cliente.id || ''))) continue;
+    const anterior = porId.get(cliente.id) || {};
+    porId.set(cliente.id, {
+      id: cliente.id,
+      nick: cliente.nick || anterior.nick || '(sem nick)',
+      registradoEm: anterior.registradoEm || null,
+      vistoEm: cliente.vistoEm || null
+    });
+  }
+  return [...porId.values()]
+    .map(j => ({ ...j, online: estaOnline(j.id) }))
+    .sort((a, b) => Number(b.online) - Number(a.online) ||
+      a.nick.localeCompare(b.nick, 'pt-BR'));
 }
 function listaAmigos(conta) {
   return conta.amigos.map(id => {
@@ -413,19 +514,38 @@ function servirArquivoPublico(res, nome) {
   return true;
 }
 
+function escaparHtml(texto) {
+  return String(texto || '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
 function paginaStatus(res) {
-  const online = [...presenca.values()].filter(s => s.size > 0).length;
+  const online = totalOnline();
+  const registrados = listaJogadoresRegistrados();
+  const itens = registrados.length
+    ? registrados.map(j =>
+      `<li><span class="bolinha ${j.online ? 'on' : ''}"></span>` +
+      `<strong>${escaparHtml(j.nick)}</strong> ` +
+      `<span class="id">ID ${escaparHtml(j.id)}</span> ` +
+      `<span class="estado">${j.online ? 'online agora' : 'offline'}</span></li>`).join('')
+    : '<li>Nenhum jogador registrado ainda.</li>';
   const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arena Lago Azul - Servidor</title>
 <style>body{font-family:system-ui,sans-serif;background:#0b2a4a;color:#fff;text-align:center;padding:40px 16px}
-.cartao{background:rgba(255,255,255,.1);border-radius:16px;padding:24px;max-width:420px;margin:0 auto}
-.numero{font-size:40px;font-weight:800} a{color:#7dd3fc}</style></head><body>
+.cartao{background:rgba(255,255,255,.1);border-radius:16px;padding:24px;max-width:520px;margin:0 auto}
+.numero{font-size:40px;font-weight:800;margin:8px 0 0} a{color:#7dd3fc}
+ul{list-style:none;padding:0;margin:16px 0;text-align:left}
+li{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.15)}
+.bolinha{display:inline-block;width:11px;height:11px;border-radius:50%;background:#8a97a5;margin-right:8px}
+.bolinha.on{background:#2ee66b;box-shadow:0 0 8px rgba(46,230,107,.9)}
+.id{color:#7dd3fc}.estado{opacity:.75;font-size:.9em}</style></head><body>
 <div class="cartao"><h1>🏟️ Arena Lago Azul</h1><p>Servidor online ✅</p>
-<p class="numero">${online}</p><p>jogador(es) online agora</p>
-<p>${banco.contas.length} conta(s) cadastrada(s) • ${salas.size} sala(s) aberta(s)</p>
-<p><a href="/jogo">Abrir o jogo</a> • <a href="/versao.json">versao.json</a></p>
-<p style="opacity:.7">Andrade Games</p></div></body></html>`;
+<p class="numero">${online}</p><p>jogador(es) online agora (total)</p>
+<p>${registrados.length} jogador(es) registrado(s) • ${salas.size} sala(s) aberta(s)</p>
+<h2>Jogadores registrados</h2><ul>${itens}</ul>
+<p><a href="/jogo">Abrir o jogo</a> • <a href="/versao.json">versao.json</a> • <a href="/status">status</a></p>
+<p style="opacity:.7">Andrade Games • servidor ${VERSAO_SERVIDOR} (build ${BUILD_SERVIDOR})</p></div></body></html>`;
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
   res.end(html);
 }
@@ -438,10 +558,15 @@ const servidor = http.createServer(async (req, res) => {
     if (req.method === 'OPTIONS') return responderJson(res, 200, { ok: true });
     if (req.method === 'GET' && rota === '/') return paginaStatus(res);
     if (req.method === 'GET' && rota === '/status') {
+      const registrados = listaJogadoresRegistrados();
       return responderJson(res, 200, {
         ok: true, jogo: 'Arena Lago Azul',
-        online: [...presenca.values()].filter(s => s.size > 0).length,
-        contas: banco.contas.length, salas: salas.size,
+        online: totalOnline(),
+        jogadoresOnline: listaJogadoresOnline(),
+        contas: banco.contas.length,
+        jogadoresRegistrados: registrados.length,
+        registrados,
+        salas: salas.size,
         canais: canais.size, resgates: banco.resgates.length,
         ranking: Object.keys(banco.ranking).length, versaoJogo: '1.18.0',
         versaoServidor: VERSAO_SERVIDOR, buildServidor: BUILD_SERVIDOR,
@@ -477,7 +602,8 @@ const servidor = http.createServer(async (req, res) => {
       };
       banco.contas.push(conta);
       salvarBanco();
-      log('Conta criada:', conta.nick, 'ID', conta.id);
+      log('📝 CONTA CRIADA:', conta.nick, '(ID ' + conta.id + ')',
+        '| Online agora:', totalOnline(), 'jogador(es)');
       return responderJson(res, 201, { ok: true, token: criarSessao(conta.id), ...perfilPublico(conta), amigos: [] });
     }
 
@@ -489,7 +615,8 @@ const servidor = http.createServer(async (req, res) => {
       if (!conta || !conferirSenha(String(senha || ''), conta)) {
         return responderJson(res, 401, { erro: 'Nick ou senha errados.' });
       }
-      log('Login:', conta.nick, 'ID', conta.id);
+      log('🔑 LOGIN:', conta.nick, '(ID ' + conta.id + ')',
+        '| Online agora:', totalOnline(), 'jogador(es)');
       return responderJson(res, 200, { ok: true, token: criarSessao(conta.id), ...perfilPublico(conta), amigos: listaAmigos(conta) });
     }
 
@@ -501,9 +628,25 @@ const servidor = http.createServer(async (req, res) => {
       const idLimpo = String(id || '').trim();
       const nickLimpo = String(nick || '').trim().slice(0, 32);
       if (!/^\d{8}$/.test(idLimpo) || !nickLimpo) return responderJson(res, 400, { ok: false, erro: 'Conta inválida.' });
+      const jaConhecido = !!banco.contasCliente[idLimpo] || !!contaPorId(idLimpo);
       banco.contasCliente[idLimpo] = { id: idLimpo, nick: nickLimpo, vistoEm: new Date().toISOString() };
       salvarBanco();
-      return responderJson(res, 200, { ok: true, id: idLimpo, nick: nickLimpo });
+      const jogador = jogadoresOnline.get(idLimpo);
+      if (jogador) {
+        jogador.nick = nickLimpo;
+        if (!jogador.anunciado && jogador.conexoes.size > 0) {
+          jogador.anunciado = true;
+          log('🟢 ENTROU NO JOGO:', jogador.nick, '(ID ' + jogador.id + ')',
+            '| Online agora:', totalOnline(), 'jogador(es)');
+        }
+      }
+      log(jaConhecido ? '👤 JOGADOR NO JOGO:' : '📝 JOGADOR REGISTRADO:',
+        nickLimpo, '(ID ' + idLimpo + ')',
+        '| Online agora:', totalOnline(), 'jogador(es)',
+        '| Registrados:', listaJogadoresRegistrados().length);
+      return responderJson(res, 200, {
+        ok: true, id: idLimpo, nick: nickLimpo, online: totalOnline()
+      });
     }
     // ---- Ranking / liga ----
     if (req.method === 'POST' && rota === '/api/rank') {
@@ -633,6 +776,7 @@ class ConexaoWS {
     this.salaCodigo = null;
     this.canais = new Set();
     this.clientId = null;
+    this.jogadorOnlineId = null;
     this.viva = true;
     socket.on('data', dados => this.receber(dados));
     socket.on('close', () => this.encerrar());
@@ -711,6 +855,7 @@ class ConexaoWS {
       if (assinantes) { assinantes.delete(this); if (assinantes.size === 0) canais.delete(ch); }
     }
     this.canais.clear();
+    removerJogadorOnline(this);
     if (!this.conta) return;
     sairDaSala(this);
     const conjunto = presenca.get(this.conta.id);
@@ -719,7 +864,6 @@ class ConexaoWS {
       if (conjunto.size === 0) {
         presenca.delete(this.conta.id);
         avisarPresenca(this.conta, false);
-        log('Saiu:', this.conta.nick, 'ID', this.conta.id);
       }
     }
   }
@@ -731,12 +875,30 @@ class ConexaoWS {
     if (msg.t === 'hello-net') {
       this.clientId = String(msg.clientId || '').slice(0, 64);
       assinarCanais(this, msg.channels);
+      // Conexão de presença do jogo atual: o ID vem no clientId
+      // ("ala-presenca-<ID>-<n>"). Sala/convidado/anfitrião usam
+      // outras conexões e não contam de novo.
+      const presencaJogo = this.clientId.match(/^ala-presenca-(\d{8})-\d+$/);
+      if (presencaJogo) registrarJogadorOnline(this, presencaJogo[1]);
       this.enviar({ t: 'ready' });
       return;
     }
     if (msg.t === 'subscribe') { assinarCanais(this, msg.channels); return; }
     if (msg.t === 'ping') { this.enviar({ t: 'pong' }); return; }
     if (typeof msg.ch === 'string' && 'msg' in msg) {
+      // Publicação da própria presença: traz o nick e avisa
+      // online/offline. Heartbeat repetido não gera log novo;
+      // só a entrada e a saída são anunciadas.
+      const presencaJogo = String(this.clientId || '')
+        .match(/^ala-presenca-(\d{8})-\d+$/);
+      if (presencaJogo && msg.ch.startsWith('arenalagoazul/p/') &&
+          msg.msg && typeof msg.msg === 'object' && msg.msg.t === 'presence') {
+        if (msg.msg.online) {
+          registrarJogadorOnline(this, presencaJogo[1], msg.msg.nick);
+        } else {
+          removerJogadorOnline(this);
+        }
+      }
       publicarCanal(this, msg.ch, msg.msg, !!msg.retain);
       return;
     }
@@ -862,10 +1024,8 @@ servidor.on('upgrade', (req, socket) => {
   const eraOffline = !estaOnline(conta.id);
   if (!presenca.has(conta.id)) presenca.set(conta.id, new Set());
   presenca.get(conta.id).add(conexao);
-  if (eraOffline) {
-    avisarPresenca(conta, true);
-    log('Entrou:', conta.nick, 'ID', conta.id);
-  }
+  registrarJogadorOnline(conexao, conta.id, conta.nick);
+  if (eraOffline) avisarPresenca(conta, true);
   conexao.enviar({ tipo: 'bem-vindo', ...perfilPublico(conta), amigos: listaAmigos(conta) });
   // Entrega convites guardados enquanto estava offline (dentro dos 15 min).
   const pendentes = (convitesPendentes.get(conta.id) || []).filter(c => c.expira > Date.now());
@@ -1068,6 +1228,8 @@ function ligarServidor() {
   log(' Porta:', PORTA, '| Dados em:', PASTA_DADOS);
   log(' Página de status: http://localhost:' + PORTA + '/');
   log(' Jogo:             http://localhost:' + PORTA + '/jogo');
+  log(' Jogadores registrados:', listaJogadoresRegistrados().length,
+    '| Online agora:', totalOnline());
   log(' Para parar: Ctrl+C (ou feche a janela)');
   log('==================================================');
   // Ligou de verdade: confirma a atualização e apaga o marcador.

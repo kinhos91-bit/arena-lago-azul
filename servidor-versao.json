@@ -1,9 +1,9 @@
 {
-  "versaoServidor": "1.1.0",
-  "buildServidor": 2,
-  "servidor": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/servidor.js",
-  "sha256Servidor": "c4c05f7b0d48f92344481fd27999ec4f1c6d5e1110bcd9043f349fa1127b1b3d",
-  "jogoVersao": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json",
+  "buildServidor": 3,
   "jogoHtml": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
-  "novidades": "Atualizacao automatica do servidor e do jogo (public), com backup e volta automatica se falhar."
+  "jogoVersao": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json",
+  "novidades": "Log de entrada/saida com nick, ID e total online; pagina de status com jogadores registrados.",
+  "servidor": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/servidor.js",
+  "sha256Servidor": "31c2a452e39ada702d8933448f678a39dff2ae351399db87b265faf906c89833",
+  "versaoServidor": "1.2.0"
 }
