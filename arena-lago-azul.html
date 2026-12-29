@@ -36,16 +36,20 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
 </style>
 <script>
 /* ============ ATUALIZAÇÃO AUTOMÁTICA (por dentro do jogo) ============
-   Ao abrir, confere o versao.json no GitHub. Se houver build maior,
-   baixa o HTML novo (campo "html"), guarda no aparelho (IndexedDB,
-   com reserva no localStorage), mostra "Atualizando o jogo..." e já
-   entra na versão nova — sem baixar APK e sem pedir nada.
+   Fluxo pedido pelo Marco (1.22.23): abre a introdução normal e,
+   logo depois dela, SEM abrir o menu, mostra "Procurando
+   atualização..." e confere o versao.json no GitHub. Se houver
+   build maior, baixa o HTML novo (campo "html") com progresso,
+   guarda no aparelho (IndexedDB, com reserva no localStorage),
+   aplica e só então o jogo abre, já na versão nova. Sem novidade
+   ou sem internet, abre o menu na versão guardada/embutida.
    A versão baixada roda num quadro (iframe srcdoc) da MESMA origem,
    então conta, amigos e sessão do localStorage continuam valendo.
-   Nas aberturas seguintes, a versão guardada abre direto e a
-   conferência roda em segundo plano. Sem internet ou com falha,
-   abre a versão embutida/guardada normalmente; o aviso manual de
-   baixar só aparece se a atualização automática falhar.
+   A versão guardada de uma abertura anterior abre direto (a
+   introdução dela é a que aparece) e a conferência acontece logo
+   depois dessa introdução, antes do menu. O aviso manual de
+   baixar só aparece se o download falhar de verdade depois das
+   tentativas, com a opção de jogar na versão atual.
    Proteção contra loop: build/URL validados, o build dentro do HTML
    baixado precisa bater com o do JSON e, se a versão nova não abrir,
    volta pra embutida e não tenta aquela versão de novo.
@@ -53,15 +57,16 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.22";
-var ALA_BUILD=55;
+var ALA_VERSAO="1.22.23";
+var ALA_BUILD=56;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
 var DEFAULT_HTML="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html";
 var fromCache=(window.__ALA_FROM_CACHE__&&typeof window.__ALA_FROM_CACHE__==="object")?window.__ALA_FROM_CACHE__:null;
 var boot={versao:ALA_VERSAO,build:ALA_BUILD,url:ALA_UPDATE_URL,fromCache:!!fromCache,
- pending:false,superseded:false,applying:false,checkStarted:false,pendingManual:null};
+ pending:false,superseded:false,applying:false,checkStarted:false,pendingManual:null,
+ introGateDone:!!(fromCache&&fromCache.gatePassed),gateChecking:false};
 window.__ALA_BOOT__=boot;
 /* microfone no quadro da atualização: versões antigas criavam o
    iframe sem "microphone" no allow e o getUserMedia era negado
@@ -91,7 +96,7 @@ var meta=loadMeta();
 function saveMeta(){try{localStorage.setItem(META_KEY,JSON.stringify(meta));}catch(e){}}
 
 /* ---- tela "Atualizando o jogo..." ---- */
-var overlay=null,ovSub=null,ovBar=null,ovFill=null;
+var overlay=null,ovTitle=null,ovSub=null,ovBar=null,ovFill=null;
 function ensureOverlay(){
  if(overlay)return overlay;
  overlay=document.createElement("div");
@@ -99,18 +104,20 @@ function ensureOverlay(){
  overlay.setAttribute("role","alertdialog");
  overlay.setAttribute("aria-label","Atualizando o jogo");
  overlay.innerHTML='<div class="alaUpdCard"><div class="alaUpdMark">A</div>'+
-  '<div class="alaUpdTitle">Atualizando o jogo...</div>'+
+  '<div class="alaUpdTitle" id="alaUpdTitle">Atualizando o jogo...</div>'+
   '<div class="alaUpdSub" id="alaUpdSub"></div>'+
   '<div class="alaUpdBar indet" id="alaUpdBar"><i id="alaUpdFill"></i></div>'+
   '<div class="alaUpdNote">Não feche o jogo. Sua conta e seus amigos ficam salvos.</div></div>';
  (document.body||document.documentElement).appendChild(overlay);
+ ovTitle=overlay.querySelector("#alaUpdTitle");
  ovSub=overlay.querySelector("#alaUpdSub");
  ovBar=overlay.querySelector("#alaUpdBar");
  ovFill=overlay.querySelector("#alaUpdFill");
  return overlay;
 }
-function showOverlay(sub,pct){
+function showOverlay(sub,pct,title){
  ensureOverlay();
+ if(title&&ovTitle)ovTitle.textContent=title;
  if(sub!=null)ovSub.textContent=sub;
  if(typeof pct==="number"){
   ovBar.classList.remove("indet");
@@ -413,12 +420,12 @@ function writeAccountSnapshot(data){
    JSON.stringify({updatedAt:+data.updatedAt||Date.now()}));
  }catch(e){}
 }
-function injectBootFlag(html,build,versao){
+function injectBootFlag(html,build,versao,gatePassed){
  var bp="";
  try{bp=getComputedStyle(document.documentElement).getPropertyValue("--bottom-padding").trim();}
  catch(e){}
  if(!/^-?\d+(\.\d+)?px$/.test(bp))bp="";
- var payload=JSON.stringify({build:build,versao:versao,
+ var payload=JSON.stringify({build:build,versao:versao,gatePassed:!!gatePassed,
   account:readAccountSnapshot()}).replace(/</g,"\\u003c");
  var tag="<script>window.__ALA_FROM_CACHE__="+payload+";<\/script>"+
   (bp?"<style>:root{--bottom-padding:"+bp+"}</style>":"");
@@ -442,7 +449,7 @@ function stopCurrentGame(){
  try{if(window.AC&&window.AC.suspend)window.AC.suspend();}catch(e){}
 }
 var awaitingHtml="",awaitingVersao="";
-function applyHtml(html,build,versao,info){
+function applyHtml(html,build,versao,info,gatePassed){
  if(boot.applying)return;
  boot.applying=true;
  boot.pending=true;
@@ -455,14 +462,14 @@ function applyHtml(html,build,versao,info){
  else{meta.attemptBuild=build;meta.attemptCount=1;}
  saveMeta();
  stopCurrentGame();
- showOverlay("Versão "+(versao||("build "+build))+" pronta. Abrindo...",null);
+ showOverlay("Versão "+(versao||("build "+build))+" pronta. Abrindo o jogo...",null,"Atualizando o jogo...");
  frame=document.createElement("iframe");
  frame.id="alaGameFrame";
  frame.setAttribute("title","Arena Lago Azul");
  frame.setAttribute("allow","autoplay; fullscreen; pointer-lock; clipboard-write; microphone");
  frame.setAttribute("allowfullscreen","");
  frame.setAttribute("tabindex","0");
- frame.srcdoc=injectBootFlag(html,build,versao);
+ frame.srcdoc=injectBootFlag(html,build,versao,gatePassed);
  function attach(){
   (document.body||document.documentElement).appendChild(frame);
   try{frame.focus();}catch(e){}
@@ -547,6 +554,7 @@ function applyFail(){
  hideOverlay();
  resumeEmbedded();
  manualFallback(info||infoFromMeta());
+ finishGate("failed");
 }
 window.addEventListener("message",function(e){
  var d=e.data;
@@ -706,20 +714,27 @@ function downloadHtml(url,onProgress){
  },function(err){done();throw err;});
 }
 var updateFailures=0;
-function scheduleUpdateRetry(info){
- updateFailures++;
- hideOverlay();
- if(updateFailures<3){
-  /* falha passageira (CDN atrasado, rede): tenta de novo sozinho,
-     sem jogar o aviso manual na tela */
-  setTimeout(function(){
-   boot.checkStarted=false;checkForUpdateAuto();
-  },updateFailures*15000);
-  return;
- }
- if(info)manualFallback(info);
+var gateCallback=null,gateFinished=false;
+function finishGate(result){
+ if(gateFinished)return;
+ gateFinished=true;
+ boot.gateChecking=false;
+ boot.introGateDone=true;
+ if(result!=="applying")hideOverlay();
+ var cb=gateCallback;gateCallback=null;
+ if(cb){try{cb(result);}catch(e){}}
 }
-function downloadValidated(url,build,versao,showDl){
+/* Marco (1.22.23): logo depois da introdução, sem abrir o menu,
+   procura atualização; só libera o menu quando conferir (sem
+   novidade/sem internet) ou quando a versão nova assumir. */
+boot.checkAfterIntro=function(cb){
+ if(boot.introGateDone||boot.applying){if(cb)cb(boot.applying?"applying":"none");return;}
+ if(boot.gateChecking){gateCallback=cb;return;}
+ boot.gateChecking=true;gateFinished=false;gateCallback=cb||null;
+ showOverlay("Conferindo se tem versão nova...",null,"Procurando atualização...");
+ checkForUpdateAuto();
+};
+function downloadValidated(url,build,versao,showDl,maxAttempt){
  var attempt=0;
  function tryOnce(){
   attempt++;
@@ -728,12 +743,12 @@ function downloadValidated(url,build,versao,showDl){
   function tryCand(){
    var u=cands[ci++];
    if(showDl)showOverlay("Baixando a versão "+(versao||("build "+build))+
-    (attempt>1?" (tentando de novo "+attempt+")":"")+"...",0);
+    (attempt>1?" (tentando de novo "+attempt+")":"")+"...",0,"Atualizando o jogo...");
    return downloadHtml(u,function(received,total){
     if(!showDl)return;
     var mb=(received/1048576).toFixed(1).replace(".",",");
     var pct=total?Math.min(99,Math.round(received/total*100)):null;
-    showOverlay("Baixando a versão "+(versao||("build "+build))+"... "+mb+" MB",pct);
+    showOverlay("Baixando a versão "+(versao||("build "+build))+"... "+mb+" MB",pct,"Atualizando o jogo...");
    }).then(function(html){
     if(validateHtml(html,build))return html;
     /* CDN ainda servindo a versao anterior: nao e erro do jogo,
@@ -745,8 +760,8 @@ function downloadValidated(url,build,versao,showDl){
    });
   }
   return tryCand().catch(function(err){
-   if(attempt>=3)throw err;
-   return new Promise(function(res){setTimeout(res,attempt*5000);})
+   if(attempt>=(maxAttempt||3))throw err;
+   return new Promise(function(res){setTimeout(res,attempt*3000);})
     .then(tryOnce);
   });
  }
@@ -755,6 +770,8 @@ function downloadValidated(url,build,versao,showDl){
 function waitAndApply(html,build,versao,info){
  function attempt(){
   if(boot.applying)return;
+  if(boot.gateChecking){applyHtml(html,build,versao,info,true);
+   finishGate("applying");return;}
   if(canApply()){applyHtml(html,build,versao,info);return;}
   /* no meio da partida/sala: espera voltar ao menu (ou a próxima abertura usa o cache) */
   setTimeout(attempt,3000);
@@ -764,18 +781,20 @@ function waitAndApply(html,build,versao,info){
 function checkForUpdateAuto(){
  if(boot.checkStarted||boot.applying)return;
  boot.checkStarted=true;
- if(typeof fetch!=="function")return;
+ if(typeof fetch!=="function"){finishGate("offline");return;}
  var info=null;
  var url=ALA_UPDATE_URL+"?t="+Date.now();
- fetchWithTimeout(url,12000,{cache:"no-store"})
+ /* timeout curto na procura: sem internet nao fica esperando */
+ fetchWithTimeout(url,6000,{cache:"no-store"})
   .then(function(r){
    if(!r.ok)throw new Error("http "+r.status);
    return r.json();
   })
   .then(function(data){
-   if(!data||typeof data!=="object")return null;
+   if(!data||typeof data!=="object"){finishGate("none");return null;}
    var build=Number(data.build);
-   if(!isFinite(build)||Math.floor(build)!==build||build<=0)return null;
+   if(!isFinite(build)||Math.floor(build)!==build||build<=0){
+    finishGate("none");return null;}
    if(build<=ALA_BUILD){
     /* APK/HTML manual mais novo que o cache: limpa o cache velho */
     if(!fromCache&&((meta.cacheBuild&&meta.cacheBuild<=ALA_BUILD)||
@@ -785,19 +804,20 @@ function checkForUpdateAuto(){
      if(meta.okBuild&&meta.okBuild<=ALA_BUILD)delete meta.okBuild;
      saveMeta();cacheClear();
     }
+    finishGate("none");
     return null;
    }
    info={versao:cleanText(data.versao,24),build:build,
     novidades:String(data.novidades||"").trim().slice(0,300),
     apk:validHttpsUrl(data.apk),html:validHttpsUrl(data.html)};
-   if(build===meta.failedBuild){manualFallback(info);return null;}
-   /* trava antiga de 6h apos falha removida: falha de download/CDN
-      nao pode impedir a atualizacao nas proximas aberturas */
+   if(build===meta.failedBuild){
+    manualFallback(info);finishGate("failed");return null;}
    if(meta.autoFailBuild){delete meta.autoFailBuild;delete meta.autoFailAt;saveMeta();}
    var htmlUrl=allowedHtmlUrl(data.html);
-   if(!htmlUrl){manualFallback(info);return null;}
-   var showDl=canApply();
-    return downloadValidated(htmlUrl,build,info.versao,showDl)
+   if(!htmlUrl){manualFallback(info);finishGate("failed");return null;}
+   showOverlay("Versão "+(info.versao||("build "+build))+
+    " encontrada. Baixando...",0,"Atualizando o jogo...");
+   return downloadValidated(htmlUrl,build,info.versao,true,2)
     .then(function(html){
      updateFailures=0;
      return cacheSaveSlot("pending",build,info.versao,html).then(function(saved){
@@ -805,17 +825,21 @@ function checkForUpdateAuto(){
        meta.pendingBuild=build;meta.pendingVersao=info.versao;
        saveMeta();
       }
-      if(showDl&&!canApply())hideOverlay();
       waitAndApply(html,build,info.versao,info);
      });
     });
   })
   .catch(function(){
-   scheduleUpdateRetry(info);
+   /* sem internet na procura: abre o jogo normal, sem aviso.
+      Se ja tinha achado versao nova e o download falhou depois
+      das tentativas: aviso manual com opcao de jogar na atual. */
+   if(info){manualFallback(info);finishGate("failed");}
+   else finishGate("offline");
   });
 }
 boot.scheduleCheck=function(){
- if(!boot.checkStarted)setTimeout(checkForUpdateAuto,300);
+ /* compatibilidade: a conferencia agora e no portao pos-introducao */
+ boot.checkAfterIntro(null);
 };
 
 /* ---- abertura ---- */
@@ -834,8 +858,7 @@ function openStored(list,idx,hadInvalid){
  if(idx>=list.length){
   boot.pending=false;
   hideOverlay();
-  resumeEmbedded();
-  setTimeout(checkForUpdateAuto,600);
+  resumeEmbedded(); /* introducao da embutida; o portao confere depois */
   return;
  }
  var cand=list[idx];
@@ -877,17 +900,14 @@ function openStored(list,idx,hadInvalid){
   openStored(list,idx+1,hadInvalid);
  });
 }
-if(fromCache){
- /* já estamos na versão guardada: confere novidade em segundo plano */
- setTimeout(checkForUpdateAuto,900);
-}else{
+if(!fromCache){
  var candidates=storedCandidates();
  if(candidates.length){
   boot.pending=true;
   openStored(candidates,0,null);
- }else{
-  setTimeout(checkForUpdateAuto,600);
  }
+ /* sem versao guardada: introducao da embutida primeiro; a
+    conferencia roda logo depois dela, antes do menu */
 }
 })();
 </script>
@@ -8962,9 +8982,20 @@ function endIntro(){
  if(camera.fov!==75){camera.fov=75;camera.updateProjectionMatrix();}
  menuAngle=Math.atan2(camera.position.x,camera.position.z);
  if(G.state==="intro")G.state="menu";
- menuOrAuthGate();
- if(typeof renderSlots==="function")renderSlots();
- if(typeof scheduleUpdateCheck==="function")scheduleUpdateCheck();
+ /* Marco (1.22.23): depois da introducao, NAO abre o menu ainda:
+    procura atualizacao, baixa/aplica se tiver e so depois abre.
+    Sem novidade ou sem internet, abre normal na versao atual. */
+ var openMenuAfterGate=function(){
+  menuOrAuthGate();
+  if(typeof renderSlots==="function")renderSlots();
+ };
+ if(window.__ALA_BOOT__&&window.__ALA_BOOT__.checkAfterIntro&&
+    !window.__ALA_BOOT__.introGateDone){
+  window.__ALA_BOOT__.checkAfterIntro(function(result){
+   if(result==="applying")return; /* a versao nova abre o jogo */
+   openMenuAfterGate();
+  });
+ }else openMenuAfterGate();
 }
 $("introScreen").addEventListener("pointerdown",function(e){e.preventDefault();endIntro();});
 function introAt(delay,fn){
@@ -15349,8 +15380,9 @@ window.__alaStartEmbedded=function(){
   embeddedStarted=true;
   startPresence();
   initMusic();
-  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){
-   endIntro();
+  if((window.__ALA_FROM_CACHE__&&window.__ALA_FROM_CACHE__.gatePassed)||
+     (window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){
+   endIntro(); /* acabou de atualizar: intro e procura ja foram */
   }else{
    introStart=performance.now();
    $("introScreen").classList.add("play");
