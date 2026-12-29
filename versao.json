@@ -1,7 +1,7 @@
 {
   "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/apk-v9/arena-lago-azul-v9.apk",
-  "build": 52,
+  "build": 53,
   "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
-  "novidades": "Bots no EXTREMO: reacao quase instantanea, visao e audicao enormes, atiram sem parar com cadencia alta enquanto veem o alvo, selecionam a arma pela distancia (escopeta perto, fuzil medio, sniper longe, pistola na recarga), tacam granada e smoke com frequencia e nao fogem. Parede continua protegendo.",
-  "versao": "1.22.19"
+  "novidades": "Armas bem mais realistas, detalhe estilo Apex: fuzil, pistola, bastao, sniper e escopeta remodelados com trilho, parafusos, seletor, gatilho, janela de ejecao, carregador curvo, ferrolho, pump, freio de boca, linhas de energia e metal com brilho. Recarga com carregador saindo e entrando, pump da 12 animado e capsula ejetando ao atirar.",
+  "versao": "1.22.20"
 }

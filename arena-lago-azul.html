@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.19";
-var ALA_BUILD=52;
+var ALA_VERSAO="1.22.20";
+var ALA_BUILD=53;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -2377,11 +2377,11 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
  <button class="ctl btn rightSide" id="btnVoice" aria-label="Microfone: abre sozinho com amigo do time; toque para abrir agora" title="Microfone" style="display:none">🔇</button>
  <div class="hud rightSide" id="voiceTalk"></div>
  <div class="ctl" id="weaponBar">
-  <button class="slot" data-weapon="0" aria-label="FUZIL"><svg viewBox="0 0 56 30" fill="#22303c"><path d="M2 12h26l4-4h8l2 4h12v4H38l-2 8h-6l1-8H18l-3 7h-5l2-7H6l-4 5z"/><rect x="24" y="3" width="10" height="5" rx="2"/></svg><span class="nm">FUZIL</span><span class="pw">380 <small>54m</small></span></button>
+  <button class="slot" data-weapon="0" aria-label="FUZIL"><svg viewBox="0 0 56 30" fill="#22303c"><path d="M2 12h26l4-4h8l2 4h12v4H38l-2 8h-6l1-8H18l-3 7h-5l2-7H6l-4 5z"/><rect x="24" y="3" width="10" height="5" rx="2"/><rect x="6" y="13" width="34" height="2" fill="#ffc400"/><rect x="44" y="11" width="3" height="6" fill="#11181f"/></svg><span class="nm">FUZIL</span><span class="pw">380 <small>54m</small></span></button>
   <button class="slot" data-weapon="1" aria-label="PISTOLA"><svg viewBox="0 0 56 30" fill="#22303c"><path d="M8 8h34l2 6H26l-2 12h-9l3-12H8z"/><rect x="38" y="8" width="10" height="5" fill="#ffc400"/></svg><span class="nm">PISTOLA</span><span class="pw">551 <small>34m</small></span></button>
   <button class="slot" data-weapon="2" aria-label="BASTÃO"><svg viewBox="0 0 56 30" fill="none"><path d="M8 24L40 6c4-2 9 2 7 6L18 27c-3 2-12 0-10-3z" fill="#d9a05b" stroke="#7a4a1f" stroke-width="2"/><path d="M6 26l-3 3" stroke="#22303c" stroke-width="4" stroke-linecap="round"/></svg><span class="nm">BASTÃO</span><span class="pw">620 <small>2,5m</small></span></button>
-  <button class="slot" data-weapon="3" aria-label="SNIPER"><svg viewBox="0 0 56 30" fill="#22303c"><path d="M1 14h30l3-3h6l2 3h13v3H40l-2 7h-6l1-7H16l-3 6h-5l2-6H5l-4 4z"/><rect x="20" y="4" width="14" height="6" rx="3"/></svg><span class="nm">SNIPER</span><span class="pw">456 <small>120m</small></span></button>
-  <button class="slot" data-weapon="4" aria-label="ESCOPETA 12"><svg viewBox="0 0 56 30" fill="#22303c"><path d="M2 12h24l4-3h9l2 3h13v5H39l-2 7h-6l1-7H17l-3 7h-6l3-7H6l-4 5z"/><circle cx="30" cy="19" r="2.4" fill="#e63946"/><circle cx="36" cy="19" r="2.4" fill="#e63946"/></svg><span class="nm">ESCOPETA 12</span><span class="pw">456 <small>16m</small></span></button>
+  <button class="slot" data-weapon="3" aria-label="SNIPER"><svg viewBox="0 0 56 30" fill="#22303c"><path d="M1 14h30l3-3h6l2 3h13v3H40l-2 7h-6l1-7H16l-3 6h-5l2-6H5l-4 4z"/><rect x="20" y="4" width="14" height="6" rx="3"/><circle cx="34" cy="7" r="2" fill="#66ccff"/><rect x="4" y="15" width="36" height="2" fill="#e63946"/></svg><span class="nm">SNIPER</span><span class="pw">456 <small>120m</small></span></button>
+  <button class="slot" data-weapon="4" aria-label="ESCOPETA 12"><svg viewBox="0 0 56 30" fill="#22303c"><path d="M2 12h24l4-3h9l2 3h13v5H39l-2 7h-6l1-7H17l-3 7h-6l3-7H6l-4 5z"/><circle cx="30" cy="19" r="2.4" fill="#e63946"/><circle cx="36" cy="19" r="2.4" fill="#e63946"/><rect x="24" y="14" width="14" height="3" fill="#b07a3f"/></svg><span class="nm">ESCOPETA 12</span><span class="pw">456 <small>16m</small></span></button>
  </div>
 
  <div class="screen hidden" id="menuScreen">
@@ -5428,7 +5428,7 @@ var previewYaw=.5,customRowsBuilt=false;
 /* ============ ARMA NA TELA (viewmodel grande) ============ */
 var GMATS={};
 function gunMetal(color){
- if(!GMATS[color])GMATS[color]=new THREE.MeshStandardMaterial({color:color,roughness:.5,metalness:.12});
+ if(!GMATS[color])GMATS[color]=new THREE.MeshStandardMaterial({color:color,roughness:.34,metalness:.78});
  return GMATS[color];
 }
 function gbox(parent,w,h,d,color,x,y,z,rx,ry,rz){
@@ -5553,8 +5553,124 @@ function buildShotgun(){
  return g;
 }
 var gunGroup=new THREE.Group();camera.add(gunGroup);
+/* ===== DETALHE REALISTA DAS ARMAS (1.22.20) =====
+   Parafusos, trilhos, seletor, gatilho, janelas de ejeção, linhas de
+   energia estilo Apex e desgaste sutil, sem textura externa. */
+var GLOWM={};
+function gunGlow(color){
+ if(!GLOWM[color])GLOWM[color]=new THREE.MeshBasicMaterial({color:color});
+ return GLOWM[color];
+}
+function gstrip(parent,w,h,d,color,x,y,z,rx){
+ var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),gunGlow(color));
+ m.position.set(x,y,z);m.rotation.x=rx||0;parent.add(m);return m;
+}
+function gscrew(parent,x,y,z){
+ var m=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.012,8),gunMetal(0x9fb4c4));
+ m.position.set(x,y,z);m.rotation.z=Math.PI/2;parent.add(m);return m;
+}
+function grail(parent,y,z0,n,step,color){
+ for(var i=0;i<n;i++)gbox(parent,.055,.018,.028,color||0x222b33,0,y,z0-i*step);
+}
+function gtrigger(parent,y,z){
+ gbox(parent,.012,.055,.014,0x11181f,0,y,z,.35);            /* gatilho */
+ gbox(parent,.014,.012,.11,0x222b33,0,y-.035,z-.01);        /* guarda-mato */
+ gbox(parent,.014,.045,.012,0x222b33,0,y-.015,z-.06);
+}
+function detailWeapons(){
+ var D=0x222b33,BL=0x11181f,ST=0x9fb4c4;
+ /* ---------- FUZIL ---------- */
+ var g=weaponMeshes[0];
+ grail(g,.088,-.28,7,.07);                                  /* trilho picatinny */
+ for(var i=0;i<6;i++){gbox(g,.088,.012,.02,BL,0,.045,-.30-i*.055);} /* ranhuras guarda-mão */
+ gbox(g,.09,.05,.16,D,0,.01,.13);                           /* caixa da culatra */
+ gcyl(g,.02,.05,ST,.055,.03,.02,0,Math.PI/2);               /* alavanca de manejo */
+ gbox(g,.014,.03,.07,0xffc400,.048,-.02,.06,0,0,.5);        /* seletor de tiro */
+ gbox(g,.02,.045,.1,BL,.045,.035,-.08);                     /* janela de ejeção */
+ gtrigger(g,-.085,-.02);
+ for(var m=0;m<3;m++)gbox(g,.074,.028,.1,0xd9a41f,0,-.10-m*.055,-.145-m*.028,.35); /* carregador curvo segmentado */
+ gbox(g,.08,.02,.11,D,0,-.245,-.245,.35);                   /* base do carregador */
+ gcyl(g,.05,.025,D,0,.035,-.99,Math.PI/2);                  /* freio de boca */
+ gcyl(g,.032,.04,BL,0,.035,-1.02,Math.PI/2);
+ gbox(g,.07,.09,.05,D,0,-.06,.40);                          /* soleira da coronha */
+ gbox(g,.05,.05,.14,D,0,.075,.34);                          /* apoio de bochecha */
+ gstrip(g,.004,.012,.34,0xffc400,.046,.055,-.42);           /* linha de energia */
+ gstrip(g,.004,.012,.34,0xffc400,-.046,.055,-.42);
+ gstrip(g,.02,.02,.02,0x66e0ff,0,.17,-.03);                 /* ponto da mira */
+ gscrew(g,.046,.04,.16);gscrew(g,.046,-.04,-.02);gscrew(g,.046,.02,-.52);
+ /* ---------- PISTOLA ---------- */
+ g=weaponMeshes[1];
+ for(var j=0;j<5;j++)gbox(g,.076,.09,.014,BL,0,.03,-.06-j*.035,0,0,.25); /* serrilhas do ferrolho */
+ gbox(g,.072,.03,.2,D,0,-.045,-.22);                        /* armação inferior */
+ grail(g,-.065,-.30,4,.045);
+ gtrigger(g,-.075,-.06);
+ gbox(g,.014,.028,.06,0xffc400,.04,.0,-.02,0,0,.4);         /* trava/seletor */
+ gbox(g,.018,.04,.09,BL,.038,.045,-.14);                    /* janela de ejeção */
+ gcyl(g,.034,.03,D,0,.03,-.47,Math.PI/2);                   /* boca do cano */
+ gcyl(g,.02,.035,BL,0,.03,-.49,Math.PI/2);
+ gbox(g,.012,.05,.012,BL,-.02,.135,.02);gbox(g,.012,.05,.012,BL,.02,.135,.02); /* alça de mira */
+ gstrip(g,.004,.01,.26,0xffc400,.038,.075,-.24);
+ gstrip(g,.004,.01,.26,0xffc400,-.038,.075,-.24);
+ for(var k=0;k<4;k++)gbox(g,.07,.014,.095,BL,0,-.10-k*.045,.005+k*.013,.28); /* textura da empunhadura */
+ gscrew(g,.038,-.02,-.30);gscrew(g,.038,.06,.0);
+ /* ---------- BASTÃO ---------- */
+ g=weaponMeshes[2];
+ var ring=new THREE.Mesh(new THREE.CylinderGeometry(.058,.058,.05,14),gunMetal(0xe63946));
+ ring.position.set(.045,.36,-.30);ring.rotation.x=.95;ring.rotation.z=-.35;g.add(ring);
+ var ring2=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.03,14),gunMetal(0xffc400));
+ ring2.position.set(.005,.27,-.24);ring2.rotation.x=.95;ring2.rotation.z=-.35;g.add(ring2);
+ for(var b=0;b<5;b++){var wrap=new THREE.Mesh(new THREE.CylinderGeometry(.034,.034,.02,10),gunMetal(0xe63946));
+  wrap.position.set(-.155+b*.012,-.235+b*.018,.085-b*.012);wrap.rotation.x=.95;wrap.rotation.z=-.35;g.add(wrap);}
+ /* ---------- SNIPER ---------- */
+ g=weaponMeshes[3];
+ grail(g,.075,-.30,8,.06);
+ gcyl(g,.016,.09,ST,.06,.02,.06,0,Math.PI/2);               /* ferrolho */
+ var knobS=new THREE.Mesh(new THREE.SphereGeometry(.028,10,8),gunMetal(D));
+ knobS.position.set(.105,-.01,.06);g.add(knobS);            /* maçaneta do ferrolho */
+ gtrigger(g,-.085,-.02);
+ for(var q=0;q<3;q++)gbox(g,.074,.03,.085,D,0,-.10-q*.05,-.105-q*.02,.25); /* carregador */
+ gbox(g,.085,.1,.06,D,0,-.05,.48);                          /* soleira */
+ gbox(g,.055,.055,.2,0x2e4636,0,.07,.36);                   /* apoio de bochecha */
+ gcyl(g,.052,.03,D,0,.15,-.17,Math.PI/2);                   /* anel da luneta */
+ gcyl(g,.052,.03,D,0,.15,.02,Math.PI/2);
+ gcyl(g,.028,.05,D,0,.21,-.05);                             /* torre de elevação */
+ gcyl(g,.028,.05,D,.055,.15,-.05,0,Math.PI/2);              /* torre lateral */
+ gstrip(g,.004,.012,.4,0xe63946,.041,.05,-.48);
+ gstrip(g,.004,.012,.4,0xe63946,-.041,.05,-.48);
+ gcyl(g,.046,.03,D,0,.03,-1.31,Math.PI/2);                  /* freio de boca */
+ gbox(g,.02,.07,.02,D,-.05,-.10,-.72,.3);gbox(g,.02,.07,.02,D,.05,-.10,-.72,.3); /* bipé */
+ gscrew(g,.041,.03,.14);gscrew(g,.041,-.03,-.2);
+ /* ---------- ESCOPETA 12 ---------- */
+ g=weaponMeshes[4];
+ gcyl(g,.03,.5,D,0,-.035,-.62,Math.PI/2);                   /* tubo do carregador */
+ gcyl(g,.036,.05,0xd9a441,0,-.035,-.88,Math.PI/2);          /* tampa do tubo */
+ var pump=gbox(g,.085,.085,.2,0x8a5a2b,0,-.045,-.52);       /* pump de madeira */
+ pump.userData.pump=true;pump.userData.baseZ=-.52;
+ for(var r2=0;r2<5;r2++)gbox(g,.09,.09,.016,0x6e4520,0,-.045,-.45-r2*.04); /* ranhuras do pump */
+ grail(g,.085,-.18,5,.06);
+ gtrigger(g,-.09,-.02);
+ gbox(g,.02,.05,.12,BL,.046,.02,-.05);                      /* janela de ejeção */
+ gcyl(g,.056,.03,D,0,.045,-.94,Math.PI/2);                  /* choke */
+ gcyl(g,.04,.04,BL,0,.045,-.97,Math.PI/2);
+ gbox(g,.085,.11,.05,D,0,-.04,.43);                         /* soleira */
+ gstrip(g,.004,.012,.3,0xe63946,.046,.06,-.1);
+ gstrip(g,.004,.012,.3,0xe63946,-.046,.06,-.1);
+ gscrew(g,.046,.04,.14);gscrew(g,.046,-.04,-.28);
+ /* marca carregadores p/ animação de recarga */
+ var magPos=[[0,-.13,-.16],[0,-.24,.06],null,[0,-.14,-.12],null];
+ weaponMeshes.forEach(function(wm,idx){
+  var mp=magPos[idx];if(!mp)return;
+  wm.traverse(function(o){
+   if(o.isMesh&&Math.abs(o.position.x-mp[0])<.01&&Math.abs(o.position.y-mp[1])<.02&&Math.abs(o.position.z-mp[2])<.02){
+    o.userData.mag=true;o.userData.baseY=o.position.y;}
+  });
+ });
+}
+detailWeapons();
+
 var weaponMeshes=[buildRifle(),buildPistol(),buildBat(),buildSniper(),buildShotgun()];
 weaponMeshes.forEach(function(m,i){m.visible=i===0;gunGroup.add(m);});
+detailWeapons();
 var rifleMesh=weaponMeshes[0],sniperMesh=weaponMeshes[3];
 var GUN_HIP=new THREE.Vector3(.37,-.31,-.8),GUN_ADS=new THREE.Vector3(0,-.20,-.8);
 gunGroup.scale.setScalar(.95);
@@ -5787,6 +5903,20 @@ function buildFighterMesh(rawLook){
  gmag.position.set(0,-.15,.08);gmag.rotation.x=.3;gun.add(gmag);
  var gsight=new THREE.Mesh(new THREE.BoxGeometry(.04,.08,.12),gunMetal(0x11181f));
  gsight.position.set(0,.11,-.05);gun.add(gsight);
+ var gstock=new THREE.Mesh(new THREE.BoxGeometry(.08,.12,.26),gunMetal(0x222b33));
+ gstock.position.set(0,-.02,-.48);gun.add(gstock);          /* coronha */
+ var ggrip=new THREE.Mesh(new THREE.BoxGeometry(.06,.16,.07),gunMetal(0x222b33));
+ ggrip.position.set(0,-.14,-.22);ggrip.rotation.x=-.5;gun.add(ggrip);
+ var gfore=new THREE.Mesh(new THREE.BoxGeometry(.07,.1,.2),gunMetal(0x222b33));
+ gfore.position.set(0,-.05,.28);gun.add(gfore);             /* guarda-mão */
+ var grailW=new THREE.Mesh(new THREE.BoxGeometry(.05,.03,.5),gunMetal(0x11181f));
+ grailW.position.set(0,.09,.1);gun.add(grailW);             /* trilho */
+ var gbrake=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.1,10),gunMetal(0x11181f));
+ gbrake.rotation.x=Math.PI/2;gbrake.position.set(0,.03,.6);gun.add(gbrake);
+ var genergy=new THREE.Mesh(new THREE.BoxGeometry(.004,.014,.4),
+  new THREE.MeshBasicMaterial({color:0xffc400}));
+ genergy.position.set(.047,.02,.15);gun.add(genergy);       /* linha de energia */
+ var genergy2=genergy.clone();genergy2.position.x=-.047;gun.add(genergy2);
  /* cabeça */
  var head=part(g,.42,.44,.42,skin,0,1.94,0);
  part(g,.06,.1,.1,skinDark,-.24,1.94,0);              /* orelhas */
@@ -6971,6 +7101,7 @@ function playerShoot(target){
   applyLocalHit(h.ent,h.kind,id,h.dmg,h.head,w.label);
  });
  muzzleFlash.visible=true;muzzleFlash.rotation.z=rand(0,6.28);
+ burst(camera.position.x+Math.cos(p.yaw)*.35,camera.position.y-.12,camera.position.z-Math.sin(p.yaw)*.35,2,0xd9a441,1.4,2.2,.45); /* cápsula ejetando */
  muzzleFlash.scale.setScalar(rand(.8,1.3));
  var mw=new THREE.Vector3();muzzleFlash.getWorldPosition(mw);
  flashLight.position.copy(mw);flashLight.intensity=26;
@@ -14977,6 +15108,18 @@ function step(dt){
  gunGroup.position.z+=G.recoil*1.6;
  gunGroup.rotation.x=G.recoil*2.4;
  gunGroup.rotation.z=Math.sin(G.bobT*.5)*.02;
+ /* recarga: carregador desce e volta; escopeta: pump vai e volta */
+ (function(){
+  var wm=weaponMeshes[G.weapon];if(!wm)return;
+  var wcur=WEAPONS[G.weapon];
+  var rp=(G.reloading>0&&wcur.reload>0)?1-G.reloading/wcur.reload:0;
+  var dip=(G.reloading>0)?Math.sin(Math.min(1,rp)*Math.PI):0;
+  wm.traverse(function(o){
+   if(o.userData.mag)o.position.y=o.userData.baseY-dip*.17;
+   if(o.userData.pump)o.position.z=o.userData.baseZ-dip*.12;
+  });
+  if(G.reloading>0)gunGroup.rotation.z+=dip*.28;
+ })();
  if(G.weapon===2&&p.swingT>0){
   var sw=1-p.swingT/.32;
   gunGroup.rotation.x-=Math.sin(sw*Math.PI)*1.15;
