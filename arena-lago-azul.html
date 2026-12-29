@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.18";
-var ALA_BUILD=51;
+var ALA_VERSAO="1.22.19";
+var ALA_BUILD=52;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -5910,7 +5910,7 @@ BOT_DEFS.forEach(function(def,i){
   walkPhase:rand(0,6),speed:rand(3.9,4.8),flashT:0,vy:0,y:0,lastHurtBy:null,
   /* arma própria (som e cadência diferentes) + kit do bot esperto */
   weaponIdx:[0,0,1,0,4,3,0][i%7],grenades:3,smokes:1,injection:1,
-  grenT:rand(3,7),smokeT:rand(2,5),fleeT:0,healT:0
+  grenT:rand(.4,1.6),smokeT:rand(2,5),fleeT:0,healT:0
  });
 });
 
@@ -6374,12 +6374,12 @@ var DIFFS=[ /* Fácil / Médio / Difícil: reação, dano, visão, audição
    e esperteza (flanco, cobertura, granada) mudam de verdade.
    Acerto do bot é 95% em qualquer dificuldade (1.22.11), com
    visão livre e dentro do alcance — atrás de parede, zero. */
- {botDmg:4,botAcc:.95,botReact:1.15,botSpeed:.9,
-  sight:44,hear:24,head:.10,think:.5,flank:.15,cover:.3,skill:.35},
- {botDmg:6,botAcc:.95,botReact:.85,botSpeed:1,
-  sight:52,hear:34,head:.20,think:.32,flank:.45,cover:.6,skill:.65},
- {botDmg:8,botAcc:.95,botReact:.55,botSpeed:1.12,
-  sight:62,hear:44,head:.34,think:.2,flank:.75,cover:.9,skill:1}
+ {botDmg:7,botAcc:.95,botReact:.26,botSpeed:1.08,
+  sight:86,hear:70,head:.30,think:.09,flank:.55,cover:.45,skill:1.1},
+ {botDmg:10,botAcc:.95,botReact:.15,botSpeed:1.18,
+  sight:102,hear:86,head:.45,think:.06,flank:.8,cover:.6,skill:1.5},
+ {botDmg:13,botAcc:.95,botReact:.07,botSpeed:1.3,
+  sight:122,hear:105,head:.6,think:.04,flank:1,cover:.75,skill:2.1}
 ];
 /* bots da RANKED (online): bem apelões e subindo com a liga do
    anfitrião (quem simula a partida) — Ferro mais fraco, Surreal
@@ -6387,22 +6387,22 @@ var DIFFS=[ /* Fácil / Médio / Difícil: reação, dano, visão, audição
    (flanco, cobertura, granada, smoke, fuga e cura) */
 var RANKED_DIFFS=[ /* Ferro, Bronze, Prata, Ouro, Esmeralda,
                        Diamante, Mestre, Surreal */
- {botDmg:5,botAcc:.95,botReact:1.0,botSpeed:.95,
-  sight:48,hear:28,head:.14,think:.42,flank:.25,cover:.45,skill:.45},
- {botDmg:6,botAcc:.95,botReact:.88,botSpeed:1.0,
-  sight:52,hear:32,head:.18,think:.36,flank:.38,cover:.58,skill:.58},
- {botDmg:7,botAcc:.95,botReact:.76,botSpeed:1.05,
-  sight:56,hear:37,head:.23,think:.30,flank:.52,cover:.70,skill:.72},
- {botDmg:9,botAcc:.95,botReact:.64,botSpeed:1.10,
-  sight:61,hear:42,head:.29,think:.25,flank:.66,cover:.82,skill:.88},
- {botDmg:10,botAcc:.95,botReact:.54,botSpeed:1.15,
-  sight:66,hear:47,head:.35,think:.21,flank:.78,cover:.92,skill:1.05},
- {botDmg:13,botAcc:.95,botReact:.40,botSpeed:1.23,
-  sight:74,hear:55,head:.46,think:.15,flank:.92,cover:1,skill:1.35},
- {botDmg:16,botAcc:.95,botReact:.30,botSpeed:1.30,
-  sight:80,hear:61,head:.55,think:.11,flank:.98,cover:1,skill:1.60},
- {botDmg:20,botAcc:.95,botReact:.20,botSpeed:1.40,
-  sight:90,hear:70,head:.65,think:.07,flank:1,cover:1,skill:2.0}
+ {botDmg:8,botAcc:.95,botReact:.2,botSpeed:1.08,
+  sight:88,hear:72,head:.32,think:.09,flank:.6,cover:.5,skill:1.15},
+ {botDmg:10,botAcc:.95,botReact:.16,botSpeed:1.14,
+  sight:96,hear:80,head:.38,think:.07,flank:.7,cover:.55,skill:1.35},
+ {botDmg:12,botAcc:.95,botReact:.12,botSpeed:1.2,
+  sight:104,hear:88,head:.44,think:.06,flank:.8,cover:.6,skill:1.55},
+ {botDmg:14,botAcc:.95,botReact:.09,botSpeed:1.26,
+  sight:112,hear:96,head:.5,think:.05,flank:.9,cover:.65,skill:1.8},
+ {botDmg:16,botAcc:.95,botReact:.07,botSpeed:1.32,
+  sight:120,hear:104,head:.56,think:.04,flank:.95,cover:.7,skill:2.05},
+ {botDmg:20,botAcc:.95,botReact:.05,botSpeed:1.4,
+  sight:130,hear:114,head:.64,think:.03,flank:1,cover:.75,skill:2.4},
+ {botDmg:25,botAcc:.95,botReact:.035,botSpeed:1.48,
+  sight:142,hear:126,head:.72,think:.025,flank:1,cover:.8,skill:2.8},
+ {botDmg:32,botAcc:.95,botReact:.02,botSpeed:1.58,
+  sight:160,hear:145,head:.82,think:.015,flank:1,cover:.85,skill:3.4}
 ];
 function leagueIndexOf(pts){
  var idx=0;
@@ -7193,7 +7193,7 @@ function angDiff(a,b){
  return d;
 }
 function botIdealDist(b){
- var base=b.weaponIdx===4?7:b.weaponIdx===3?30:b.weaponIdx===1?13:18;
+ var base=b.weaponIdx===4?6:b.weaponIdx===3?34:b.weaponIdx===1?11:15;
  if(b.role==="rusher")base-=2;
  if(b.role==="sniper")base+=4;
  return base;
@@ -7201,7 +7201,7 @@ function botIdealDist(b){
 function botResetAI(b){
  var prim=b.primaryWeapon!==undefined?b.primaryWeapon:b.weaponIdx;
  b.primaryWeapon=prim;b.weaponIdx=prim;
- b.arsenal=prim===0?[0,1]:prim===1?[1,4]:prim===4?[4,0]:[3,1];
+ b.arsenal=[0,1,3,4];b.ammo={0:30,1:12,3:5,4:6};b.reloadT=0;
  b.role=prim===3?"sniper":prim===4?"rusher":prim===1?"flanker":"assault";
  b.aiState="patrol";b.stateT=0;b.aiT=rand(0,.3);b.percT=rand(0,.12);
  b.enemy=null;b.enemyKind=null;b.enemyDist=1e9;b.enemySeenT=-99;
@@ -7323,10 +7323,10 @@ function botPerceive(b){
   if(kind==="remote"&&!ent.inMatch)return;
   var d=Math.hypot(ent.pos.x-b.pos.x,ent.pos.z-b.pos.z);
   if(d>sight)return;
-  if(d>9){ /* de costas só percebe de bem perto */
+  if(d>15){ /* EXTREMO: só não percebe bem de costas e longe */
    var fx=Math.sin(b.yaw),fz=Math.cos(b.yaw);
    var dot=((ent.pos.x-b.pos.x)*fx+(ent.pos.z-b.pos.z)*fz)/(d||1);
-   if(dot<-.25&&!(b.roofTrip&&b.roofTrip.phase==="roof"))return;
+   if(dot<-.72&&d>15&&!(b.roofTrip&&b.roofTrip.phase==="roof"))return;
   }
   if(!hasLOS(eye,new THREE.Vector3(ent.pos.x,1.45+(ent.y||0),ent.pos.z)))
    return;
@@ -7351,7 +7351,7 @@ function botPerceive(b){
   b.enemySeenT=now;
   b.mem={x:best.pos.x,z:best.pos.z,y:best.y||0};b.memT=now;
   if(isNew){ /* tempo de reação antes do primeiro tiro */
-   b.reactT=diff.botReact*rand(.65,1.15)*(bestDist>38?1.35:1);
+   b.reactT=diff.botReact*rand(.5,1);
    b.burstLeft=0;b.shootT=0;b.aiT=Math.min(b.aiT||0,.04);
   }
  }
@@ -7418,7 +7418,7 @@ function botGrenadeDanger(b){
 function botUseUtility(b,vis,ex,ez,dist){
  var diff=botDiff(),now=G.elapsed;
  if(shielded(b))return;
- if(b.grenades>0&&b.grenT<=0&&dist>10&&dist<31&&b.aiState!=="retreat"){
+ if(b.grenades>0&&b.grenT<=0&&dist>7&&dist<44){
   var use=false,gx=ex,gz=ez;
   if(vis){
    var grouped=0;
@@ -7427,28 +7427,27 @@ function botUseUtility(b,vis,ex,ez,dist){
        Math.hypot(ent.pos.x-ex,ent.pos.z-ez)<6.5)grouped++;}
    conta(G.player);remoteList().forEach(conta);bots.forEach(conta);
    if(grouped>0||(b.enemy.y||0)>2.2||
-      (dist>17&&Math.random()<.25+diff.skill*.55))use=true;
+      (dist>13&&Math.random()<.75))use=true;
    if(b.enemyVel){
     var ft=clamp(dist/13,.7,1.5);
     gx+=b.enemyVel.x*ft*.65;gz+=b.enemyVel.z*ft*.65;
    }
-  }else if(now-b.memT<3.4&&Math.random()<diff.skill){
+  }else if(now-b.memT<5){
    use=true; /* escondido atrás da cobertura: granada por cima */
   }
   if(use){
-   b.grenades--;b.grenT=rand(8,14);
-   var spread=Math.max(.35,2.9-diff.skill*1.7);
+   b.grenades--;b.grenT=rand(3.2,5.5);
+   var spread=Math.max(.15,1.6-diff.skill*.7);
    botThrow(b,"gren",gx+rand(-spread,spread),gz+rand(-spread,spread));
-  }else b.grenT=rand(1.6,3.2);
+  }else b.grenT=rand(.5,1.1);
  }
- if(b.smokes>0&&b.smokeT<=0&&vis&&dist>8&&dist<40&&diff.skill>.4&&
-    b.aiState!=="retreat"){
+ if(b.smokes>0&&b.smokeT<=0&&vis&&dist>7&&dist<48){
   var dangerEye=(b.enemy.y||0)>2.4||b.enemy.weaponIdx===3||
    (b.enemy===G.player&&G.weapon===3)||b.hp<48;
   if((dangerEye&&(dist>19||b.hp<48))&&Math.random()<diff.skill*.8){
-   b.smokes--;b.smokeT=rand(9,15);
+   b.smokes--;b.smokeT=rand(5,8);
    botThrow(b,"smoke",(b.pos.x+ex)/2,(b.pos.z+ez)/2);
-  }else b.smokeT=rand(2,4);
+  }else b.smokeT=rand(.8,1.8);
  }
 }
 /* a decisão: roda algumas vezes por segundo, conforme a dificuldade */
@@ -7462,7 +7461,7 @@ function botThink(b){
  var ex=vis?b.enemy.pos.x:(memFresh?b.mem.x:0);
  var ez=vis?b.enemy.pos.z:(memFresh?b.mem.z:0);
  var dist=(vis||memFresh)?Math.hypot(ex-b.pos.x,ez-b.pos.z):1e9;
- var fleeHp=18+Math.round(diff.skill*16);
+ var fleeHp=8+Math.round(diff.skill*4);
  b.moveMul=1;
  /* granada caindo perto: sai da área da explosão */
  var danger=botGrenadeDanger(b);
@@ -7487,7 +7486,7 @@ function botThink(b){
   return;
  }
  /* vida baixa: recua pra cobertura, solta smoke e tenta o telhado */
- if((b.hp<=fleeHp&&dist<28)||(b.hp<=14&&dist<44)){
+ if(b.hp<=fleeHp&&dist<30){
   if(b.aiState!=="retreat"||!b.goal||now-b.stateT>4){
    b.aiState="retreat";b.stateT=now;
    var cp=botCoverPoint(b,ex,ez,20);
@@ -7532,8 +7531,8 @@ function botThink(b){
    b.flankT=rand(3,6);
   }
   /* machucado ou tomando tiro: cobertura e peek */
-  if((b.hp<62||(now-b.lastHurtT<2.5&&b.hp<86))&&
-     Math.random()<diff.cover+.35){
+  if((b.hp<34||(now-b.lastHurtT<1.2&&b.hp<52))&&
+     Math.random()<diff.cover*.45){
    var cp2=botCoverPoint(b,ex,ez,16);
    if(cp2){botSetCover(b,cp2,ex,ez);return;}
   }
@@ -7598,12 +7597,13 @@ function botThink(b){
  b.moveMul=1.02;
 }
 function botDesiredWeapon(b,dist){
- function has(w){return b.arsenal.indexOf(w)>=0;}
- if(dist<7.5&&has(4))return 4;
- if(dist<10&&has(1)&&b.role==="sniper")return 1;
- if(dist>36&&has(3))return 3;
- if(has(0))return 0;
- return b.weaponIdx;
+ /* EXTREMO: seleciona a arma certa pela distância, sempre:
+    escopeta colado, fuzil médio, sniper longe; pistola só
+    enquanto a principal recarrega. */
+ if(b.reloadT>0)return b.weaponIdx===1?0:1;
+ if(dist<=11)return 4;
+ if(dist>37)return 3;
+ return 0;
 }
 function botShootAt(b,victimKind,victimEnt){
  if(shielded(b)||shielded(victimEnt))return;
@@ -7711,13 +7711,14 @@ function updateBot(b,dt){
  b.smokeT=Math.max(0,(b.smokeT||0)-dt);
  b.reactT=Math.max(0,b.reactT-dt);
  b.swapT=Math.max(0,b.swapT-dt);
+ b.reloadT=Math.max(0,(b.reloadT||0)-dt);
  b.swapCd=Math.max(0,b.swapCd-dt);
  b.meleeT=Math.max(0,b.meleeT-dt);
  b.swingT=Math.max(0,b.swingT-dt);
  b.flankT=Math.max(0,b.flankT-dt);
  b.dashT=Math.max(0,b.dashT-dt);
  b.percT-=dt;
- if(b.percT<=0){b.percT=.12;botPerceive(b);}
+ if(b.percT<=0){b.percT=.05;botPerceive(b);}
  b.aiT-=dt;
  if(b.aiT<=0){b.aiT=diff.think*rand(.8,1.25);botThink(b);}
  var vis=b.enemy&&b.enemy.alive&&now-b.enemySeenT<.4&&
@@ -7729,7 +7730,7 @@ function updateBot(b,dt){
  if(vis&&b.swapCd<=0&&!b.climb){
   var dw=botDesiredWeapon(b,enemyDist);
   if(dw!==b.weaponIdx){
-   b.weaponIdx=dw;b.swapT=.45;b.swapCd=2.4;b.burstLeft=0;
+   b.weaponIdx=dw;b.swapT=.16;b.swapCd=.7;b.burstLeft=0;
    var ss=soundAt(b.pos.x,b.pos.z);
    if(ss.dist<18)tone(700,420,.07,"square",.05*ss.vol,ss.pan);
   }
@@ -7742,11 +7743,11 @@ function updateBot(b,dt){
    wallBetween(entEye(b.enemy),entChest(b),.2)||
    (b.mem&&wallBetween(new THREE.Vector3(b.mem.x,1.62,b.mem.z),
      entChest(b),.2));}
- if(!vis&&b.injection>0&&b.hp<72&&!shielded(b)&&b._hidden&&
+ if(!vis&&b.injection>0&&b.hp<88&&!shielded(b)&&b._hidden&&
     (now-b.memT>1.2||b.aiState==="cover"||b.aiState==="retreat")){
   b.healT=(b.healT||0)+dt;
-  if(b.healT>1.1){
-   b.injection--;b.healT=0;b.hp=Math.min(78,b.hp+48);
+  if(b.healT>.55){
+   b.injection--;b.healT=0;b.hp=Math.min(100,b.hp+70);
    burst(b.pos.x,1.2+b.y,b.pos.z,22,0x51e07a,2,3,.7);
    var sHeal=soundAt(b.pos.x,b.pos.z);
    if(sHeal.dist<22)tone(520,880,.2,"sine",.1*sHeal.vol,sHeal.pan);
@@ -7756,11 +7757,11 @@ function updateBot(b,dt){
  if(vis&&enemyDist<2.6&&b.meleeT<=0&&!shielded(b)&&b.swapT<=0&&
     (b.role==="rusher"||diff.skill>.4)&&
     !wallBetween(botEye(b),entChest(b.enemy),.1)){
-  b.meleeT=1.15;b.swingT=.34;
+  b.meleeT=.55;b.swingT=.34;
   shotSound(2,b.pos.x,b.pos.z);
   burst(b.enemy.pos.x,1.5+(b.enemy.y||0),b.enemy.pos.z,14,
    0xffd60a,3,2,.45);
-  var mdmg=Math.round(18+diff.skill*14);
+  var mdmg=Math.round(30+diff.skill*18);
   if(b.enemyKind==="player")damagePlayer(mdmg,b);
   else if(b.enemyKind==="remote")
    damageRemote(b.enemy,mdmg,b,false,"🏏");
@@ -7791,7 +7792,7 @@ function updateBot(b,dt){
    b.peekT-=dt;
    if(b.peekT<=0){
     b.peekOn=!b.peekOn;
-    b.peekT=b.peekOn?rand(.7,1.4):rand(.6,1.2)/(.6+diff.skill);
+    b.peekT=b.peekOn?rand(1.6,2.6):rand(.18,.4);
    }
    moveTarget=(b.peekOn&&b.peekPt)?b.peekPt:null;
   }else{
@@ -7895,7 +7896,7 @@ function updateBot(b,dt){
   desiredYaw=Math.atan2(moveTarget.x-b.pos.x,
    moveTarget.z-b.pos.z);
  if(desiredYaw!==null&&!b.climb){
-  var turn=(4.2+diff.skill*3.2)*dt;
+  var turn=(9+diff.skill*5)*dt;
   b.yaw+=clamp(angDiff(desiredYaw,b.yaw),-turn,turn);
  }
  if(moveTarget&&!b.climb){
@@ -7911,27 +7912,30 @@ function updateBot(b,dt){
  /* atirar em rajadas, depois do tempo de reação */
  b.shootT-=dt;
  if(vis&&b.reactT<=0&&b.swapT<=0&&!shielded(b)&&b.shootT<=0&&
-    (b.aiState!=="retreat"||enemyDist<9)&&
     !(b.aiState==="cover"&&!b.peekOn)&&
     Math.abs(angDiff(Math.atan2(b.enemy.pos.x-b.pos.x,
      b.enemy.pos.z-b.pos.z),b.yaw))<.55){
-  if(b.burstLeft<=0){
-   b.burstLeft=b.weaponIdx===3||b.weaponIdx===4?1:
-    b.weaponIdx===1?2+Math.floor(Math.random()*2):
-    3+Math.floor(Math.random()*(2+diff.skill*2));
-  }
+  if(b.burstLeft<=0)b.burstLeft=999; /* sem parar enquanto vê */
   if(enemyDist>WEAPONS[b.weaponIdx||0].range){
-   b.burstLeft=0;b.shootT=.25; /* fora de alcance: aproxima, não gasta tiro */
+   b.shootT=.06; /* fora de alcance: aproxima atirando assim que entra */
   }else if(!hasLOS(botEye(b),new THREE.Vector3(b.enemy.pos.x,
       1.35+(b.enemy.y||0),b.enemy.pos.z))){
-   b.burstLeft=0;b.shootT=.3; /* parede no meio: não gasta tiro */
+   b.shootT=.06; /* parede no meio: física mantida, tenta já já */
   }else{
    b.burstLeft--;
    botShootAt(b,b.enemyKind,b.enemy);
-   b.shootT=b.burstLeft>0?
-    (b.weaponIdx===3?1.6:b.weaponIdx===4?.95:
-     b.weaponIdx===1?.32:.16):
-    diff.botReact*rand(.9,1.6)/(.7+diff.skill*.5);
+   /* cadência EXTREMA e contínua, sem pausa entre rajadas;
+      só recarrega quando o pente acaba (trocando pra pistola) */
+   if(b.ammo&&b.ammo[b.weaponIdx]!==undefined){
+    b.ammo[b.weaponIdx]--;
+    if(b.ammo[b.weaponIdx]<=0){
+     b.ammo[b.weaponIdx]=WEAPONS[b.weaponIdx].mag;
+     b.reloadT=b.weaponIdx===3?1.1:b.weaponIdx===4?.9:.75;
+     b.swapCd=0;
+    }
+   }
+   b.shootT=b.weaponIdx===3?.72:b.weaponIdx===4?.5:
+    b.weaponIdx===1?.16:.085;
   }
  }
  /* pulo pra desviar quando toma tiro ou no meio do strafe */
@@ -8034,7 +8038,7 @@ function respawnBot(b){
  b.targetPos.copy(b.pos);b.targetYaw=b.yaw;
  b.climb=null;b.climbVis=false;b.roofTrip=null;b.grounded=true;
  b.hp=100;b.armor=ARMOR_MAX;b.alive=true;b.y=0;b.vy=0;b.shootT=rand(.8,1.6);
- b.grenades=3;b.smokes=1;b.injection=1;b.grenT=rand(3,7);b.fleeT=0;
+ b.grenades=3;b.smokes=1;b.injection=1;b.grenT=rand(.4,1.6);b.fleeT=0;
  b.mesh.group.visible=true;giveShield(b);botResetAI(b);botPickTarget(b);
  burst(b.pos.x,1.2,b.pos.z,16,isQuad()&&b.team>=0?TEAMS[b.team].color:b.color,2.6,2.6,.6);
 }
@@ -8119,7 +8123,7 @@ function resetMatch(){
   b.kills=0;b.deaths=0;b.dmg=0;b.hp=100;b.armor=ARMOR_MAX;b.alive=true;b.y=0;b.vy=0;
   b.climb=null;b.climbVis=false;b.roofTrip=null;b.grounded=true;
   b.respawnT=0;b.tag.style.display="none";b.mesh.group.rotation.x=0;
-  b.grenades=3;b.smokes=1;b.injection=1;b.grenT=rand(3,7);b.fleeT=0;
+  b.grenades=3;b.smokes=1;b.injection=1;b.grenT=rand(.4,1.6);b.fleeT=0;
   botResetAI(b);giveShield(b); /* domo no início da partida */
  });
  if(isQuad()&&!isGuest()){
@@ -8319,7 +8323,7 @@ function startNextRound(){
   b.targetPos.copy(b.pos);b.targetYaw=b.yaw;b.y=0;b.vy=0;
   b.climb=null;b.climbVis=false;b.roofTrip=null;b.grounded=true;
   b.hp=100;b.armor=ARMOR_MAX;b.alive=true;b.respawnT=0;b.shootT=rand(.8,1.6);
-  b.grenades=3;b.smokes=1;b.injection=1;b.grenT=rand(3,7);b.fleeT=0;
+  b.grenades=3;b.smokes=1;b.injection=1;b.grenT=rand(.4,1.6);b.fleeT=0;
   b.mesh.group.rotation.x=0;b.mesh.group.visible=true;giveShield(b);botResetAI(b);botPickTarget(b);
   burst(b.pos.x,1.2,b.pos.z,14,isQuad()&&b.team>=0?TEAMS[b.team].color:b.color,2.4,2.4,.5);
  });
