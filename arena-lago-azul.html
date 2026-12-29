@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.12";
-var ALA_BUILD=45;
+var ALA_VERSAO="1.22.13";
+var ALA_BUILD=46;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -2686,8 +2686,8 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.12";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||45;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.13";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||46;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 /* ============ SERVIDOR DEDICADO (obrigatório) ============
@@ -9029,7 +9029,11 @@ function autoRequestLegacyFriends(){
   a.friendRequestSent[f.id]=Date.now();
   serverApi("/api/amigos",{id:f.id,nick:f.nick,automatico:true},a.serverToken)
    .then(function(r){
-    if(r&&r.body){
+    if(!r||!r.body||r.body.erro){
+     /* servidor antigo/sem resposta: não marca como enviado,
+        tenta de novo na próxima abertura já com servidor novo */
+     delete a.friendRequestSent[f.id];
+    }else{
      if(r.body.estado==="recusado")
       a.friendsLegacy=(a.friendsLegacy||[]).filter(function(x){return x.id!==f.id;});
      else applyFriendsState(a,r.body);
