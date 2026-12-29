@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.19.0";
-var ALA_BUILD=30;
+var ALA_VERSAO="1.20.0";
+var ALA_BUILD=31;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -753,6 +753,23 @@ body.quadMode #stage #score{top:6px}
 .feedItem{background:rgba(10,20,32,.5);border-radius:7px;padding:2px 8px;font-size:13px;font-weight:900;font-style:italic;text-shadow:1px 1px 0 #000;white-space:nowrap;animation:feedIn .18s ease-out}
 .feedItem .gun{color:#cfd8dc;font-style:normal;font-weight:700;margin:0 4px}
 @keyframes feedIn{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+/* ping até o servidor dedicado (1.20.0): pastilha pequena num
+   cantinho livre desde a abertura do jogo, sem cobrir botão, placar
+   nem o JOGAR. Paisagem de verdade: borda direita, no vão entre o
+   botão de mirar e o de pular. Celular em pé (jogo girado): borda
+   esquerda, abaixo do ranking/voz e acima do joystick — no menu
+   ela anda pra direita dos botões laterais, porque ali a coluna de
+   botões ocupa a borda. Nas telas de painel largo (modo, fim de
+   jogo e personalizar) vai pro canto superior esquerdo, livre lá. */
+#pingBox{position:absolute;z-index:30;right:calc(8px*var(--ui,1));top:calc(232px*var(--ui,1));display:flex;align-items:center;gap:calc(5px*var(--ui,1));background:rgba(10,20,32,.45);border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:calc(3px*var(--ui,1)) calc(9px*var(--ui,1));font-size:calc(12.5px*var(--ui,1));font-weight:900;font-style:italic;line-height:1.25;color:#fff;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
+#stage.rot #pingBox{right:auto;left:calc(12px*var(--ui,1));top:calc(196px*var(--ui,1));margin-right:0}
+#stage.rot:has(#menuScreen:not(.hidden)) #pingBox{left:calc(210px*var(--ui,1))}
+#pingDot{flex:none;width:calc(9px*var(--ui,1));height:calc(9px*var(--ui,1));border-radius:50%;background:#8a97a5;border:1.5px solid rgba(255,255,255,.85)}
+#pingBox.bom #pingDot{background:#2ee66b;box-shadow:0 0 8px rgba(46,230,107,.9)}
+#pingBox.medio #pingDot{background:#ffd60a;box-shadow:0 0 8px rgba(255,214,10,.9)}
+#pingBox.alto #pingDot{background:#ff5964;box-shadow:0 0 8px rgba(255,89,100,.9)}
+#pingBox.off{color:rgba(255,255,255,.75)}
+#stage:has(#modeScreen:not(.hidden),#endScreen:not(.hidden),#customScreen:not(.hidden)) #pingBox{right:auto;left:calc(12px*var(--ui,1));top:calc(8px*var(--ui,1));margin-right:0}
 /* munição: círculo pequeno igual às capturas */
 #ammo{right:64px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);background:rgba(15,30,48,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.6)}
 #ammo .nums{font-size:14px;font-weight:900;font-style:italic;line-height:1.05}
@@ -839,16 +856,19 @@ body.quadMode #stage #score{top:6px}
 #btnFire svg{width:40px;height:40px}
 #btnFire.held{background:radial-gradient(circle at 50% 38%,rgba(255,170,120,.9),rgba(230,30,45,.85) 72%)}
 #btnPause{left:12px;top:58px;width:34px;height:34px;font-size:12px;opacity:.65}
-/* chat de voz em party: microfone embaixo da pausa (esquerda, longe
-   dos botões de tiro) + quem está falando logo abaixo dele */
-#btnVoice{left:12px;top:100px;width:48px;height:48px;font-size:22px;opacity:.75}
-#btnVoice.on{opacity:1;border-color:#2ee66b;box-shadow:0 0 12px rgba(46,230,107,.75)}
-#btnVoice.muted{opacity:.55;border-color:#ff8fa3}
+/* chat de voz em party: botão de mutar/abrir o microfone embaixo da
+   pausa (esquerda, longe dos botões de tiro) + quem está falando logo
+   abaixo dele. Só o alto-falante, sem texto: 🔊 aberto (verde) /
+   🔇 mutado (vermelho); fora da voz também mostra 🔇 apagado. */
+#btnVoice{left:12px;top:100px;width:48px;height:48px;font-size:23px;opacity:.7}
+#btnVoice.on{opacity:1;border-color:#2ee66b;background:rgba(46,230,107,.28);box-shadow:0 0 12px rgba(46,230,107,.75)}
+#btnVoice.muted{opacity:1;border-color:#ff5964;background:rgba(230,57,70,.38);box-shadow:0 0 10px rgba(255,89,100,.65)}
 #btnVoice.talking{box-shadow:0 0 18px rgba(46,230,107,1)}
 #voiceTalk{left:12px;top:154px;display:none;background:rgba(8,40,24,.78);border:2px solid #2ee66b;border-radius:10px;padding:3px 10px;font-size:13px;font-weight:900;color:#d8ffe6;max-width:46vw}
 #voiceTalk.on{display:block}
-#btnVoiceLobby.voiceOn{border-color:#2ee66b;color:#7bf1a8}
-#btnVoiceLobby.voiceMuted{border-color:#ff8fa3;color:#ffb3c1}
+#btnVoiceLobby{font-size:23px;line-height:1;padding:9px 16px;min-width:60px}
+#btnVoiceLobby.voiceOn{border-color:#2ee66b;color:#7bf1a8;background:rgba(46,230,107,.22)}
+#btnVoiceLobby.voiceMuted{border-color:#ff5964;color:#ffb3c1;background:rgba(230,57,70,.30)}
 /* barra de armas: 5 slots menores, colada embaixo no centro */
 #weaponBar{left:50%;bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);display:flex;gap:4px;z-index:8;pointer-events:auto}
 .slot{width:54px;height:52px;border:1.5px solid rgba(255,255,255,.35);border-radius:8px;background:linear-gradient(180deg,rgba(70,140,220,.5),rgba(25,70,140,.6));color:#fff;font-family:inherit;font-weight:900;cursor:pointer;padding:2px 1px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:0}
@@ -2132,6 +2152,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
  </div>
  <div class="hud" id="rankBox"><div class="rkTitle">🏆 TOP 3 · KILLS</div><div id="rankRows"></div></div>
  <div class="hud" id="feed"></div>
+ <div id="pingBox" class="rightSide off" title="Ping até o servidor"><span id="pingDot"></span><span id="pingVal">— ms</span></div>
  <div class="hud" id="rangeWarn"><div class="t"><span class="x">✕</span>FORA DE ALCANCE</div><div class="m" id="rangeMeters">2M</div></div>
  <div class="hud rightSide" id="ammo"><div class="nums"><span id="ammoNow">30</span><small> / <span id="ammoRes">∞</span></small></div><div id="reloadHint">RECARREGANDO</div></div>
  <div class="hud" id="weaponToast"></div>
@@ -2151,7 +2172,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
  <button class="ctl btn rightSide" id="btnFire" aria-label="Atirar: segure para atirar"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.5"><circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="3.5" fill="#fff" stroke="none"/><path d="M24 3v10M24 35v10M3 24h10M35 24h10" stroke-linecap="round"/></svg><span>ATIRAR</span></button>
  <button class="ctl btn rightSide" id="btnInject" aria-label="Injeção: recupera toda a vida (1 por partida)"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M30 6l12 12M26 10l12 12M32 16L16 32l-6 10 10-6L36 20" /><path d="M12 28l8 8" stroke="#51e07a"/></svg><span class="cnt" id="injectCnt">1</span></button>
  <button class="ctl btn" id="btnPause" aria-label="Pausar">❚❚</button>
- <button class="ctl btn" id="btnVoice" aria-label="Chat de voz: ligar ou desligar o microfone" style="display:none">🎙️</button>
+ <button class="ctl btn" id="btnVoice" aria-label="Chat de voz: entrar e abrir o microfone" title="Microfone" style="display:none">🔇</button>
  <div class="hud" id="voiceTalk"></div>
  <div class="ctl" id="weaponBar">
   <button class="slot" data-weapon="0" aria-label="FUZIL"><svg viewBox="0 0 56 30" fill="#22303c"><path d="M2 12h26l4-4h8l2 4h12v4H38l-2 8h-6l1-8H18l-3 7h-5l2-7H6l-4 5z"/><rect x="24" y="3" width="10" height="5" rx="2"/></svg><span class="nm">FUZIL</span><span class="pw">380 <small>54m</small></span></button>
@@ -2328,7 +2349,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
     <button class="backBtn" id="btnLeaveLobby">← SAIR</button>
     <button class="backBtn" id="btnCopyCode">COPIAR CÓDIGO</button>
     <button class="backBtn" id="btnLobbyFriends">👥 CONVIDAR AMIGOS</button>
-    <button class="backBtn" id="btnVoiceLobby">🎙️ VOZ: DESLIGADA</button>
+    <button class="backBtn" id="btnVoiceLobby" aria-label="Chat de voz: entrar e abrir o microfone" title="Microfone">🔇</button>
     <button id="btnMissions">🏆 MISSÕES · 0</button>
     <button class="backBtn" id="btnInventory">🎒 INVENTÁRIO</button>
     <button class="bigBtn" id="btnReady" style="display:none">✅ ESTOU PRONTO</button>
@@ -2496,8 +2517,8 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.19.0";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||30;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.20.0";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||31;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 /* ============ SERVIDOR DEDICADO (ligado, 1.19.0) ============
@@ -2571,12 +2592,97 @@ function updateServerUI(){
    "público, conta e ranking neste aparelho). Quando o servidor dedicado "+
    "existir, cole o endereço aqui (wss://...) e toque SALVAR.");
 }
+/* Registro da conta no servidor dedicado (1.20.0): ao abrir o jogo
+   com a sessão restaurada, ao entrar/cadastrar e sempre que o nick
+   (ou o servidor) mudar, manda SÓ nick + ID pra rota /api/account —
+   senha e hash nunca saem do aparelho. Sem conta ou sem servidor,
+   não manda nada; se falhar, tenta de novo sozinho algumas vezes. */
+var contaRegistradaChave="",contaRegistroEmVoo=false;
+var contaRegistroTimer=null,contaRegistroTentativas=0;
+function registrarContaNoServidor(forcar){
+ var acc=(typeof myAccount==="function")?myAccount():null;
+ if(!acc||!acc.nick||!acc.id){
+  contaRegistradaChave="";contaRegistroTentativas=0;return;
+ }
+ if(!serverConfigured())return;
+ var chave=serverUrl()+"|"+acc.nick+"|"+acc.id;
+ if(forcar){
+  contaRegistroTentativas=0;
+  if(contaRegistradaChave===chave)contaRegistradaChave="";
+ }
+ if(contaRegistradaChave===chave||contaRegistroEmVoo)return;
+ if(contaRegistroTentativas>=8)return;
+ contaRegistroEmVoo=true;contaRegistroTentativas++;
+ serverSync("/api/account",{nick:acc.nick,id:acc.id}).then(function(r){
+  contaRegistroEmVoo=false;
+  if(r&&r.ok!==false){
+   contaRegistradaChave=chave;contaRegistroTentativas=0;
+   registrarContaNoServidor(); /* nick trocou no meio do envio? manda o novo */
+   return;
+  }
+  if(contaRegistroTimer)clearTimeout(contaRegistroTimer);
+  contaRegistroTimer=setTimeout(function(){registrarContaNoServidor();},15000);
+ });
+}
 window.addEventListener("error",function(e){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Erro: "+(e.message||e.type);}});
 var $=function(id){return document.getElementById(id);};
 var clamp=function(v,a,b){return v<a?a:(v>b?b:v);};
 var rand=function(a,b){return a+Math.random()*(b-a);};
 var isTouch=("ontouchstart" in window)||(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
 if(isTouch)document.body.classList.add("touch");
+/* ============ PING ATÉ O SERVIDOR (1.20.0) ============
+   Pastilha no cantinho direito desde a abertura do jogo, mostrando
+   o ping de verdade deste aparelho até o servidor dedicado: a cada
+   2s mede a ida e volta de um GET /status (a 1ª medição só aquece
+   a conexão, pra não contar o aperto de mão inicial). Verde até
+   80ms, amarelo até 150ms, vermelho acima; sem resposta, "— ms".
+   Não mede com a aba escondida e nunca trava o jogo. */
+var pingEmVoo=false,pingSuave=null,pingFalhas=0,pingAquecido=false;
+function pingMostra(ms){
+ var box=$("pingBox"),val=$("pingVal");
+ if(!box||!val)return;
+ if(ms==null){box.className="rightSide off";val.textContent="— ms";return;}
+ box.className="rightSide "+(ms<=80?"bom":ms<=150?"medio":"alto");
+ val.textContent=Math.round(ms)+" ms";
+}
+function medirPing(){
+ if(pingEmVoo||document.hidden)return;
+ if(!serverConfigured()||typeof fetch!=="function"){pingMostra(null);return;}
+ /* página HTTPS não pode chamar o servidor HTTP (o navegador bloqueia):
+    mostra "— ms" sem tentar; no APK e no jogo do próprio servidor mede */
+ if(location.protocol==="https:"&&/^http:/i.test(serverHttpBase())){
+  pingMostra(null);return;
+ }
+ pingEmVoo=true;
+ var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort();},3000):null;
+ var agora=function(){
+  return (window.performance&&performance.now)?performance.now():Date.now();
+ };
+ var t0=agora();
+ fetch(serverHttpBase()+"/status?ping="+Date.now(),
+  {method:"GET",cache:"no-store",credentials:"omit",
+   signal:ctrl?ctrl.signal:undefined})
+ .then(function(r){return r.text().catch(function(){return "";});})
+ .then(function(){
+  if(timer)clearTimeout(timer);
+  pingEmVoo=false;pingFalhas=0;
+  var rtt=Math.max(1,agora()-t0);
+  if(!pingAquecido){pingAquecido=true;medirPing();return;}
+  pingSuave=(pingSuave==null)?rtt:(pingSuave*.55+rtt*.45);
+  pingMostra(pingSuave);
+ })
+ .catch(function(){
+  if(timer)clearTimeout(timer);
+  pingEmVoo=false;pingFalhas++;pingAquecido=false;
+  if(pingFalhas>=2||pingSuave==null)pingMostra(null);
+ });
+}
+medirPing();
+setInterval(medirPing,2000);
+document.addEventListener("visibilitychange",function(){
+ if(!document.hidden)medirPing();
+});
 $("howto").innerHTML=isTouch
  ?"<b>Joystick esquerdo</b> anda · <b>arraste o dedo no meio da tela</b> pra mirar (botões ficam pequenos no canto direito)<br>O tiro é <b>manual</b>: segure o botão grande <b>ATIRAR</b>, ao lado do botão de mirar, pra atirar — a <b>ASSISTÊNCIA DE MIRA boa</b> já vem ligada e gruda a mira no inimigo perto, acompanhando ele. Prefere o antigo? Ligue o <b>TIRO AUTOMÁTICO</b> na pausa e ele atira sozinho ao mirar (assistência ajustável na pausa também)<br>🎧 <b>Use fone</b>: passos e tiros têm direção e distância, e cada arma tem um som!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br>Barra de baixo troca de arma · <b>3 granadas</b> · <b>1 smoke</b> · <b>seringa</b> no canto enche a vida (1 por partida).<br>Ao renascer (sempre em <b>lugar aleatório</b>, longe de inimigo) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>Bastão</b> bate forte de perto · <b>☠</b> cheio = <b>fúria</b>: aura de ki vermelho, tela vermelha com os inimigos destacados em vermelho, dano dobrado e <b>+50% de velocidade</b> por 6s.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim."
  :"<b>WASD</b> anda · <b>mouse</b> mira (clique na tela pra travar)<br>O tiro é <b>manual</b>: segure o botão grande <b>ATIRAR</b>, ao lado do botão de mirar, pra atirar — a <b>ASSISTÊNCIA DE MIRA boa</b> já vem ligada e gruda a mira no inimigo perto, acompanhando ele. Prefere o antigo? Ligue o <b>TIRO AUTOMÁTICO</b> na pausa e ele atira sozinho ao mirar (assistência ajustável na pausa também)<br>🎧 <b>Use fone</b>: passos e tiros têm direção e distância, e cada arma tem um som!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br><b>1–5</b> armas · <b>botão direito</b> mira · <b>Espaço</b> pula · <b>Shift</b> corre<br><b>G</b> granada (3) · <b>H</b> smoke (1) · <b>F</b> injeção vida toda (1) · <b>Esc</b> pausa<br>Ao renascer (sempre em <b>lugar aleatório</b>, longe de inimigo) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim.";
@@ -8151,6 +8257,8 @@ function updateProfileUI(){
   bar.classList.remove("on");
   NET.myName="";G.player.name="VOCÊ";
  }
+ /* abrir o jogo, logar ou trocar de nick: mantém nick+ID no servidor */
+ registrarContaNoServidor();
 }
 function setAuthMode(mode){
  authMode=mode;
@@ -8183,7 +8291,7 @@ function authSubmit(){
   }
  }
  currentNick=nick;saveSession();updateProfileUI();startPresence();
- serverSync("/api/account",{nick:nick,id:accounts[nick].id});
+ registrarContaNoServidor(true); /* entrou/cadastrou: registra nick+ID */
  /* conta sem visual ainda adota o que foi personalizado sem conta */
  if(!accounts[nick].look){
   var guestWire=null;
@@ -10248,14 +10356,21 @@ function voiceSync(){
  voiceUI();
 }
 function voiceUI(){
+ /* só o alto-falante, sem texto comprido: 🔊 microfone aberto,
+    🔇 mutado (ou ainda fora da voz — tocar entra já aberto) */
  var on=VOICE.joined,mic=VOICE.mic;
+ var icone=(on&&mic)?"🔊":"🔇";
+ var rotulo=!on?"Chat de voz: entrar e abrir o microfone":
+  (mic?"Microfone aberto: toque para mutar":
+       "Microfone mutado: toque para abrir");
  var btn=$("btnVoice");
- if(btn){btn.textContent=!on?"🎙️":(mic?"🎙️":"🔇");
+ if(btn){btn.textContent=icone;
+  btn.setAttribute("aria-label",rotulo);btn.title=rotulo;
   btn.classList.toggle("on",on&&mic);
   btn.classList.toggle("muted",on&&!mic);}
  var lb=$("btnVoiceLobby");
- if(lb){lb.textContent=!on?"🎙️ VOZ: DESLIGADA":
-   (mic?"🎙️ VOZ: LIGADA":"🔇 VOZ: MICROFONE MUDO");
+ if(lb){lb.textContent=icone;
+  lb.setAttribute("aria-label",rotulo);lb.title=rotulo;
   lb.classList.toggle("voiceOn",on&&mic);
   lb.classList.toggle("voiceMuted",on&&!mic);}
 }
@@ -10267,7 +10382,7 @@ function voiceToggle(){
   if(VOICE.stream)VOICE.stream.getAudioTracks().forEach(function(t){
    t.enabled=VOICE.mic;});
   voiceBroadcastState();voiceUI();SFX.ui();
-  weaponToast(VOICE.mic?"🎙️ Microfone ligado!":"🔇 Microfone desligado — você continua ouvindo.");
+  weaponToast(VOICE.mic?"🔊 Microfone aberto!":"🔇 Microfone mutado — você continua ouvindo.");
   return;
  }
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||
@@ -10283,11 +10398,11 @@ function voiceToggle(){
   VOICE.localAnalyser=voiceAnalyser(stream);
   voiceBroadcastState();voiceSync();SFX.ui();
   weaponToast(NET.started?
-   "🎙️ Voz ligada! Na partida, só seu time ouve você.":
-   "🎙️ Voz ligada! No lobby, todo mundo da sala se ouve.");
+   "🔊 Voz ligada! Na partida, só seu time ouve você.":
+   "🔊 Voz ligada! No lobby, todo mundo da sala se ouve.");
  }).catch(function(){
   weaponToast("🎙️ Microfone não liberado — sem voz, mas o jogo continua normal.");
-  setStatus("lobbyStatus","🎙️ Microfone não liberado. Toque no 🎙️ e permita o microfone pra conversar — o jogo continua normal sem voz.","err");
+  setStatus("lobbyStatus","🔇 Microfone não liberado. Toque no 🔇 e permita o microfone pra conversar — o jogo continua normal sem voz.","err");
  });
 }
 /* indicador de quem está falando (eu + amigos audíveis) */
@@ -10305,7 +10420,7 @@ setInterval(function(){
  var btn=$("btnVoice");
  if(btn)btn.classList.toggle("talking",names.indexOf("VOCÊ")>=0);
  if(names.length&&isOnline()){
-  talk.textContent="🎙️ "+names.join(" · ");
+  talk.textContent="🔊 "+names.join(" · ");
   talk.classList.add("on");
  }else talk.classList.remove("on");
 },350);
@@ -11696,6 +11811,7 @@ window.addEventListener("pagehide",function(){
  if(isHost())publishRoomPresence(false);
 });
 window.addEventListener("pageshow",function(){
+ registrarContaNoServidor(true); /* voltou pro jogo: confirma o registro */
  if(myAccount()){startPresence();publishMyPresence(true);
   if(isHost())publishRoomPresence(true);}
 });
@@ -11788,6 +11904,7 @@ $("btnServerSave").addEventListener("click",function(){
  serverDownSession=false;
  stopPresence(true);startPresence(); /* presença já vai pelo caminho novo */
  updateServerUI();SFX.ui();
+ registrarContaNoServidor(true); /* servidor novo: registra nick+ID nele */
  weaponToast(u?"🖥️ Servidor salvo! Vale pra próxima sala.":
   "🖥️ Voltou pro servidor padrão da AWS.");
 });
