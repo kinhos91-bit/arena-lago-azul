@@ -1,9 +1,9 @@
 {
-  "buildServidor": 4,
+  "buildServidor": 5,
   "jogoHtml": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
   "jogoVersao": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json",
-  "novidades": "Conta unica no servidor (nick+senha, ID, amigos, missoes, inventario, rank e visual) valendo no PC e no celular, com migracao da conta local sem perder progresso. Sala/lobby/fila guardados no servidor com troca de anfitriao sem derrubar ninguem. Convite guardado vale pelo relogio do servidor.",
+  "novidades": "Nunca trava esperando clique: vigia religa o servidor sozinho se cair/fechar e ao sair para atualizar. Confere atualizacao a cada 1 hora; sem atualizacao nao reinicia, com atualizacao reinicia sozinho ja na versao nova. Conta unica, sala/lobby/fila e convite pelo relogio do servidor (1.3.0).",
   "servidor": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/servidor.js",
-  "sha256Servidor": "98914822e4fef55ca7ecab163d4d76e91315ee40dbbb3c10b0ac6b6c68576d0f",
-  "versaoServidor": "1.3.0"
+  "sha256Servidor": "fea09179e0762caeabbbceabca3ca4d80ade97465ca528c1b5a4f2d339619e1e",
+  "versaoServidor": "1.4.0"
 }

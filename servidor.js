@@ -38,7 +38,14 @@
 //     retain), sincronização de conta local (/api/account),
 //     ranking/liga (/api/rank) e resgate de código com
 //     contagem global (/api/redeem, 1 por conta no mundo todo).
-//   - ATUALIZAÇÃO AUTOMÁTICA: ao ligar e a cada 30 minutos,
+//   - ATUALIZAÇÃO AUTOMÁTICA: ao ligar e a cada 1 hora.
+//     Sem atualização, NÃO reinicia: segue rodando direto.
+//     Só reinicia sozinho quando há atualização nova, para
+//     aplicar tudo automaticamente, sem esperar clique/tecla.
+//   - VIGIA (supervisor): um processo pai religa o servidor
+//     sozinho se ele cair, fechar ou sair para atualizar.
+//     Nenhuma janela fica esperando "pressione uma tecla".
+//     Conferência original: ao ligar e a cada 1 hora,
 //     confere o servidor-versao.json do repositório público
 //     kinhos91-bit/arena-lago-azul. Se houver servidor.js novo,
 //     baixa, valida a sintaxe, faz backup do antigo em
@@ -156,6 +163,82 @@ const __arenaExternoCarregado = (function lancador() {
 })();
 if (__arenaExternoCarregado) return; // externo no ar: embutido não roda
 
+// ============================================================
+//  Vigia (supervisor): nunca fica travado esperando clique
+// ------------------------------------------------------------
+//  O primeiro processo vira vigia e roda o servidor num filho.
+//  - Filho caiu/fechou/erro: o vigia religa sozinho (com uma
+//    espera curta que cresce se cair toda hora, para não
+//    girar em loop apertado).
+//  - Atualização nova: o filho sai com código 42 e o vigia
+//    religa na hora, já com o código novo. Sem atualização,
+//    ninguém reinicia: o servidor segue rodando direto.
+//  - Para parar de verdade: crie o arquivo dados/parar.txt
+//    ou feche a janela / pare a tarefa agendada.
+//  ARENA_SEM_SUPERVISOR=1 desliga o vigia (testes).
+// ============================================================
+if (process.env.ARENA_SUPERVISOR !== 'filho' &&
+    process.env.ARENA_SEM_SUPERVISOR !== '1') {
+  const fsV = require('fs');
+  const pathV = require('path');
+  const { spawn: spawnV } = require('child_process');
+  const exeNomeV = pathV.basename(process.execPath).toLowerCase();
+  const ehExeV = exeNomeV !== 'node' && exeNomeV !== 'node.exe';
+  const pastaBaseV = ehExeV ? pathV.dirname(process.execPath) : process.cwd();
+  const pastaDadosV = process.env.ARENA_DADOS || pathV.join(pastaBaseV, 'dados');
+  const arquivoPararV = pathV.join(pastaDadosV, 'parar.txt');
+  try { fsV.mkdirSync(pastaDadosV, { recursive: true }); } catch (e) {}
+  try { fsV.unlinkSync(arquivoPararV); } catch (e) {} // ligação nova limpa parada antiga
+  let filhoV = null;
+  let encerrandoV = false;
+  let quedasSeguidasV = 0;
+  function ligarFilhoV() {
+    if (encerrandoV) return;
+    const ambienteV = { ...process.env, ARENA_SUPERVISOR: 'filho' };
+    delete ambienteV.ARENA_EXTERNO_CARREGADO; // filho decide o código de novo
+    const argsV = ehExeV ? [] : [__filename];
+    const nasceuV = Date.now();
+    try {
+      filhoV = spawnV(process.execPath, argsV, {
+        stdio: 'inherit', cwd: pastaBaseV, env: ambienteV, windowsHide: false
+      });
+    } catch (e) {
+      console.log('[vigia] Erro ao ligar o servidor:', e.message);
+      setTimeout(ligarFilhoV, 5000);
+      return;
+    }
+    filhoV.on('exit', (codigo, sinal) => {
+      filhoV = null;
+      if (encerrandoV) { process.exit(0); return; }
+      if (fsV.existsSync(arquivoPararV)) {
+        console.log('[vigia] Arquivo dados/parar.txt encontrado: não religo.');
+        process.exit(0);
+        return;
+      }
+      const viveuMs = Date.now() - nasceuV;
+      if (viveuMs > 60000) quedasSeguidasV = 0; else quedasSeguidasV++;
+      // Código 42 = saiu para aplicar atualização: religa já.
+      const espera = codigo === 42 ? 500
+        : Math.min(30000, 2000 * Math.pow(2, Math.min(quedasSeguidasV - 1, 4)));
+      console.log('[vigia] Servidor saiu (código ' + codigo +
+        (sinal ? ', sinal ' + sinal : '') + '). Religando sozinho em ' +
+        Math.round(espera / 1000) + 's, sem esperar clique...');
+      setTimeout(ligarFilhoV, espera);
+    });
+    filhoV.on('error', e => console.log('[vigia] Erro no processo do servidor:', e.message));
+  }
+  for (const sinalV of ['SIGINT', 'SIGTERM']) {
+    process.on(sinalV, () => {
+      encerrandoV = true;
+      try { if (filhoV) filhoV.kill(sinalV); } catch (e) {}
+      setTimeout(() => process.exit(0), 3000).unref();
+    });
+  }
+  console.log('[vigia] Ligado: se o servidor cair ou atualizar, religa sozinho.');
+  ligarFilhoV();
+  return; // o vigia não roda o servidor; quem roda é o filho
+}
+
 const http = require('http');
 const https = require('https');
 const crypto = require('crypto');
@@ -185,14 +268,14 @@ const MAX_CORPO = 64 * 1024;                        // 64 KB por requisição
 const MAX_MENSAGEM_WS = 256 * 1024;                 // 256 KB por mensagem
 
 // ---------------- Atualização automática ----------------
-const VERSAO_SERVIDOR = '1.3.0';
-const BUILD_SERVIDOR = 4;
+const VERSAO_SERVIDOR = '1.4.0';
+const BUILD_SERVIDOR = 5;
 const REPO_RAW = 'https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main';
 const URL_VERSAO_SERVIDOR = process.env.ARENA_ATUALIZACAO_URL ||
   (REPO_RAW + '/servidor-versao.json');
 const ATUALIZACAO_LIGADA = process.env.ARENA_ATUALIZAR !== '0';
 const INTERVALO_ATUALIZACAO_MS = parseInt(
-  process.env.ARENA_ATUALIZACAO_INTERVALO_MS || String(30 * 60 * 1000), 10);
+  process.env.ARENA_ATUALIZACAO_INTERVALO_MS || String(60 * 60 * 1000), 10);
 const ESPERA_PRIMEIRA_CONFERENCIA_MS = parseInt(
   process.env.ARENA_ATUALIZACAO_ESPERA_MS || '5000', 10);
 function ehExecutavel() {
@@ -1315,6 +1398,18 @@ function gravarAtomico(arquivo, conteudo) {
 function reiniciarServidor(motivo) {
   log('Reiniciando o servidor (' + motivo + ')...');
   try { salvarBancoAgora(); } catch (e) { log('ERRO ao salvar antes de reiniciar:', e.message); }
+  if (process.env.ARENA_SUPERVISOR === 'filho') {
+    // Tem vigia: sair com 42 e ele religa na hora, já no código
+    // novo. Nada de janela esperando tecla.
+    let saiu = false;
+    const sair = () => { if (!saiu) { saiu = true; process.exit(42); } };
+    try {
+      servidor.close(sair);
+      if (servidor.closeAllConnections) servidor.closeAllConnections();
+    } catch (e) { sair(); }
+    setTimeout(sair, 3000).unref();
+    return;
+  }
   const ambiente = { ...process.env };
   delete ambiente.ARENA_EXTERNO_CARREGADO; // o novo processo decide de novo
   const args = ehExecutavel() ? [] : [ARQUIVO_SERVIDOR];
@@ -1456,3 +1551,18 @@ for (const sinal of ['SIGINT', 'SIGTERM']) {
     process.exit(0);
   });
 }
+
+
+// Se algo inesperado derrubar o servidor, salva e sai: o vigia
+// religa sozinho em segundos. Sem vigia, pelo menos não fica
+// uma janela travada esperando alguém apertar uma tecla.
+process.on('uncaughtException', erro => {
+  try { log('ERRO inesperado (o vigia vai religar):', erro && erro.stack || erro); } catch (e) {}
+  try { salvarBancoAgora(); } catch (e) {}
+  process.exit(1);
+});
+process.on('unhandledRejection', erro => {
+  try { log('ERRO inesperado (promessa; o vigia vai religar):', erro && erro.stack || erro); } catch (e) {}
+  try { salvarBancoAgora(); } catch (e) {}
+  process.exit(1);
+});
