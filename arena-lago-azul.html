@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.16";
-var ALA_BUILD=49;
+var ALA_VERSAO="1.22.17";
+var ALA_BUILD=50;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -2309,6 +2309,31 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
  #stage #btnPlay.playBig{padding:calc(16px*var(--ui)) calc(20px*var(--ui));min-height:calc(78px*var(--ui))}
  #stage .slotCell .slotNick{font-size:calc(12.5px*var(--ui))}
 }
+
+/* ============ TELA INICIAL: LAYOUT FIXO E LIMPO (1.22.17) ============
+   Zonas fixas, iguais com celular em pe (girado) e deitado de
+   verdade (.rot cobre os dois): topo com resgate a esquerda, logo
+   no centro e conta a direita, sem encostar um no outro; botoes
+   na coluna esquerda, JOGAR a direita, totens embaixo no centro
+   e o boneco inteiro no meio, em ambiente limpo (fundo simples,
+   sem parede do mapa na frente). Referencia 840x390 x var(--ui). */
+#stage.rot #menuScreen{background:linear-gradient(180deg,rgba(8,25,45,.10),rgba(8,25,45,.28));padding:0;overflow:hidden}
+#stage.rot #menuScreen .panel{position:relative;width:100%;height:100%;max-width:none;margin:0}
+#stage.rot #menuScreen .studioLine,#stage.rot #menuScreen .tagline{display:none}
+#stage.rot #menuScreen .menuLogo{position:absolute;left:50%;top:calc(2px*var(--ui));transform:translateX(-50%);width:calc(146px*var(--ui));margin:0;z-index:3;pointer-events:none}
+#stage.rot #menuScreen #versionLine{position:absolute;left:calc(12px*var(--ui));top:calc(6px*var(--ui));margin:0;font-size:calc(10px*var(--ui));white-space:nowrap;opacity:.9;z-index:4}
+#stage.rot #menuScreen #btnRedeemHome{position:absolute;left:calc(12px*var(--ui));top:calc(28px*var(--ui));width:calc(196px*var(--ui));margin:0;font-size:calc(13px*var(--ui));padding:calc(7px*var(--ui)) calc(8px*var(--ui));min-height:calc(40px*var(--ui));z-index:4}
+#stage.rot #menuScreen #profileBar{position:absolute;right:calc(12px*var(--ui));top:calc(8px*var(--ui));margin:0;max-width:calc(322px*var(--ui));flex-wrap:nowrap;gap:calc(6px*var(--ui));padding:calc(5px*var(--ui)) calc(9px*var(--ui));font-size:calc(12px*var(--ui));white-space:nowrap;z-index:4}
+#stage.rot #menuScreen #profileBar .miniBtn{font-size:calc(11px*var(--ui));padding:calc(5px*var(--ui)) calc(8px*var(--ui));min-height:calc(32px*var(--ui))}
+#stage.rot:has(#menuScreen:not(.hidden)) #pingBox{left:auto;right:calc(14px*var(--ui));top:calc(56px*var(--ui))}
+#stage.rot #menuScreen #homeMain{position:absolute;left:calc(14px*var(--ui));right:calc(14px*var(--ui));bottom:calc(74px*var(--ui));margin:0;display:flex;flex-direction:row;align-items:flex-end;justify-content:space-between;gap:calc(12px*var(--ui));pointer-events:none}
+#stage.rot #menuScreen .homeSide{display:flex;flex-direction:column;gap:calc(7px*var(--ui));pointer-events:auto}
+#stage.rot #menuScreen .homeSide .bigBtn{width:calc(196px*var(--ui));min-width:0;font-size:calc(14px*var(--ui));padding:calc(5px*var(--ui)) calc(10px*var(--ui));min-height:calc(37px*var(--ui));text-align:center}
+#stage.rot #menuScreen #btnPlay.playBig{width:calc(262px*var(--ui));font-size:calc(40px*var(--ui));padding:calc(12px*var(--ui)) calc(10px*var(--ui));min-height:calc(76px*var(--ui));pointer-events:auto}
+#stage.rot #menuScreen #homeSlots{position:absolute;left:50%;bottom:calc(8px*var(--ui));transform:translateX(-50%);width:calc(368px*var(--ui));max-width:calc(368px*var(--ui));margin:0;display:flex;gap:calc(7px*var(--ui));z-index:4}
+#stage.rot #menuScreen #homeSlots .slotCell{padding:calc(4px*var(--ui)) calc(3px*var(--ui)) calc(5px*var(--ui))}
+#stage.rot #menuScreen #homeSlots .slotNick{font-size:calc(12px*var(--ui))}
+#stage.rot #menuScreen #homeSlots .slotPlus{width:calc(34px*var(--ui));height:calc(34px*var(--ui));font-size:calc(23px*var(--ui))}
 </style>
 </head>
 <body>
@@ -10598,11 +10623,11 @@ function positionLobbySlots(){
 function updateSlotStage(dt){
  ensureSlotPodiums();slotPodiums.visible=true;
  var inLobby=!$("lobbyScreen").classList.contains("hidden");
- ensureLobbyBackdrop().visible=inLobby;
- villageGroup.visible=!inLobby&&currentMap==="vila";
- jungleGroup.visible=!inLobby&&currentMap==="selva";
- baseGroup.visible=!inLobby&&currentMap==="base";
- desertGroup.visible=!inLobby&&currentMap==="deserto";
+ ensureLobbyBackdrop().visible=true;
+ villageGroup.visible=false;
+ jungleGroup.visible=false;
+ baseGroup.visible=false;
+ desertGroup.visible=false;
  hideAllPets();
  var entries=slotEntries(),seen={};
  entries.forEach(function(pl,i){
@@ -10627,8 +10652,8 @@ function updateSlotStage(dt){
   if(!seen[r.id]){r.mesh.group.visible=false;r.tag.style.display="none";}
  });
  bots.forEach(function(b){b.mesh.group.visible=false;b.tag.style.display="none";});
- camera.position.set(0,2.05,SLOT_Z+8.8);
- camera.lookAt(0,1.02,SLOT_Z);
+ camera.position.set(0,2.35,SLOT_Z+10.4);
+ camera.lookAt(0,.95,SLOT_Z);
  if(Math.abs(camera.fov-44)>.1){camera.fov=44;camera.updateProjectionMatrix();}
  if(inLobby)positionLobbySlots();
  gunGroup.visible=false;
