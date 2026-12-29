@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.9";
-var ALA_BUILD=42;
+var ALA_VERSAO="1.22.10";
+var ALA_BUILD=43;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -925,6 +925,7 @@ body.quadMode #stage #score{top:6px}
 .lobbyModes .modeBtn[data-mode="2"]{background:linear-gradient(180deg,#2ea6ff,#1450a0)}
 .lobbyModes .modeBtn[data-mode="3"]{background:linear-gradient(180deg,#b388ff,#6a4c93)}
 .lobbyModes .modeBtn[data-mode="4"]{background:linear-gradient(180deg,#ff9f43,#c1272d)}
+#lobbyScreen.queueDirect #lobbySlots,#lobbyScreen.queueDirect .roster,#lobbyScreen.queueDirect #lobbyModes,#lobbyScreen.queueDirect #btnLobbyFriends{display:none!important}
 #queueStatus{display:none;margin:8px auto 0;max-width:min(640px,94%);background:rgba(8,26,46,.95);border:2.5px solid #2ea6ff;border-radius:14px;padding:10px 14px;font-size:15px;font-weight:900;line-height:1.45;color:#fff;text-align:center;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.6)}
 #queueStatus.on{display:block}
 #queueStatus .qspin{display:inline-block;animation:qspin 1s linear infinite}
@@ -2310,7 +2311,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
    <div class="modeCards">
     <div class="modeCard">
      <div class="modeName">🤖 VOCÊ CONTRA BOTS</div>
-     <div class="modeDesc">🏳️ 4 times, 2 por time com bots completando (8 no mapa).<br>Primeiro time a <b>20 abates</b> vence — morreu, renasce em lugar aleatório!</div>
+     <div class="modeDesc">🏳️ 4 times, 2 por time com bots completando (8 no mapa).<br>Primeiro time a <b>20 abates</b> vence — morreu, renasce na base fixa do seu time, longe dos outros!</div>
      <div class="mapLabel">DIFICULDADE</div>
      <div class="diffRow" id="diffRow">
       <button class="chip" data-diff="0">FÁCIL<small>bots tranquilos</small></button>
@@ -2624,8 +2625,8 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.9";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||42;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.10";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||43;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 /* ============ SERVIDOR DEDICADO (obrigatório) ============
@@ -2883,8 +2884,8 @@ document.addEventListener("visibilitychange",function(){
  if(!document.hidden)medirPing();
 });
 $("howto").innerHTML=isTouch
- ?"<b>Joystick esquerdo</b> anda · <b>arraste o dedo no meio da tela</b> pra mirar (botões ficam pequenos no canto direito)<br>O tiro é <b>manual</b>: segure o botão grande <b>ATIRAR</b>, ao lado do botão de mirar, pra atirar — a <b>ASSISTÊNCIA DE MIRA boa</b> já vem ligada e gruda a mira no inimigo perto, acompanhando ele.<br>🎧 <b>Use fone</b>: passos e tiros têm direção e distância, e cada arma tem um som!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br>Barra de baixo troca de arma · <b>3 granadas</b> · <b>1 smoke</b> · <b>seringa</b> no canto enche a vida (1 por round no online).<br>Ao renascer (sempre em <b>lugar aleatório</b>, longe de inimigo) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>Bastão</b> bate forte de perto · <b>☠</b> cheio = <b>fúria</b>: aura de ki vermelho, tela vermelha com os inimigos destacados em vermelho, dano dobrado e <b>+50% de velocidade</b> por 6s.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim."
- :"<b>WASD</b> anda · <b>mouse</b> mira (clique na tela pra travar)<br>O tiro é <b>manual</b>: segure o botão grande <b>ATIRAR</b>, ao lado do botão de mirar, pra atirar — a <b>ASSISTÊNCIA DE MIRA boa</b> já vem ligada e gruda a mira no inimigo perto, acompanhando ele.<br>🎧 <b>Use fone</b>: passos e tiros têm direção e distância, e cada arma tem um som!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br><b>1–5</b> armas · <b>botão direito</b> mira · <b>Espaço</b> pula · <b>Shift</b> corre<br><b>G</b> granada (3) · <b>H</b> smoke (1) · <b>F</b> injeção vida toda (1) · <b>Esc</b> pausa<br>Ao renascer (sempre em <b>lugar aleatório</b>, longe de inimigo) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim.";
+ ?"<b>Joystick esquerdo</b> anda · <b>arraste o dedo no meio da tela</b> pra mirar (botões ficam pequenos no canto direito)<br>O tiro é <b>manual</b>: segure o botão grande <b>ATIRAR</b>, ao lado do botão de mirar, pra atirar — a <b>ASSISTÊNCIA DE MIRA boa</b> já vem ligada e gruda a mira no inimigo perto, acompanhando ele.<br>🎧 <b>Use fone</b>: passos e tiros têm direção e distância, e cada arma tem um som!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br>Barra de baixo troca de arma · <b>3 granadas</b> · <b>1 smoke</b> · <b>seringa</b> no canto enche a vida (1 por round no online).<br>Ao renascer (sempre na <b>base fixa do seu time</b>, longe dos outros times) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>Bastão</b> bate forte de perto · <b>☠</b> cheio = <b>fúria</b>: aura de ki vermelho, tela vermelha com os inimigos destacados em vermelho, dano dobrado e <b>+50% de velocidade</b> por 6s.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim."
+ :"<b>WASD</b> anda · <b>mouse</b> mira (clique na tela pra travar)<br>O tiro é <b>manual</b>: segure o botão grande <b>ATIRAR</b>, ao lado do botão de mirar, pra atirar — a <b>ASSISTÊNCIA DE MIRA boa</b> já vem ligada e gruda a mira no inimigo perto, acompanhando ele.<br>🎧 <b>Use fone</b>: passos e tiros têm direção e distância, e cada arma tem um som!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br><b>1–5</b> armas · <b>botão direito</b> mira · <b>Espaço</b> pula · <b>Shift</b> corre<br><b>G</b> granada (3) · <b>H</b> smoke (1) · <b>F</b> injeção vida toda (1) · <b>Esc</b> pausa<br>Ao renascer (sempre na <b>base fixa do seu time</b>, longe dos outros times) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim.";
 
 /* ============ ÁUDIO (sintetizado) ============ */
 var AC=null,soundOn=true;
@@ -3245,7 +3246,7 @@ function randomMapId(){
 var selectedMap=randomMapId();
 /* ===== MODOS: classic = time contra bots · quad = 4 TIMES =====
    4 times de 2 (azul, vermelho, amarelo, verde), no máximo 8
-   lutadores com bots completando as vagas; renasce em lugar aleatório,
+   lutadores com bots completando as vagas; nasce e renasce na base fixa do time,
    sem dano no próprio time; vence o time que atingir a meta de
    kills primeiro.
    Online, a separação é automática ao iniciar conforme quantas
@@ -3350,6 +3351,29 @@ function teamBasePos(team,slot){
  var lx=-iz,lz=ix;                    /* lateral */
  var off=[[0,0],[2.6,2.6],[2.6,-2.6],[5.2,0]][clamp(slot|0,0,3)];
  return [b[0]+off[0]*ix+off[1]*lx,b[1]+off[0]*iz+off[1]*lz];
+}
+/* NASCIMENTO FIXO POR TIME (1.22.10), em TODOS os modos: cada time
+   tem sua base fixa num lado do mapa (azul sul, vermelho leste,
+   amarelo norte, verde oeste — bases a ~51m uma da outra), os
+   membros do time nascem juntos nela (um slot pra cada um) e os
+   times nascem longe um do outro. Vale no início da partida, no
+   round novo e ao renascer. Se um obstáculo do mapa cair bem no
+   ponto, anda pra dentro em passos fixos (determinístico: o mesmo
+   ponto em todo aparelho, nunca sorteio). */
+function teamSpawnPos(team,slot){
+ var p=teamBasePos(team,slot);
+ if(typeof spawnPointSafe!=="function")return p;
+ if(spawnPointSafe(p[0],p[1]))return p;
+ var b=TEAMS[validTeam(team)].base,len=Math.hypot(b[0],b[1])||1;
+ var ix=-b[0]/len,iz=-b[1]/len,lx=-iz,lz=ix;
+ for(var d=2;d<=14;d+=2){
+  var cands=[[p[0]+ix*d,p[1]+iz*d],
+   [p[0]+ix*d+lx*2.6,p[1]+iz*d+lz*2.6],
+   [p[0]+ix*d-lx*2.6,p[1]+iz*d-lz*2.6]];
+  for(var i=0;i<cands.length;i++)
+   if(spawnPointSafe(cands[i][0],cands[i][1]))return cands[i];
+ }
+ return p;
 }
 var currentMap="vila";   /* mapa carregado agora (convidado segue o anfitrião) */
 var SPAWNS_VILA=[[0,34],[0,-34],[34,0],[-34,0],[26,26],[-26,-26],[26,-26],[-26,26],[0,14],[14,0],[-14,0],[0,-14]];
@@ -6590,7 +6614,7 @@ function damagePlayer(dmg,attacker){
    }else{
     p.respawnT=3;$("cross").style.display="block";
     $("respawn").className="hud on";
-    setText("respawnSub","Renasce em lugar aleatório em 3…");
+    setText("respawnSub","Renasce na base do seu time em 3…");
    }
   burst(p.pos.x,1.3+p.y,p.pos.z,30,0xffd60a,4,3,.8);
   if(!isGuest())checkEnd();
@@ -7711,7 +7735,8 @@ function placedFighters(team,self){
  return out;
 }
 function respawnRemote(r){
- var s=pickSafeSpawn(placedFighters(r.team,r));
+ var s=isQuad()?teamSpawnPos(r.team,r.slot||0):
+  pickSafeSpawn(placedFighters(r.team,r));
  r.pos.set(s[0],0,s[1]);
  r.yaw=Math.atan2(-s[0],-s[1]);r.targetYaw=r.yaw;
  r.targetPos.copy(r.pos);r.y=0;r.climbVis=false;
@@ -7722,7 +7747,8 @@ function respawnRemote(r){
  forceSnapshot();
 }
 function respawnBot(b){
- var s=pickSafeSpawn(placedFighters(b.team,b));
+ var s=isQuad()&&b.team>=0?teamSpawnPos(b.team,b.slot||0):
+  pickSafeSpawn(placedFighters(b.team,b));
  b.pos.set(s[0],0,s[1]);
  b.yaw=Math.atan2(-s[0],-s[1]);
  b.targetPos.copy(b.pos);b.targetYaw=b.yaw;
@@ -7734,7 +7760,8 @@ function respawnBot(b){
 }
 function respawnPlayer(){
  var p=G.player;
- var s=pickSafeSpawn(placedFighters(p.team,p));
+ var s=isQuad()?teamSpawnPos(p.team,p.slot||0):
+  pickSafeSpawn(placedFighters(p.team,p));
  p.pos.set(s[0],0,s[1]);p.y=0;p.vy=0;p.climb=null;p.climbVis=false;
  p.grounded=true;p.hp=100;p.armor=armorMaxOf(p);p.alive=true;p.crouch=false;
  p.downed=false;p.downT=0;p.reviveT=0;
@@ -7760,7 +7787,7 @@ function assignQuadBots(){
   while(slot<teamSize()&&bi<bots.length){
    var b=bots[bi++];
    b.active=true;b.team=t;b.slot=slot;
-   var bs=teamBasePos(t,slot);
+   var bs=teamSpawnPos(t,slot);
    b.pos.set(bs[0],0,bs[1]);b.targetPos.copy(b.pos);
    b.yaw=Math.atan2(-bs[0],-bs[1]);b.targetYaw=b.yaw;
    slot++;
@@ -7783,7 +7810,7 @@ function resetMatch(){
   participantRemotes().forEach(function(r){r.slot=slotCount[r.team]++;});
  }
  if(isQuad()){
-  var bs=teamBasePos(p.team,p.slot);
+  var bs=teamSpawnPos(p.team,p.slot);
   p.pos.set(bs[0],0,bs[1]);
   p.yaw=Math.atan2(-bs[0],-bs[1])+Math.PI;
  }else{p.pos.set(0,0,34*MAP_SCALE);p.yaw=0;}
@@ -7841,7 +7868,7 @@ function resetMatch(){
    r.alive=false;r.downed=false;r.shieldT=0;r.mesh.group.visible=false;r.tag.style.display="none";return;
   }
   if(isQuad()){
-   var bs2=teamBasePos(r.team,r.slot||0);
+   var bs2=teamSpawnPos(r.team,r.slot||0);
    r.pos.set(bs2[0],0,bs2[1]);
    r.yaw=Math.atan2(-bs2[0],-bs2[1]);r.targetYaw=r.yaw;
   }else{
@@ -7968,16 +7995,18 @@ function startNextRound(){
  G.round.winner=null;G.round.deadFill={};
  G.specYaw=null;G.specPitch=null;
  var p=G.player;
- /* round novo: todo mundo renasce em lugar aleatório seguro,
-    longe dos inimigos já colocados (um por um) */
- var placed=[];
- function placeRandom(team,key){
-  var s=pickSafeSpawn(placed.map(function(o){
-   return{x:o.x,z:o.z,enemy:isQuad()?o.team!==team:o.key!==key};}));
-  placed.push({x:s[0],z:s[1],team:team,key:key});
-  return s;
+ /* round novo: cada time renasce junto na sua base fixa, longe
+    dos outros times (slots recalculados: um ponto pra cada um) */
+ var slotCount=[0,0,0,0];
+ p.slot=slotCount[validTeam(p.team)]++;
+ participantRemotes().forEach(function(r){
+  r.slot=slotCount[validTeam(r.team)]++;});
+ bots.forEach(function(b){
+  if(b.active)b.slot=slotCount[validTeam(b.team)]++;});
+ function placeFixed(team,slot){
+  return isQuad()?teamSpawnPos(team,slot):pickSafeSpawn([]);
  }
- var ps=placeRandom(p.team,roundKeyOf(p,false));
+ var ps=placeFixed(p.team,p.slot);
  p.pos.set(ps[0],0,ps[1]);p.yaw=Math.atan2(-ps[0],-ps[1])+Math.PI;
  p.pitch=0;p.y=0;p.vy=0;p.climb=null;p.climbVis=false;p.grounded=true;
  p.hp=100;p.armor=armorMaxOf(p);p.alive=true;p.crouch=false;
@@ -7993,7 +8022,7 @@ function startNextRound(){
  $("cross").style.display="block";$("scope").className="hud";
  $("rangeWarn").className="hud";$("cross").classList.remove("lock");
  participantRemotes().forEach(function(r,i){
-  var s=placeRandom(r.team,roundKeyOf(r,false));
+  var s=placeFixed(r.team,r.slot||0);
   r.pos.set(s[0],0,s[1]);r.yaw=Math.atan2(-s[0],-s[1]);
   r.targetPos.copy(r.pos);r.targetYaw=r.yaw;r.y=0;r.climbVis=false;
   r.hp=100;r.armor=armorMaxOf(r);r.alive=true;r.respawnT=0;
@@ -8005,7 +8034,7 @@ function startNextRound(){
  });
  bots.forEach(function(b,i){
   if(!b.active)return;
-  var s2=placeRandom(b.team,roundKeyOf(b,true));
+  var s2=placeFixed(b.team,b.slot||0);
   b.pos.set(s2[0],0,s2[1]);b.yaw=Math.atan2(-s2[0],-s2[1]);
   b.targetPos.copy(b.pos);b.targetYaw=b.yaw;b.y=0;b.vy=0;
   b.climb=null;b.climbVis=false;b.roofTrip=null;b.grounded=true;
@@ -9883,6 +9912,12 @@ var SLOT_X=[-3.6,-1.2,1.2,3.6],SLOT_Z=29;
 var lobbyMesh=null,lobbyMeshKey="",slotPodiums=null;
 function slotEntries(){
  var lobbyOpen=!$("lobbyScreen").classList.contains("hidden");
+ if(lobbyOpen&&isOnline()&&
+    $("lobbyScreen").classList.contains("queueDirect")){
+  var accQ=myAccount();
+  return [null,{id:NET.myId||"me",name:accQ?accQ.nick:(NET.myName||"VOCÊ"),
+   me:true,host:false,ready:true,waiting:false,pet:petEquipped()}];
+ }
  if(lobbyOpen&&isOnline()){
   var roster=(NET.roster&&NET.roster.length)?NET.roster:
    (isHost()?rosterArray():[{id:NET.myId,name:NET.myName||"VOCÊ",host:false,ready:NET.ready}]);
@@ -10161,9 +10196,17 @@ function lobbyUI(){
  var party=lobbyPartySize();
  $("lobbyCode").textContent=info.icon+" "+info.name;
  var btnStart=$("btnStartOnline");
- $("lobbyTitle").textContent="LOBBY";
+ /* SOLO (1.22.10): ninguém aparece no lobby do outro — buscando ou
+    começando, a tela é só a busca e a partida inicia direto */
+ var soloDirect=NET.queueMode===1&&(QUEUE.active||
+  NET.queueState==="searching"||NET.counting||
+  (!isHost()&&!!NET.queueParty&&!NET.started));
+ $("lobbyScreen").classList.toggle("queueDirect",!!soloDirect);
+ $("lobbyTitle").textContent=soloDirect?"🧍 SOLO":"LOBBY";
  if(!isHost()||QUEUE.active||NET.counting||NET.started)lobbyPickerOpen=false;
- $("lobbyHint").textContent=!isHost()?
+ $("lobbyHint").textContent=soloDirect?
+  "🎲 SOLO: 4 times, 1 por time — cada um nasce na base fixa do seu time, longe dos outros. A partida começa direto, sem lobby: bots completam os times 🤖":
+  !isHost()?
   "Você está no lobby do amigo e cai NO TIME dele 🤝 · 🎙️ microfone abre sozinho, 🔊 muta":
   lobbyPickerOpen?(party>1?
    "Escolha o modo pra procurar partida 👇 Modo menor que o lobby ("+party+" pessoas) fica bloqueado 🔒":
@@ -10281,9 +10324,11 @@ function showCountdown(onDone){
  var overlay=$("countOverlay"),num=$("countNum");
  $("countSub").textContent="🗺️ "+MAP_INFO[currentMap].label+" · "+
   ((isOnline()?NET.gameMode:selectedMode)==="quad"?
-  (isOnline()&&currentQuadTeams().length===2?
+  (isOnline()&&NET.queueMode===1?
+   "SOLO: 4 times, 1 por time — cada um nasce na base do seu time, longe dos outros! 🥊 Morreu, só volta no próximo round!":
+   isOnline()&&currentQuadTeams().length===2?
    "Amigos do lobby no seu time! 🥊 Morreu, só volta no próximo round!":
-   "Os times entram juntos — 2 por time, bots completam!"+(isOnline()?" 🥊 Morreu, só volta no próximo round!":"")):
+   "Os times entram juntos — bots completam!"+(isOnline()?" 🥊 Morreu, só volta no próximo round!":"")):
   "O time entra junto contra os bots! 🥊 Morreu, só volta no próximo round!");
  overlay.classList.add("on");
  [3,2,1].forEach(function(n,i){
@@ -10641,6 +10686,8 @@ function hostStartCountdown(){
   updateModeUI();renderRoster(rosterArray());
  }
  var mid=NET.matchId+1;
+ NET.matchParticipants=participants;NET.matchTeamsMsg=teamsMsg;
+ NET.matchPartyKeys=partyKeys;
  transmit({t:"countdown",mid:mid,map:NET.map,gm:NET.gameMode,players:participants,
   teams:teamsMsg,qt:NET.quadTeams,ts:NET.teamSize,qmode:NET.queueMode,
   party:(NET.gameMode==="quad"?partyKeys:null)});
@@ -10667,6 +10714,7 @@ function hostStartCountdown(){
 /* revanche: todo mundo volta pro lobby (quem esperava entra na próxima) */
 function backToLobby(){
  if(!isHost())return;
+ var soloMatch=NET.queueMode===1;
  NET.queueState="";NET.mapLocked=false;queueStatusUI("");
  remoteList().forEach(function(r){
   var ha=myAccount();r.party="q:"+(ha?ha.id:NET.myId);});
@@ -10683,7 +10731,13 @@ function backToLobby(){
  NET.finalData=null;NET.quadTeams=[0,1,2,3];
  clearInvalidModeSelection();
  transmit({t:"tolobby",players:rosterArray(),map:NET.map,gm:NET.gameMode,mid:NET.matchId,qt:NET.quadTeams,
-  qmode:NET.queueMode,qstate:NET.queueState,ts:NET.teamSize});
+  qmode:NET.queueMode,qstate:NET.queueState,ts:NET.teamSize,solo:soloMatch});
+ NET.matchParticipants=null;NET.matchTeamsMsg=null;NET.matchPartyKeys=null;
+ if(soloMatch){
+  /* SOLO: os outros voltam cada um pro seu lobby; aqui fica só você */
+  remoteList().forEach(function(r){removeRemote(r.id);});
+  NET.queueMode=1;NET.teamSize=1;
+ }
  $("endScreen").classList.add("hidden");$("pauseScreen").classList.add("hidden");
  $("respawn").className="hud";
  showOnlyScreen("lobbyScreen");G.state="menu";document.body.classList.add("inMenu");
@@ -11610,7 +11664,7 @@ function queueAnnounce(){
  var acc=myAccount();if(!acc)return;
  presencePublish(queueTopic(QUEUE.mode),
   {t:"queue",qid:QUEUE.qid,accId:acc.id,nick:acc.nick,
-   partySize:ownPartySize(),code:NET.code,map:null,
+   partySize:QUEUE.mode===1?1:ownPartySize(),code:NET.code,map:null,
    ts:QUEUE.startedAt},false);
 }
 function handleQueueMessage(msg){
@@ -11672,8 +11726,9 @@ function queueTick(){
  var waited=Date.now()-QUEUE.startedAt;
  var othersArriving=cand.match.length>1&&present<expected;
  var startNow=(full&&present>=expected)||
+  (cand.match.length>1&&present>=expected&&waited>3500)||
   (full&&Date.now()-QUEUE.fullSince>7000)||
-  (waited>8000&&!othersArriving)||waited>15000;
+  waited>8000;
  if(startNow){
   var found=cand.match.length>1;
   stopQueue(false);
@@ -11696,7 +11751,7 @@ function joinQueueMatch(entry){
  var acc=myAccount();
  var info=queueModeInfo(QUEUE.mode);
  queueStatusUI(QUEUE.mode===1?
-  "✅ Partida encontrada! No SOLO cada um cai em um time aleatório 🎲":
+  "✅ Partida encontrada! Começando direto — cada um no seu time 🎲":
   "✅ Partida encontrada! Entrando com seu lobby no mesmo time 🤝");
  stopQueueTimers();
  /* amigos do meu lobby vão junto, na minha party */
@@ -11706,7 +11761,7 @@ function joinQueueMatch(entry){
  setTimeout(function(){
   QUEUE.active=false;QUEUE.joining=false;NET.queueState="";
   joinRoomWithCode(entry.code,entry.nick,"","",partyKey,mode);
- },750);
+ },200);
 }
 function stopQueueTimers(){
  if(QUEUE.announceTimer){clearInterval(QUEUE.announceTimer);QUEUE.announceTimer=null;}
@@ -12512,7 +12567,7 @@ function adjustBotFill(){
      /* quem saiu já estava morto no round: o bot entra morto também,
         senão o time ganharia uma vida extra — volta no próximo round */
      G.round.deadFill[t]--;
-     var bsF=teamBasePos(t,free.slot);
+     var bsF=teamSpawnPos(t,free.slot);
      free.pos.set(bsF[0],0,bsF[1]);free.targetPos.copy(free.pos);
      free.yaw=Math.atan2(-bsF[0],-bsF[1]);free.targetYaw=free.yaw;
      free.hp=0;free.armor=0;free.alive=false;free.shieldT=0;free.respawnT=0;
@@ -12547,6 +12602,86 @@ function freeColorIdx(){
  for(var i=1;i<8;i++)if(!used[i])return i;
  return 1;
 }
+/* Jogador da FILA que chega durante a contagem ou já com a partida
+   andando entra DIRETO na partida (1.22.10) — nada de ficar
+   congelado no lobby esperando a próxima enquanto os outros jogam.
+   SOLO: cai num time livre (são 4 times, 1 por time; o bot daquele
+   time cede a vaga). DUPLA/TRIO/SQUAD: cai no time da party dele se
+   couber, senão num time com vaga. Nasce na base fixa do time. */
+function hostIncludeQueueGuest(r,msg){
+ if(!isHost()||NET.gameMode!=="quad")return false;
+ if(!validQueueMode(NET.queueMode))return false;
+ if(validQueueMode(msg&&msg.queueMode)!==NET.queueMode)return false;
+ if(!NET.counting&&!NET.started)return false;
+ var size=validTeamSize(NET.queueMode);
+ var parts=NET.matchParticipants||[NET.myId].concat(
+  participantRemotes().map(function(o){return o.id;}));
+ var teams=NET.matchTeamsMsg||{};
+ if(parts.indexOf(r.id)>=0)return false;
+ if(parts.length>=4*size)return false; /* partida cheia: espera */
+ var counts=[0,0,0,0];
+ parts.forEach(function(id){
+  var t=(id===NET.myId)?G.player.team:
+   (typeof teams[id]!=="undefined"?teams[id]:
+    (remotes[id]?remotes[id].team:0));
+  counts[validTeam(t)]++;
+ });
+ var team=-1;
+ if(size>1&&r.party){
+  /* party da fila fica junta: mesmo time do companheiro, se couber */
+  remoteList().forEach(function(o){
+   if(team<0&&o!==r&&o.party===r.party&&parts.indexOf(o.id)>=0&&
+      counts[validTeam(o.team)]<size)team=validTeam(o.team);});
+ }
+ if(team<0){
+  for(var t2=0;t2<4;t2++)
+   if(counts[t2]<size&&(team<0||counts[t2]<counts[team]))team=t2;
+ }
+ if(team<0)return false;
+ /* o time ainda está vivo no round? (bot que vai ceder conta) */
+ var teamAlive=!NET.started||G.round.phase!=="playing"||
+  (G.player.alive&&validTeam(G.player.team)===team)||
+  participantRemotes().some(function(o){
+   return o.alive&&validTeam(o.team)===team;})||
+  bots.some(function(b){
+   return b.active&&b.alive&&validTeam(b.team)===team;});
+ r.team=team;r.slot=counts[team];
+ r.waiting=false;r.ready=false;r.inMatch=!!NET.started;
+ r.downed=false;r.downT=0;r.reviveT=0;r.revivePct=0;
+ r.injectionUsed=false;r.respawnT=0;
+ var bs=teamSpawnPos(team,r.slot);
+ r.pos.set(bs[0],0,bs[1]);r.targetPos.copy(r.pos);
+ r.y=0;r.climbVis=false;
+ r.yaw=Math.atan2(-bs[0],-bs[1]);r.targetYaw=r.yaw;
+ r.hp=teamAlive?100:0;r.armor=teamAlive?armorMaxOf(r):0;
+ r.alive=!!teamAlive;r.mesh.group.rotation.x=0;
+ r.mesh.group.visible=r.alive;
+ if(!r.alive)r.tag.style.display="none";
+ if(r.alive)giveShield(r);
+ parts.push(r.id);teams[r.id]=team;
+ NET.matchParticipants=parts;NET.matchTeamsMsg=teams;
+ refreshEntLook(r);
+ if(NET.started){
+  adjustBotFill(); /* bot cede a vaga pro humano que chegou */
+  var botSlot=counts[team]+1;
+  bots.forEach(function(b){
+   if(b.active&&validTeam(b.team)===team)b.slot=botSlot++;});
+ }
+ return true;
+}
+function hostSendQueueStart(r){
+ if(NET.counting){
+  sendTo(r.id,{t:"countdown",mid:NET.matchId+1,map:NET.map,
+   gm:NET.gameMode,players:NET.matchParticipants,
+   teams:NET.matchTeamsMsg,qt:NET.quadTeams,ts:NET.teamSize,
+   qmode:NET.queueMode,party:NET.matchPartyKeys});
+ }else if(NET.started){
+  sendTo(r.id,{t:"start",mid:NET.matchId,map:NET.map,gm:NET.gameMode,
+   players:NET.matchParticipants,teams:NET.matchTeamsMsg,
+   qt:NET.quadTeams,ts:NET.teamSize,qmode:NET.queueMode});
+  forceSnapshot();
+ }
+}
 function hostMessage(topic,msg){
  if(!isHost()||!msg||!msg.t||msg.from===NET.myId)return;
  if(msg.t==="hello"){
@@ -12554,7 +12689,7 @@ function hostMessage(topic,msg){
   if(!id)return;
   var name=cleanName(msg.name)||"AMIGO";
   var r=remotes[id];
-  var isNew=!r;
+  var isNew=!r,queueIncluded=false;
   if(!r){
    var cap=NET.gameMode==="quad"?teamSize()*4:MAX_TEAM;
    if(1+remoteList().length>=cap){sendTo(id,{t:"full",max:cap});return;}
@@ -12562,7 +12697,7 @@ function hostMessage(topic,msg){
    /* 4 TIMES: guarda a cor preferida; a separação automática ao
       iniciar coloca 1 pessoa em cada time de qualquer jeito */
    r.team=validTeam(msg.team);
-   var sp=pickSafeSpawn(placedFighters(r.team,r));
+   var sp=teamSpawnPos(r.team,0); /* base fixa do time, nunca sorteio */
    r.pos.set(sp[0],0,sp[1]);r.targetPos.copy(r.pos);
    r.ready=false;r.inMatch=false;
    /* chegou com partida andando (ou na contagem): espera no lobby
@@ -12588,6 +12723,8 @@ function hostMessage(topic,msg){
   else if(!r.party)r.party="q:"+(hostAcc2?hostAcc2.id:NET.myId);
   refreshEntLook(r);
   r.tag.querySelector(".nm").textContent=nickWithMedal(name,r.rk);
+  if((isNew||r.waiting)&&(NET.counting||NET.started))
+   queueIncluded=hostIncludeQueueGuest(r,msg);
   clearInvalidModeSelection();
   sendTo(id,{t:"welcome",hostId:NET.myId,code:NET.code,map:NET.map,
    gm:NET.gameMode,team:validTeam(r.team),qt:NET.quadTeams,
@@ -12597,10 +12734,13 @@ function hostMessage(topic,msg){
   transmit(hostLobbyMsg());
   renderRoster(rosterArray());
   lobbyUI();
+  if(queueIncluded)hostSendQueueStart(r);
   if(isNew){
    SFX.ui();
    if(G.state==="playing"||NET.counting)
-    weaponToast(NET.gameMode==="quad"?
+    weaponToast(queueIncluded?
+     "🌐 "+name+" entrou direto na partida!":
+     NET.gameMode==="quad"?
      "🌐 "+name+" entrou no lobby e joga a próxima partida!":
      "🌐 "+name+" entrou no lobby e joga a próxima com o time!");
    else hostLobbyStatus();
@@ -12642,7 +12782,13 @@ function hostMessage(topic,msg){
   return;
  }
  if(msg.t==="input"){
-  if(!NET.started||!guest.inMatch||!guest.alive)return;
+  if(!NET.started||!guest.alive)return;
+  if(!guest.inMatch){
+   /* ele já está jogando (o aviso de início se perdeu ou ele entrou
+      na contagem): entra na partida agora, bot cede a vaga */
+   guest.inMatch=true;guest.waiting=false;
+   adjustBotFill();transmit(hostLobbyMsg());forceSnapshot();
+  }
   var x=clamp(+msg.x||0,-ARENA,ARENA),y=clamp(+msg.y||0,0,14),z=clamp(+msg.z||0,-ARENA,ARENA);
   var alvo=new THREE.Vector3(x,y,z);
   var now=Date.now(),dtIn=clamp((now-(guest.lastInputAt||now))/1000,.05,2);
@@ -12719,7 +12865,8 @@ function hostMessage(topic,msg){
 }
 function snapshotMsg(){
  var players=[{id:NET.myId,name:NET.myName,ci:0,rk:myRankPts(),pet:petWireOf(petEquipped()),
-   team:validTeam(G.player.team),dmg:Math.round(G.player.dmg||0),
+   team:validTeam(G.player.team),sl:G.player.slot|0,
+   dmg:Math.round(G.player.dmg||0),
    look:lookToWire(displayLook({baseLook:currentLook(),team:G.player.team})),
    x:+G.player.pos.x.toFixed(2),y:+G.player.y.toFixed(2),z:+G.player.pos.z.toFixed(2),
    yaw:+G.player.yaw.toFixed(3),hp:Math.max(0,Math.round(G.player.hp)),ar:Math.max(0,Math.round(armorOf(G.player))),
@@ -12731,7 +12878,7 @@ function snapshotMsg(){
    cl:G.player.climbVis?1:0}];
  participantRemotes().forEach(function(r){
   players.push({id:r.id,name:r.name,ci:r.colorIdx,rk:r.rk,pet:petWireOf(r.pet),
-   team:validTeam(r.team),dmg:Math.round(r.dmg||0),
+   team:validTeam(r.team),sl:r.slot|0,dmg:Math.round(r.dmg||0),
    look:lookToWire(displayLook(r)),
    x:+r.pos.x.toFixed(2),y:+r.y.toFixed(2),z:+r.pos.z.toFixed(2),
    yaw:+r.yaw.toFixed(3),hp:Math.max(0,Math.round(r.hp)),ar:Math.max(0,Math.round(armorOf(r))),
@@ -12836,7 +12983,7 @@ function guestMessage(topic,msg){
   var qcode=String(msg.code||"").toUpperCase();
   if(!validRoomCode(qcode))return;
   queueStatusUI(validTeamSize(msg.mode)===1?
-   "✅ Partida encontrada! No SOLO cada um cai em um time aleatório 🎲":
+   "✅ Partida encontrada! Começando direto — cada um no seu time 🎲":
    "✅ Partida encontrada! Entrando com seu lobby no mesmo time 🤝");
   joinRoomWithCode(qcode,msg.hostNick||"","","",
    validAccountId(msg.partyKey)?String(msg.partyKey):"",
@@ -12880,8 +13027,18 @@ function guestMessage(topic,msg){
     startGuestMatch();
    }else unlockGuestControls();
    if(first)SFX.ui();
+  }else if(msg.phase==="counting"){
+   /* chegou na contagem: a partida já vai começar, direto */
+   NET.waiting=false;NET.inMatch=true;
+   showOnlyScreen("lobbyScreen");G.state="menu";
+   document.body.classList.add("inMenu");
+   lobbyUI();
+   queueStatusUI("✅ Partida encontrada! Começando direto 🎲");
+   if(first)SFX.ui();
   }else if(first||G.state!=="playing"){
-   enterLobbyGuest(players,NET.gameMode==="quad"?
+   enterLobbyGuest(players,NET.queueMode===1?
+    "🧍 SOLO: 4 times, 1 por time — a partida começa direto, sem lobby. Bots completam os times 🤖":
+    NET.gameMode==="quad"?
     "Você entrou no lobby! Você cai NO TIME do dono do lobby 🤝 Ele aperta JOGAR e escolhe o modo. 🎙️ Seu microfone abre sozinho — 🔊 muta quando quiser.":
     "Você entrou no lobby do time! Aperte PRONTO e espere o anfitrião iniciar.");
    if(first)SFX.ui();
@@ -12949,6 +13106,13 @@ function guestMessage(topic,msg){
  else if(msg.t==="tolobby"){
   NET.queueParty="";NET.queueState="";queueStatusUI("");
   guestApplyMap(msg.map);guestSyncMode(msg,msg.players||[]);
+  if(msg.solo){
+   /* SOLO acabou: volta pro seu próprio lobby, sem ficar no do outro */
+   NET.queueMode=1;NET.teamSize=1;
+   createRoom(false);
+   queueStatusUI("🧍 SOLO acabou — toque JOGAR pra procurar outra partida direto 🎲");
+   return;
+  }
   NET.finalData=null;
   enterLobbyGuest(msg.players||[],
    "De volta ao lobby! Aperte PRONTO pra próxima partida.");
@@ -13065,6 +13229,7 @@ function applySnapshot(msg){
   if(NET.snapSyncPending)justStarted=true;
  }
  NET.snapSyncPending=false;
+ NET.started=true;NET.inMatch=true;NET.waiting=false;
  G.timeLeft=+msg.time||0;
  /* estado do round vem do anfitrião: placar, fase e contagem iguais pra todos */
  var roundBanner=null;
@@ -13084,6 +13249,12 @@ function applySnapshot(msg){
    G.player.grenades=3;G.player.smokes=1;G.player.injection=1;
    G.player.furyT=0;G.ads=false;G.firing=false;G.reloading=0;
    G.specYaw=null;G.specPitch=null;$("specBar").className="hud";
+   /* round novo: nasce de novo na base fixa do seu time, junto dos
+      companheiros e longe dos outros times (igual ao anfitrião) */
+   var bsG=teamSpawnPos(G.player.team,G.player.slot||0);
+   G.player.pos.set(bsG[0],0,bsG[1]);G.player.y=0;G.player.vy=0;
+   G.player.yaw=Math.atan2(-bsG[0],-bsG[1])+Math.PI;G.player.pitch=0;
+   G.player.climb=null;G.player.climbVis=false;G.player.grounded=true;
    giveShield(G.player); /* domo do round novo; o snapshot confirma o tempo */
    bots.forEach(function(b){if(b.active)giveShield(b);});
    remoteList().forEach(function(r){if(r.inMatch)giveShield(r);});
@@ -13098,6 +13269,12 @@ function applySnapshot(msg){
  (msg.players||[]).forEach(function(pl){
   if(pl.id===NET.myId){
    var p=G.player,wasAlive=p.alive;
+   if(typeof pl.sl==="number")p.slot=clamp(pl.sl|0,0,3);
+   if(justStarted&&pl.alive){
+    /* nascimento: o anfitrião diz o ponto exato da base do meu time */
+    p.pos.set(pl.x,0,pl.z);p.y=pl.y||0;p.vy=0;p.yaw=pl.yaw;p.pitch=0;
+    p.climb=null;p.climbVis=false;p.grounded=true;p.alive=true;
+   }
    if(pl.alive&&!wasAlive){
     /* voltou: é o round novo começando (nunca renasce no mesmo round) */
     p.pos.set(pl.x,0,pl.z);p.y=pl.y||0;p.vy=0;p.yaw=pl.yaw;p.pitch=0;
@@ -13143,6 +13320,7 @@ function applySnapshot(msg){
   if(!r)r=makeRemote(pl.id,cleanName(pl.name)||"AMIGO",pl.ci||1,lookFromWire(pl.look));
   else if(pl.look)r.baseLook=lookFromWire(pl.look);
   if(typeof pl.team!=="undefined")r.team=validTeam(pl.team);
+  if(typeof pl.sl==="number")r.slot=clamp(pl.sl|0,0,3);
   if(typeof pl.rk==="number")r.rk=pl.rk;
   r.dmg=Math.max(0,Math.round(+pl.dmg||0));
   refreshEntLook(r);
@@ -13299,7 +13477,8 @@ function netTick(dt){
  }else if(isGuest()&&NET.welcomed){
   /* garantia final: partida ativa nunca fica com a sala por cima */
   if(NET.started&&G.state==="playing"&&guestOverlayVisible())unlockGuestControls();
-  if(G.state==="playing"&&NET.started){
+  if(G.state==="playing"&&(NET.started||NET.inMatch)){
+   NET.started=true; /* jogando nunca fica sem mandar posição */
    if(now-NET.lastInputAt>=80){
     NET.lastInputAt=now;
     toHost({t:"input",
@@ -14101,7 +14280,7 @@ function step(dt){
  }else{
   p.respawnT-=dt;
   setText("respawnSub",
-   "Renasce em lugar aleatório em "+Math.max(1,Math.ceil(p.respawnT))+"…");
+   "Renasce na base do seu time em "+Math.max(1,Math.ceil(p.respawnT))+"…");
   if(p.respawnT<=0)respawnPlayer();
  }
  /* tiro automático: mirou no inimigo dentro do alcance, atira sozinho */
