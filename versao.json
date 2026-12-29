@@ -1,7 +1,7 @@
 {
   "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/apk-v9/arena-lago-azul-v9.apk",
-  "build": 54,
-  "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=54",
-  "novidades": "Atualizacao automatica corrigida: agora o jogo baixa a versao nova com endereco novo a cada tentativa, tenta de novo sozinho se a internet ou o servidor de arquivos atrasar, e guarda a versao no aparelho sem estourar a memoria. Inclui os graficos mais bonitos, os bots no extremo e as armas realistas das versoes anteriores.",
-  "versao": "1.22.21"
+  "build": 55,
+  "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=55",
+  "novidades": "Correcao da atualizacao automatica: a versao nova agora avisa que abriu bem logo no comeco, sem esperar o jogo inteiro carregar, e so apaga a copia baixada depois de confirmar que guardou a nova no aparelho. Inclui graficos mais bonitos, bots no extremo e armas realistas.",
+  "versao": "1.22.22"
 }

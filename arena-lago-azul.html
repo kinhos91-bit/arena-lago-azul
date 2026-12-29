@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.21";
-var ALA_BUILD=54;
+var ALA_VERSAO="1.22.22";
+var ALA_BUILD=55;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -214,16 +214,37 @@ function cacheReadLocal(localKey){
 }
 function cacheSaveSlot(slot,build,versao,html){
  var localKey=slot==="pending"?HTML_KEY+"_pending":HTML_KEY;
+ var otherKey=slot==="pending"?HTML_KEY:HTML_KEY+"_pending";
  var idbKey=slot==="pending"?"gameHtmlPending":"gameHtml";
  var rec={build:build,versao:versao,html:html,savedAt:Date.now()};
- try{localStorage.removeItem(localKey);}catch(e){}
- return withTimeout(idbOp("readwrite",function(s){return s.put(rec,idbKey);}),15000)
-  .then(function(){return true;},function(){
+ /* 1.22.22: duas copias de ~4,4 MB nao cabem juntas no
+    localStorage do WebView; a copia local do outro slot sai
+    antes de gravar (a do IndexedDB continua la). E so da
+    como guardado depois de LER DE VOLTA e conferir o build:
+    antes, gravacao que falhava passava como sucesso, o
+    pendente era apagado e a proxima abertura voltava pra
+    versao antiga pedindo pra baixar de novo. */
+ try{localStorage.removeItem(localKey);localStorage.removeItem(otherKey);}catch(e){}
+ function okRec(r){return !!(r&&r.build===build&&typeof r.html==="string"&&
+  r.html.length===html.length&&validateHtml(r.html,build));}
+ return withTimeout(idbOp("readwrite",function(st){return st.put(rec,idbKey);}),15000)
+  .then(function(){
+   return withTimeout(idbOp("readonly",function(st){return st.get(idbKey);}),10000)
+    .then(okRec,function(){return false;});
+  },function(){return false;})
+  .then(function(saved){
+   if(saved)return true;
    return withTimeout(cacheApiSave(slot,build,versao,html),15000)
-    .then(function(){return true;},function(){
-     try{localStorage.setItem(localKey,JSON.stringify(rec));return true;}
-     catch(e){return false;}
-    });
+    .then(function(){
+     return withTimeout(cacheApiRead(slot),10000).then(okRec,function(){return false;});
+    },function(){return false;});
+  })
+  .then(function(saved){
+   if(saved)return true;
+   try{
+    localStorage.setItem(localKey,JSON.stringify(rec));
+    return okRec(cacheReadLocal(localKey));
+   }catch(e){return false;}
   });
 }
 function cacheDeleteSlot(slot){
@@ -454,7 +475,7 @@ function applyHtml(html,build,versao,info){
   var m=loadMeta();
   if(m.okBuild===awaitingBuild){applyOk();return;}
   applyFail();
- },25000);
+ },60000);
 }
 function applyOk(){
  if(!boot.applying)return;
@@ -469,12 +490,21 @@ function applyOk(){
  /* abriu bem: agora sim vira a versão guardada pras próximas aberturas */
  cacheSaveSlot("good",build,versao,html).then(function(saved){
   meta=loadMeta();
-  if(saved){meta.cacheBuild=build;meta.cacheVersao=versao;}
-  if(meta.pendingBuild&&meta.pendingBuild<=build){
-   delete meta.pendingBuild;delete meta.pendingVersao;
-   cacheDeleteSlot("pending");
+  if(saved){
+   meta.cacheBuild=build;meta.cacheVersao=versao;
+   if(meta.pendingBuild&&meta.pendingBuild<=build){
+    delete meta.pendingBuild;delete meta.pendingVersao;
+    cacheDeleteSlot("pending");
+   }
+   saveMeta();
+  }else{
+   /* nao conseguiu guardar como boa: mantem como pendente
+      (proxima abertura abre ela) em vez de apagar e voltar
+      pra versao antiga */
+   meta.pendingBuild=build;meta.pendingVersao=versao;
+   saveMeta();
+   cacheSaveSlot("pending",build,versao,html).then(function(){},function(){});
   }
-  saveMeta();
  },function(){});
  hideOverlay();
  stopCurrentGame(); /* garante: nada da versão antiga tocando atrás */
@@ -560,7 +590,53 @@ if(fromCache){
    if(window.parent&&window.parent!==window)
     window.parent.postMessage({ala:"boot-failed",build:ALA_BUILD},"*");
   }catch(e){}
- },20000);
+ },60000);
+}
+
+/* 1.22.22: sinal de "abriu bem" CEDO. Antes ele so saia no fim
+   da inicializacao completa do jogo; no celular, com a versao
+   antiga atras do quadro, isso passava dos 20-25s dos vigias,
+   a versao nova era marcada como quebrada e voltava o aviso
+   de baixar, mesmo tendo baixado e aberto. Agora, ao comecar
+   a carregar a versao guardada (ja validada por quem chamou),
+   avisa na hora: quem chamou esconde a tela de atualizando,
+   libera a versao antiga e guarda esta como boa. Se der erro
+   de script antes do jogo ficar pronto, marca como quebrada
+   pra proxima abertura nao insistir nela. */
+if(fromCache){
+ try{
+  var anc=window.parent&&window.parent.parent;
+  for(var ai=0;ai<4&&anc&&anc!==window;ai++){
+   try{
+    var ast=anc.document&&anc.document.getElementById("stage");
+    if(ast)ast.style.display="none";
+    if(anc.renderer){
+     if(anc.renderer.dispose)anc.renderer.dispose();
+     if(anc.renderer.forceContextLoss)anc.renderer.forceContextLoss();
+    }
+    if(anc.AC&&anc.AC.suspend)anc.AC.suspend();
+   }catch(e2){}
+   if(!anc.parent||anc.parent===anc)break;
+   anc=anc.parent;
+  }
+ }catch(e){}
+ meta.okBuild=ALA_BUILD;
+ meta.cacheBuild=ALA_BUILD;
+ meta.cacheVersao=ALA_VERSAO;
+ if(meta.failedBuild===ALA_BUILD)delete meta.failedBuild;
+ delete meta.attemptBuild;delete meta.attemptCount;
+ saveMeta();
+ try{
+  if(window.parent&&window.parent!==window)
+   window.parent.postMessage({ala:"boot-ok",build:ALA_BUILD},"*");
+ }catch(e){}
+ window.addEventListener("error",function(ev){
+  if(readySent)return;
+  meta=loadMeta();
+  meta.failedBuild=ALA_BUILD;
+  if(meta.cacheBuild===ALA_BUILD){delete meta.cacheBuild;delete meta.cacheVersao;}
+  saveMeta();
+ });
 }
 
 /* ---- conferir + baixar a versão nova ---- */
