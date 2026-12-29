@@ -1,7 +1,7 @@
 {
   "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/v1.9.0/arena-lago-azul-v5.apk",
-  "build": 31,
+  "build": 33,
   "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
-  "novidades": "Ping no cantinho, nick e ID registrados no servidor, alto-falante para mutar/desmutar na party.",
-  "versao": "1.20.0"
+  "novidades": "Online por modos SOLO DUPLA TRIO SQUAD, lobby de amigos no mesmo time, ligas ate Surreal com medalha no nick, microfone corrigido.",
+  "versao": "1.22.0"
 }
