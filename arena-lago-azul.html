@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.10";
-var ALA_BUILD=43;
+var ALA_VERSAO="1.22.11";
+var ALA_BUILD=44;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -2625,8 +2625,8 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.10";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||43;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.11";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||44;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 /* ============ SERVIDOR DEDICADO (obrigatório) ============
@@ -2884,8 +2884,8 @@ document.addEventListener("visibilitychange",function(){
  if(!document.hidden)medirPing();
 });
 $("howto").innerHTML=isTouch
- ?"<b>Joystick esquerdo</b> anda · <b>arraste o dedo no meio da tela</b> pra mirar (botões ficam pequenos no canto direito)<br>O tiro é <b>manual</b>: segure o botão grande <b>ATIRAR</b>, ao lado do botão de mirar, pra atirar — a <b>ASSISTÊNCIA DE MIRA boa</b> já vem ligada e gruda a mira no inimigo perto, acompanhando ele.<br>🎧 <b>Use fone</b>: passos e tiros têm direção e distância, e cada arma tem um som!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br>Barra de baixo troca de arma · <b>3 granadas</b> · <b>1 smoke</b> · <b>seringa</b> no canto enche a vida (1 por round no online).<br>Ao renascer (sempre na <b>base fixa do seu time</b>, longe dos outros times) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>Bastão</b> bate forte de perto · <b>☠</b> cheio = <b>fúria</b>: aura de ki vermelho, tela vermelha com os inimigos destacados em vermelho, dano dobrado e <b>+50% de velocidade</b> por 6s.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim."
- :"<b>WASD</b> anda · <b>mouse</b> mira (clique na tela pra travar)<br>O tiro é <b>manual</b>: segure o botão grande <b>ATIRAR</b>, ao lado do botão de mirar, pra atirar — a <b>ASSISTÊNCIA DE MIRA boa</b> já vem ligada e gruda a mira no inimigo perto, acompanhando ele.<br>🎧 <b>Use fone</b>: passos e tiros têm direção e distância, e cada arma tem um som!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br><b>1–5</b> armas · <b>botão direito</b> mira · <b>Espaço</b> pula · <b>Shift</b> corre<br><b>G</b> granada (3) · <b>H</b> smoke (1) · <b>F</b> injeção vida toda (1) · <b>Esc</b> pausa<br>Ao renascer (sempre na <b>base fixa do seu time</b>, longe dos outros times) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim.";
+ ?"<b>Joystick esquerdo</b> anda · <b>arraste o dedo no meio da tela</b> pra mirar (botões ficam pequenos no canto direito)<br>O tiro é <b>manual</b>: segure o botão grande <b>ATIRAR</b>, ao lado do botão de mirar, pra atirar — a <b>ASSISTÊNCIA DE MIRA boa</b> já vem ligada e gruda a mira no inimigo perto, acompanhando ele.<br>🎧 <b>Use fone</b>: passos e tiros têm direção e distância, e cada arma tem um som!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br><b>Parede protege de verdade:</b> tiro e explosão de granada param na estrutura — atrás de parede/caixa ninguém apanha, e a granada ricocheteia. Usa a cobertura, porque os <b>bots acertam 95% dos tiros</b> com visão livre e usam cobertura, flanco e recuo!<br>Barra de baixo troca de arma · <b>3 granadas</b> · <b>1 smoke</b> · <b>seringa</b> no canto enche a vida (1 por round no online).<br>Ao renascer (sempre na <b>base fixa do seu time</b>, longe dos outros times) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>Bastão</b> bate forte de perto · <b>☠</b> cheio = <b>fúria</b>: aura de ki vermelho, tela vermelha com os inimigos destacados em vermelho, dano dobrado e <b>+50% de velocidade</b> por 6s.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim."
+ :"<b>WASD</b> anda · <b>mouse</b> mira (clique na tela pra travar)<br>O tiro é <b>manual</b>: segure o botão grande <b>ATIRAR</b>, ao lado do botão de mirar, pra atirar — a <b>ASSISTÊNCIA DE MIRA boa</b> já vem ligada e gruda a mira no inimigo perto, acompanhando ele.<br>🎧 <b>Use fone</b>: passos e tiros têm direção e distância, e cada arma tem um som!<br>Longe demais aparece <b>FORA DE ALCANCE</b> com os metros que faltam.<br><b>Parede protege de verdade:</b> tiro e explosão de granada param na estrutura — atrás de parede/caixa ninguém apanha, e a granada ricocheteia. Usa a cobertura, porque os <b>bots acertam 95% dos tiros</b> com visão livre e usam cobertura, flanco e recuo!<br><b>1–5</b> armas · <b>botão direito</b> mira · <b>Espaço</b> pula · <b>Shift</b> corre<br><b>G</b> granada (3) · <b>H</b> smoke (1) · <b>F</b> injeção vida toda (1) · <b>Esc</b> pausa<br>Ao renascer (sempre na <b>base fixa do seu time</b>, longe dos outros times) e no início da partida, <b>domo branco</b> de invencibilidade por <b>3s</b>: não atira nem toma dano.<br><b>Escadas coladas nas casas/prédios</b>: empurre o movimento contra a parede pra subir pro telhado/varanda e puxe pra fora pra descer.<br><b>4 TIMES automático:</b> azul × vermelho × amarelo × verde, <b>2 por time</b> (bots completam). Solo já entra nos 4 times; online, ao iniciar cada pessoa vai automaticamente pra um time diferente — com 2 pessoas, só 2 times entram. No lobby, aperte <b>PRONTO</b> — seu time é automático, ninguém escolhe cor. <b>Ranking</b> só com o top 3 em kills no canto esquerdo e resumo no fim.";
 
 /* ============ ÁUDIO (sintetizado) ============ */
 var AC=null,soundOn=true;
@@ -4918,6 +4918,13 @@ function addRotatedCollider(x,z,len,dep,h,ry){
      I.box(horiz?.85:.8,1.2,horiz?.8:.85,WALL,
       horiz?cx+off:cx,1.65,horiz?cz:cz+off);}
     addCollider(cx,cz,w,d,1.05);
+    /* verga e pilares da janela também são parede pro tiro
+       (1.22.11): só o vão da janela deixa a bala passar */
+    addCollider(cx,cz,w,d,3.4,{y0:2.25});
+    for(var pk=0;pk<=n;pk++){
+     var poff=-segLen/2+segLen*pk/n;
+     addCollider(horiz?cx+poff:cx,horiz?cz:cz+poff,
+      horiz?.85:.8,horiz?.8:.85,2.25,{y0:1.05});}
    }else{
     I.box(w,3.4,d,WALL,cx,1.7,cz);
     addCollider(cx,cz,w,d,3.4);
@@ -6219,13 +6226,15 @@ function netPhase(){
 
 /* ============ ESTADO ============ */
 bots.forEach(function(b){b.active=true;b.targetPos=b.pos.clone();b.targetYaw=b.yaw;b._tagPct=-1;});
-var DIFFS=[ /* Fácil / Médio / Difícil: reação, mira, visão, audição
-   e esperteza (flanco, cobertura, granada) mudam de verdade */
- {botDmg:4,botAcc:.30,botReact:1.15,botSpeed:.9,
+var DIFFS=[ /* Fácil / Médio / Difícil: reação, dano, visão, audição
+   e esperteza (flanco, cobertura, granada) mudam de verdade.
+   Acerto do bot é 95% em qualquer dificuldade (1.22.11), com
+   visão livre e dentro do alcance — atrás de parede, zero. */
+ {botDmg:4,botAcc:.95,botReact:1.15,botSpeed:.9,
   sight:44,hear:24,head:.10,think:.5,flank:.15,cover:.3,skill:.35},
- {botDmg:6,botAcc:.42,botReact:.85,botSpeed:1,
+ {botDmg:6,botAcc:.95,botReact:.85,botSpeed:1,
   sight:52,hear:34,head:.20,think:.32,flank:.45,cover:.6,skill:.65},
- {botDmg:8,botAcc:.55,botReact:.55,botSpeed:1.12,
+ {botDmg:8,botAcc:.95,botReact:.55,botSpeed:1.12,
   sight:62,hear:44,head:.34,think:.2,flank:.75,cover:.9,skill:1}
 ];
 /* bots da RANKED (online): bem apelões e subindo com a liga do
@@ -6234,21 +6243,21 @@ var DIFFS=[ /* Fácil / Médio / Difícil: reação, mira, visão, audição
    (flanco, cobertura, granada, smoke, fuga e cura) */
 var RANKED_DIFFS=[ /* Ferro, Bronze, Prata, Ouro, Esmeralda,
                        Diamante, Mestre, Surreal */
- {botDmg:5,botAcc:.34,botReact:1.0,botSpeed:.95,
+ {botDmg:5,botAcc:.95,botReact:1.0,botSpeed:.95,
   sight:48,hear:28,head:.14,think:.42,flank:.25,cover:.45,skill:.45},
- {botDmg:6,botAcc:.40,botReact:.88,botSpeed:1.0,
+ {botDmg:6,botAcc:.95,botReact:.88,botSpeed:1.0,
   sight:52,hear:32,head:.18,think:.36,flank:.38,cover:.58,skill:.58},
- {botDmg:7,botAcc:.46,botReact:.76,botSpeed:1.05,
+ {botDmg:7,botAcc:.95,botReact:.76,botSpeed:1.05,
   sight:56,hear:37,head:.23,think:.30,flank:.52,cover:.70,skill:.72},
- {botDmg:9,botAcc:.53,botReact:.64,botSpeed:1.10,
+ {botDmg:9,botAcc:.95,botReact:.64,botSpeed:1.10,
   sight:61,hear:42,head:.29,think:.25,flank:.66,cover:.82,skill:.88},
- {botDmg:10,botAcc:.60,botReact:.54,botSpeed:1.15,
+ {botDmg:10,botAcc:.95,botReact:.54,botSpeed:1.15,
   sight:66,hear:47,head:.35,think:.21,flank:.78,cover:.92,skill:1.05},
- {botDmg:13,botAcc:.70,botReact:.40,botSpeed:1.23,
+ {botDmg:13,botAcc:.95,botReact:.40,botSpeed:1.23,
   sight:74,hear:55,head:.46,think:.15,flank:.92,cover:1,skill:1.35},
- {botDmg:16,botAcc:.79,botReact:.30,botSpeed:1.30,
+ {botDmg:16,botAcc:.95,botReact:.30,botSpeed:1.30,
   sight:80,hear:61,head:.55,think:.11,flank:.98,cover:1,skill:1.60},
- {botDmg:20,botAcc:.90,botReact:.20,botSpeed:1.40,
+ {botDmg:20,botAcc:.95,botReact:.20,botSpeed:1.40,
   sight:90,hear:70,head:.65,think:.07,flank:1,cover:1,skill:2.0}
 ];
 function leagueIndexOf(pts){
@@ -6309,21 +6318,28 @@ function collide(pos,radius,feetY){
   }
  }
 }
-/* raio × caixas (para tiros e visão) — retorna distância ou Infinity */
+/* raio × caixas (para tiros e visão) — retorna distância até a
+   primeira parede/estrutura ou maxDist. Sem alocar nada no caminho:
+   roda em todo tiro, percepção e validação, sem pesar no celular. */
 function rayBoxes(origin,dir,maxDist){
- var best=maxDist;
+ var best=maxDist,ox=origin.x,oy=origin.y,oz=origin.z;
+ var dx=dir.x,dy=dir.y,dz=dir.z;
  for(var i=0;i<colliders.length;i++){var c=colliders[i];
-  var tmin=0,tmax=best,ok=true;
-  var mins=[c.minX,c.y0||0,c.minZ],maxs=[c.maxX,c.h,c.maxZ];
-  var o=[origin.x,origin.y,origin.z],d=[dir.x,dir.y,dir.z];
-  for(var a=0;a<3;a++){
-   if(Math.abs(d[a])<1e-8){if(o[a]<mins[a]||o[a]>maxs[a]){ok=false;break;}}
-   else{var inv=1/d[a],t1=(mins[a]-o[a])*inv,t2=(maxs[a]-o[a])*inv;
-    if(t1>t2){var tmp=t1;t1=t2;t2=tmp;}
-    tmin=Math.max(tmin,t1);tmax=Math.min(tmax,t2);
-    if(tmin>tmax){ok=false;break;}}
-  }
-  if(ok&&tmin<best&&tmin>0.01)best=tmin;
+  var tmin=0,tmax=best,t1,t2,inv,tmp;
+  if(Math.abs(dx)<1e-8){if(ox<c.minX||ox>c.maxX)continue;}
+  else{inv=1/dx;t1=(c.minX-ox)*inv;t2=(c.maxX-ox)*inv;
+   if(t1>t2){tmp=t1;t1=t2;t2=tmp;}
+   if(t1>tmin)tmin=t1;if(t2<tmax)tmax=t2;if(tmin>tmax)continue;}
+  var y0=c.y0||0;
+  if(Math.abs(dy)<1e-8){if(oy<y0||oy>c.h)continue;}
+  else{inv=1/dy;t1=(y0-oy)*inv;t2=(c.h-oy)*inv;
+   if(t1>t2){tmp=t1;t1=t2;t2=tmp;}
+   if(t1>tmin)tmin=t1;if(t2<tmax)tmax=t2;if(tmin>tmax)continue;}
+  if(Math.abs(dz)<1e-8){if(oz<c.minZ||oz>c.maxZ)continue;}
+  else{inv=1/dz;t1=(c.minZ-oz)*inv;t2=(c.maxZ-oz)*inv;
+   if(t1>t2){tmp=t1;t1=t2;t2=tmp;}
+   if(t1>tmin)tmin=t1;if(t2<tmax)tmax=t2;if(tmin>tmax)continue;}
+  if(tmin<best&&tmin>0.01)best=tmin;
  }
  return best;
 }
@@ -6352,7 +6368,27 @@ function hasLOS(a,b){
  var dir=new THREE.Vector3().subVectors(b,a);var dist=dir.length();
  if(dist<.01)return true;dir.normalize();
  if(segmentBlockedBySmoke(a,b))return false;
- return rayBoxes(a,dir,dist)>=dist-.4;
+ return rayBoxes(a,dir,dist)>=dist-.12;
+}
+/* FÍSICA DE PAREDE (1.22.11): estrutura entre dois pontos barra o
+   tiro/dano — quem está atrás da parede não apanha. A margem é só
+   o corpo espiando na quina: parede colada no alvo (centro a ~.55m
+   da face) continua barrando. Fumaça NÃO barra bala, só a visão. */
+function wallBetween(a,b,margin){
+ var dir=new THREE.Vector3().subVectors(b,a);var dist=dir.length();
+ if(dist<.01)return false;dir.normalize();
+ return rayBoxes(a,dir,dist)<dist-(margin===undefined?.35:margin);
+}
+function entEye(ent){return new THREE.Vector3(ent.pos.x,1.62+(ent.y||0),ent.pos.z);}
+function entChest(ent){return new THREE.Vector3(ent.pos.x,1.28+(ent.y||0),ent.pos.z);}
+/* explosão também não atravessa parede: peito e cabeça escondidos
+   atrás da estrutura = dano zero; só a cabeça de fora (cobertura
+   baixa) = dano bem reduzido; visão livre = dano cheio. */
+function blastMul(pos,ent){
+ var chest=entChest(ent);
+ if(!wallBetween(pos,chest,.3))return 1;
+ var head=new THREE.Vector3(ent.pos.x,1.92+(ent.y||0),ent.pos.z);
+ return wallBetween(pos,head,.3)?0:.45;
 }
 function eyePos(){var p=G.player;return new THREE.Vector3(p.pos.x,p.y+(p.crouch?1.15:1.62),p.pos.z);}
 function botEye(b){return new THREE.Vector3(b.pos.x,1.62+b.y,b.pos.z);}
@@ -6749,6 +6785,11 @@ function playerShoot(target){
    var dHead=raySphere(origin,dir,new THREE.Vector3(ent.pos.x,1.94+ent.y,ent.pos.z),.36);
    var dBody=raySphere(origin,dir,new THREE.Vector3(ent.pos.x,1.25+ent.y,ent.pos.z),.58);
    var d=Math.min(dHead,dBody);
+   /* parede na frente do tronco barra, mesmo com o alvo colado
+      do outro lado (a esfera do corpo não vaza pela estrutura) */
+   var centerDist=origin.distanceTo(
+    new THREE.Vector3(ent.pos.x,1.28+ent.y,ent.pos.z));
+   if(wallDist<centerDist-.35)return;
    if(d<bestDist&&d<=w.range){bestDist=d;bestEnt=ent;bestKind=kind;bestId=id;bestHead=dHead<=dBody;}
   }
   bots.forEach(function(b,i){
@@ -6893,19 +6934,59 @@ function explodeGrenade(gr){
   var ownerBot=bots.indexOf(owner)>=0,entBot=bots.indexOf(ent)>=0;
   return ownerBot===entBot;
  }
+ /* parede entre a explosão e o alvo = sem dano do outro lado */
  bots.forEach(function(b){if(!b.alive||!b.active)return;
   if(grenFriendly(b))return;
   var d=b.pos.distanceTo(pos);
-  if(d<6.5)damageBot(b,Math.round(80*(1-d/7.5)*fury),owner,false,"✸");});
+  if(d<6.5){var bm=blastMul(pos,b);
+   if(bm>0)damageBot(b,Math.round(80*(1-d/7.5)*fury*bm),owner,false,"✸");}});
  remoteList().forEach(function(r){if(!r.alive||!r.inMatch)return;
   if(grenFriendly(r))return;
   var d=r.pos.distanceTo(pos);
-  if(d<6.5)damageRemote(r,Math.round(80*(1-d/7.5)*fury),owner,false,"✸");});
+  if(d<6.5){var bm2=blastMul(pos,r);
+   if(bm2>0)damageRemote(r,Math.round(80*(1-d/7.5)*fury*bm2),owner,false,"✸");}});
  var pd=G.player.pos.distanceTo(pos);
- if(pd<5&&G.player.alive&&!grenFriendly(G.player))
-  damagePlayer(Math.round(30*(1-pd/5.5)),owner);
- else if(pd<5&&G.player.alive&&owner===G.player&&!isOnline())
-  damagePlayer(Math.round(30*(1-pd/5.5)),null); /* solo: sua granada te machuca */
+ var pm=(pd<5&&G.player.alive)?blastMul(pos,G.player):0;
+ if(pd<5&&G.player.alive&&pm>0&&!grenFriendly(G.player))
+  damagePlayer(Math.round(30*(1-pd/5.5)*pm),owner);
+ else if(pd<5&&G.player.alive&&pm>0&&owner===G.player&&!isOnline())
+  damagePlayer(Math.round(30*(1-pd/5.5)*pm),null); /* solo: sua granada te machuca */
+}
+/* granada/smoke com física: bate na parede/caixa/telhado e
+   ricocheteia amortecida, em vez de atravessar a estrutura.
+   Poucas granadas por vez: custo desprezível no celular. */
+function grenadeCollide(gr,prev){
+ var p=gr.mesh.position,v=gr.vel,r=.14;
+ var lists=[PLATFORMS[currentMap],AUTO_PLATFORMS[currentMap]];
+ for(var li=0;li<2;li++){var pls=lists[li];
+  for(var pi2=0;pi2<pls.length;pi2++){var pl=pls[pi2];
+   if(v.y<0&&prev.y>=pl.top+r-.02&&p.y<pl.top+r&&
+      p.x>=pl.minX-r&&p.x<=pl.maxX+r&&p.z>=pl.minZ-r&&p.z<=pl.maxZ+r){
+    p.y=pl.top+r;v.y=Math.abs(v.y)*.42;v.x*=.72;v.z*=.72;
+    if(Math.abs(v.y)<.8)v.y=0;
+   }}}
+ for(var i=0;i<colliders.length;i++){var c=colliders[i];
+  var y0=c.y0||0;
+  if(p.y<y0-r||p.y>c.h+r)continue;
+  if(p.x<c.minX-r||p.x>c.maxX+r||p.z<c.minZ-r||p.z>c.maxZ+r)continue;
+  /* entrou por qual face? (posição anterior fora da caixa) */
+  if(prev.x<=c.minX-r&&v.x>0){p.x=c.minX-r;v.x=-v.x*.45;v.y*=.85;v.z*=.85;}
+  else if(prev.x>=c.maxX+r&&v.x<0){p.x=c.maxX+r;v.x=-v.x*.45;v.y*=.85;v.z*=.85;}
+  else if(prev.z<=c.minZ-r&&v.z>0){p.z=c.minZ-r;v.z=-v.z*.45;v.y*=.85;v.x*=.85;}
+  else if(prev.z>=c.maxZ+r&&v.z<0){p.z=c.maxZ+r;v.z=-v.z*.45;v.y*=.85;v.x*=.85;}
+  else if(prev.y>=c.h+r&&v.y<0){p.y=c.h+r;v.y=Math.abs(v.y)*.42;v.x*=.72;v.z*=.72;
+   if(Math.abs(v.y)<.8)v.y=0;}
+  else if(prev.y<=y0-r&&v.y>0){p.y=y0-r;v.y=-Math.abs(v.y)*.4;}
+  else{ /* nasceu dentro / quina: sai pelo lado mais perto */
+   var dl=p.x-(c.minX-r),dr=(c.maxX+r)-p.x,
+       dn=p.z-(c.minZ-r),ds=(c.maxZ+r)-p.z,
+       m=Math.min(dl,dr,dn,ds);
+   if(m===dl){p.x=c.minX-r;if(v.x>0)v.x=-v.x*.45;}
+   else if(m===dr){p.x=c.maxX+r;if(v.x<0)v.x=-v.x*.45;}
+   else if(m===dn){p.z=c.minZ-r;if(v.z>0)v.z=-v.z*.45;}
+   else{p.z=c.maxZ+r;if(v.z<0)v.z=-v.z*.45;}
+  }
+ }
 }
 function popSmoke(gr){
  var pos=gr.mesh.position.clone();pos.y=Math.max(1.1,pos.y);
@@ -6954,7 +7035,10 @@ function useFury(){
    maior. Troca de arma pela distância, mira na cabeça às vezes,
    granada em agrupado/escondido/no telhado, smoke pra fugir ou
    atravessar área aberta e injeção escondido atrás de cobertura.
-   A dificuldade muda reação, mira, audição, visão e esperteza.
+   A dificuldade muda reação, dano, audição, visão e esperteza;
+   o acerto é 95% com visão livre (1.22.11) e zero atrás de
+   parede — cobertura conferida escondida do inimigo, caça pela
+   última posição contornando a quina, smoke e injeção escondido.
    Percepção e decisão rodam em intervalos (não a cada quadro),
    pra não pesar no celular. */
 var lastFight={x:0,z:0,t:-99}; /* onde foi o último tiroteio */
@@ -7130,7 +7214,11 @@ function botPerceive(b){
 }
 /* ponto atrás de uma caixa/parede, escondido do inimigo */
 function botCoverPoint(b,ex,ez,maxD){
- var best=null,bestScore=1e9;
+ /* candidatos atrás de parede/caixa, do mais perto pro mais longe;
+    depois confere de verdade (só nos melhores, pra não pesar) se
+    o ponto fica ESCONDIDO do olho do inimigo — cobertura que não
+    esconde não serve, o bot escolhe outra */
+ var cands=[];
  for(var i=0;i<colliders.length;i++){
   var c=colliders[i];
   if(c.h<1.05||c.y0)continue;
@@ -7144,10 +7232,18 @@ function botCoverPoint(b,ex,ez,maxD){
   if(Math.abs(px)>ARENA-1.5||Math.abs(pz)>ARENA-1.5)continue;
   if(!spawnPointSafe(px,pz))continue;
   var score=Math.hypot(px-b.pos.x,pz-b.pos.z)+
-   Math.max(0,10-dl)*.4+(c.h<1.5?4:0);
-  if(score<bestScore){bestScore=score;best={x:px,z:pz};}
+   Math.max(0,10-dl)*.4+(c.h<1.5?4:c.h>=2.2?-1.5:0);
+  cands.push({x:px,z:pz,score:score});
  }
- return best;
+ cands.sort(function(a,b2){return a.score-b2.score;});
+ var eyeE=new THREE.Vector3(ex,1.62,ez),fallback=null;
+ for(var k=0;k<Math.min(cands.length,8);k++){
+  var cd=cands[k];
+  if(!fallback)fallback=cd;
+  if(wallBetween(eyeE,new THREE.Vector3(cd.x,1.28,cd.z),.2))
+   return{x:cd.x,z:cd.z}; /* escondido de verdade atrás da estrutura */
+ }
+ return fallback?{x:fallback.x,z:fallback.z}:null;
 }
 function botSetCover(b,cp,ex,ez){
  b.aiState="cover";b.stateT=G.elapsed;b.goal=cp;b.moveMul=1.12;
@@ -7201,11 +7297,11 @@ function botUseUtility(b,vis,ex,ez,dist){
    botThrow(b,"gren",gx+rand(-spread,spread),gz+rand(-spread,spread));
   }else b.grenT=rand(1.6,3.2);
  }
- if(b.smokes>0&&b.smokeT<=0&&vis&&dist>19&&dist<40&&diff.skill>.4&&
+ if(b.smokes>0&&b.smokeT<=0&&vis&&dist>8&&dist<40&&diff.skill>.4&&
     b.aiState!=="retreat"){
   var dangerEye=(b.enemy.y||0)>2.4||b.enemy.weaponIdx===3||
-   (b.enemy===G.player&&G.weapon===3);
-  if(dangerEye&&Math.random()<diff.skill*.8){
+   (b.enemy===G.player&&G.weapon===3)||b.hp<48;
+  if((dangerEye&&(dist>19||b.hp<48))&&Math.random()<diff.skill*.8){
    b.smokes--;b.smokeT=rand(9,15);
    botThrow(b,"smoke",(b.pos.x+ex)/2,(b.pos.z+ez)/2);
   }else b.smokeT=rand(2,4);
@@ -7292,8 +7388,8 @@ function botThink(b){
    b.flankT=rand(3,6);
   }
   /* machucado ou tomando tiro: cobertura e peek */
-  if((b.hp<60||(now-b.lastHurtT<2&&b.hp<78))&&
-     Math.random()<diff.cover+.3){
+  if((b.hp<62||(now-b.lastHurtT<2.5&&b.hp<86))&&
+     Math.random()<diff.cover+.35){
    var cp2=botCoverPoint(b,ex,ez,16);
    if(cp2){botSetCover(b,cp2,ex,ez);return;}
   }
@@ -7311,7 +7407,15 @@ function botThink(b){
  if(memFresh){
   if(dist<3.5&&now-b.memT>2.2)b.mem=null;
   else{
-   b.aiState="hunt";b.stateT=now;b.goal={x:b.mem.x,z:b.mem.z};
+   /* caça pela última posição vista/ouvida contornando pela
+      lateral: chega na quina da cobertura, não de frente pra ela */
+   b.aiState="hunt";b.stateT=now;
+   if(dist>11){
+    var hdx=(b.mem.x-b.pos.x)/dist,hdz=(b.mem.z-b.pos.z)/dist;
+    var gx2=b.mem.x+(-hdz)*4.2*b.flankSide,
+        gz2=b.mem.z+(hdx)*4.2*b.flankSide;
+    b.goal=spawnPointSafe(gx2,gz2)?{x:gx2,z:gz2}:{x:b.mem.x,z:b.mem.z};
+   }else b.goal={x:b.mem.x,z:b.mem.z};
    b.moveMul=dist>26?1.14:.94;return;
   }
  }
@@ -7372,21 +7476,43 @@ function botShootAt(b,victimKind,victimEnt){
   tp.x+=b.enemyVel.x*dist/95*diff.skill;
   tp.z+=b.enemyVel.z*dist/95*diff.skill;
  }
+ /* fora do alcance da arma não acerta (nem gasta o tiro) */
+ var bw=WEAPONS[b.weaponIdx||0];
+ if(dist>bw.range+.5)return;
  shotSound(b.weaponIdx||0,b.pos.x,b.pos.z);
  botHearShot(b.pos.x,b.pos.z,b,b.weaponIdx);
- var end=tp.clone();
- var acc=diff.botAcc*(victimKind==="bot"?.82:1);
- acc*=clamp(1.32-dist/72,.32,1);
- if(head)acc*=.72;
- var vSpeed=b.enemyVel?Math.hypot(b.enemyVel.x,b.enemyVel.z):0;
- acc*=clamp(1.12-vSpeed*.055,.55,1.05);
- if(b.aiState==="advance"||b.aiState==="flank")acc*=.85;
- var hit=Math.random()<acc;
- if(!hit){
-  end.x+=rand(-1.6,1.6);end.y+=rand(-.7,.9);end.z+=rand(-1.6,1.6);
- }
  var muzzle=new THREE.Vector3(b.pos.x+Math.sin(b.yaw)*.8,1.48+b.y,
   b.pos.z+Math.cos(b.yaw)*.8);
+ /* PAREDE BARRA (1.22.11): estrutura entre o bot e o alvo = tiro
+    para na parede, com impacto nela e dano ZERO em quem está
+    atrás — mesmo que ele tenha acabado de sumir pra cobertura. */
+ var toTp=new THREE.Vector3().subVectors(tp,from);
+ var tpDist=toTp.length();toTp.normalize();
+ var wallD=rayBoxes(from,toTp,tpDist);
+ if(wallD<tpDist-.35){
+  var impact=from.clone().addScaledVector(toTp,wallD);
+  tracer(muzzle,impact,[0xff9a7a,0xffd27a,0xffffff,0x9fe8ff,0xffb26b]
+   [b.weaponIdx||0]);
+  burst(impact.x,impact.y,impact.z,5,0xd9c9a8,1.8,1.2,.4);
+  burst(muzzle.x,muzzle.y,muzzle.z,3,0xffc266,1.2,.4,.2);
+  if(isHost())transmit({t:"fx",kind:"shot",w:b.weaponIdx||0,
+   a:[+muzzle.x.toFixed(2),+muzzle.y.toFixed(2),+muzzle.z.toFixed(2)],
+   b:[+impact.x.toFixed(2),+impact.y.toFixed(2),+impact.z.toFixed(2)],
+   c:[0xff9a7a,0xffd27a,0xffffff,0x9fe8ff,0xffb26b][b.weaponIdx||0]});
+  return;
+ }
+ var end=tp.clone();
+ /* 95% de acerto com visão livre e dentro do alcance (1.22.11):
+    só 1 em 20 tiros erra, sem desconto por distância/movimento */
+ var hit=Math.random()<.95;
+ if(!hit){
+  end.x+=rand(-1.6,1.6);end.y+=rand(-.7,.9);end.z+=rand(-1.6,1.6);
+  /* o erro também para na parede, não atravessa a estrutura */
+  var toEnd=new THREE.Vector3().subVectors(end,from);
+  var endDist=toEnd.length();toEnd.normalize();
+  var endWall=rayBoxes(from,toEnd,endDist);
+  if(endWall<endDist)end=from.clone().addScaledVector(toEnd,endWall);
+ }
  var tracerCor=[0xff9a7a,0xffd27a,0xffffff,0x9fe8ff,0xffb26b]
   [b.weaponIdx||0];
  tracer(muzzle,end,tracerCor);
@@ -7464,9 +7590,16 @@ function updateBot(b,dt){
    if(ss.dist<18)tone(700,420,.07,"square",.05*ss.vol,ss.pan);
   }
  }
- /* escondido e machucado: injeção atrás da cobertura */
- if(!vis&&b.injection>0&&b.hp<58&&!shielded(b)&&
-    (now-b.memT>2.5||b.aiState==="cover")){
+ /* escondido e machucado: injeção atrás da cobertura — confere
+    (espaçado, 2x/s) se a parede realmente esconde ele do inimigo */
+ b._healCheckT=(b._healCheckT||0)-dt;
+ if(b._healCheckT<=0){b._healCheckT=.5;
+  b._hidden=(!b.enemy||!b.enemy.alive)||
+   wallBetween(entEye(b.enemy),entChest(b),.2)||
+   (b.mem&&wallBetween(new THREE.Vector3(b.mem.x,1.62,b.mem.z),
+     entChest(b),.2));}
+ if(!vis&&b.injection>0&&b.hp<72&&!shielded(b)&&b._hidden&&
+    (now-b.memT>1.2||b.aiState==="cover"||b.aiState==="retreat")){
   b.healT=(b.healT||0)+dt;
   if(b.healT>1.1){
    b.injection--;b.healT=0;b.hp=Math.min(78,b.hp+48);
@@ -7477,7 +7610,8 @@ function updateBot(b,dt){
  }else b.healT=0;
  /* bastão de perto, se o inimigo encostar */
  if(vis&&enemyDist<2.6&&b.meleeT<=0&&!shielded(b)&&b.swapT<=0&&
-    (b.role==="rusher"||diff.skill>.4)){
+    (b.role==="rusher"||diff.skill>.4)&&
+    !wallBetween(botEye(b),entChest(b.enemy),.1)){
   b.meleeT=1.15;b.swingT=.34;
   shotSound(2,b.pos.x,b.pos.z);
   burst(b.enemy.pos.x,1.5+(b.enemy.y||0),b.enemy.pos.z,14,
@@ -7642,7 +7776,9 @@ function updateBot(b,dt){
     b.weaponIdx===1?2+Math.floor(Math.random()*2):
     3+Math.floor(Math.random()*(2+diff.skill*2));
   }
-  if(!hasLOS(botEye(b),new THREE.Vector3(b.enemy.pos.x,
+  if(enemyDist>WEAPONS[b.weaponIdx||0].range){
+   b.burstLeft=0;b.shootT=.25; /* fora de alcance: aproxima, não gasta tiro */
+  }else if(!hasLOS(botEye(b),new THREE.Vector3(b.enemy.pos.x,
       1.35+(b.enemy.y||0),b.enemy.pos.z))){
    b.burstLeft=0;b.shootT=.3; /* parede no meio: não gasta tiro */
   }else{
@@ -12752,6 +12888,12 @@ function hostMessage(topic,msg){
   if(G.state!=="playing"||!msg.a||!msg.b)return;
   var fa=new THREE.Vector3(+msg.a[0]||0,+msg.a[1]||0,+msg.a[2]||0);
   var fb=new THREE.Vector3(+msg.b[0]||0,+msg.b[1]||0,+msg.b[2]||0);
+  /* o rastro do tiro para na parede aqui também (1.22.11) */
+  var fdir=new THREE.Vector3().subVectors(fb,fa),flen=fdir.length();
+  if(flen>.01){fdir.normalize();
+   var fwall=rayBoxes(fa,fdir,flen);
+   if(fwall<flen){fb=fa.clone().addScaledVector(fdir,fwall);
+    burst(fb.x,fb.y,fb.z,5,0xd9c9a8,1.8,1.2,.4);}}
   tracer(fa,fb,msg.c||0xffe27a);
   burst(fa.x,fa.y,fa.z,3,0xffc266,1.2,.4,.2);
   shotSound(clamp(msg.w|0,0,4),fa.x,fa.z);
@@ -12816,18 +12958,27 @@ function hostMessage(topic,msg){
   var target=String(msg.target||"");
   /* acerto válido só em inimigo: bot (outro time no 4 TIMES) ou,
      no 4 TIMES, jogador de outro time. Companheiro nunca. */
+  /* PAREDE BARRA também no online (1.22.11): o anfitrião confere
+     se há estrutura entre quem atirou e quem apanharia — atrás de
+     parede não toma dano, nos dois sentidos (convidado→anfitrião,
+     convidado→convidado e convidado→bot). O tiro do anfitrião já
+     para na parede no próprio raio, e o do bot idem. */
+  var guestEye=entEye(guest);
   if(target.indexOf("bot")===0){
    var b=bots[parseInt(target.slice(3),10)];
    if(b&&b.active&&b.alive&&guest.pos.distanceTo(b.pos)<=w.range+7&&
-      (!isQuad()||b.team!==guest.team))
+      (!isQuad()||b.team!==guest.team)&&
+      !wallBetween(guestEye,entChest(b),.4))
     damageBot(b,dmg,guest,head,label);
   }else if(isQuad()){
    var victim=remotes[target];
    if(victim&&victim!==guest&&victim.alive&&victim.inMatch&&
-      victim.team!==guest.team&&guest.pos.distanceTo(victim.pos)<=w.range+7)
+      victim.team!==guest.team&&guest.pos.distanceTo(victim.pos)<=w.range+7&&
+      !wallBetween(guestEye,entChest(victim),.4))
     damageRemote(victim,dmg,guest,head,label);
    else if(target===NET.myId&&G.player.alive&&
-      G.player.team!==guest.team&&guest.pos.distanceTo(G.player.pos)<=w.range+7)
+      G.player.team!==guest.team&&guest.pos.distanceTo(G.player.pos)<=w.range+7&&
+      !wallBetween(guestEye,entChest(G.player),.4))
     damagePlayer(dmg,guest);
   }
  }
@@ -14373,7 +14524,9 @@ function step(dt){
  updateFootsteps(dt);
  grenades.forEach(function(gr){if(!gr.active)return;
   gr.life-=dt;gr.vel.y-=15*dt;
+  var gPrev=gr.mesh.position.clone();
   gr.mesh.position.addScaledVector(gr.vel,dt);
+  grenadeCollide(gr,gPrev); /* parede barra e ricocheteia */
   gr.mesh.rotation.x+=dt*9;
   if(gr.mesh.position.y<.14){gr.mesh.position.y=.14;gr.vel.y*=-.42;gr.vel.x*=.7;gr.vel.z*=.7;}
   if(gr.life<=0){gr.active=false;gr.mesh.visible=false;
