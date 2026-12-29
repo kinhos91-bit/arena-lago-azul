@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.0";
-var ALA_BUILD=33;
+var ALA_VERSAO="1.22.1";
+var ALA_BUILD=34;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -902,9 +902,17 @@ body.quadMode #stage #score{top:6px}
 #modeDupla{background:linear-gradient(180deg,#2ea6ff,#1450a0)}
 #modeTrio{background:linear-gradient(180deg,#b388ff,#6a4c93)}
 #modeSquad{background:linear-gradient(180deg,#ff9f43,#c1272d)}
-.lobbyModes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
-.lobbyModes .modeBtn{font-size:17px;padding:9px 16px;border-radius:13px;border-width:2.5px}
+/* modos do lobby escondidos: SOLO/DUPLA/TRIO/SQUAD só aparecem ao tocar JOGAR */
+.lobbyModes{display:none;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px auto 2px;width:fit-content;max-width:96%;background:rgba(8,26,46,.92);border:2.5px solid rgba(255,255,255,.35);border-radius:18px;padding:12px;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.lobbyModes.open{display:flex;animation:lobbyModesIn .18s ease-out}
+@keyframes lobbyModesIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lobbyModes.open{animation:none}}
+.lobbyModes .modeBtn{font-size:20px;padding:14px 20px;border-radius:14px;border-width:3px}
 .lobbyModes .modeBtn small{display:none}
+.lobbyModes .modeBtn[data-mode="1"]{background:linear-gradient(180deg,#51e07a,#1e9e57)}
+.lobbyModes .modeBtn[data-mode="2"]{background:linear-gradient(180deg,#2ea6ff,#1450a0)}
+.lobbyModes .modeBtn[data-mode="3"]{background:linear-gradient(180deg,#b388ff,#6a4c93)}
+.lobbyModes .modeBtn[data-mode="4"]{background:linear-gradient(180deg,#ff9f43,#c1272d)}
 #queueStatus{display:none;margin:8px auto 0;max-width:min(640px,94%);background:rgba(8,26,46,.95);border:2.5px solid #2ea6ff;border-radius:14px;padding:10px 14px;font-size:15px;font-weight:900;line-height:1.45;color:#fff;text-align:center;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.6)}
 #queueStatus.on{display:block}
 #queueStatus .qspin{display:inline-block;animation:qspin 1s linear infinite}
@@ -2221,7 +2229,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
  <button class="ctl btn rightSide" id="btnFire" aria-label="Atirar: segure para atirar"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.5"><circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="3.5" fill="#fff" stroke="none"/><path d="M24 3v10M24 35v10M3 24h10M35 24h10" stroke-linecap="round"/></svg><span>ATIRAR</span></button>
  <button class="ctl btn rightSide" id="btnInject" aria-label="Injeção: recupera toda a vida (1 por partida)"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M30 6l12 12M26 10l12 12M32 16L16 32l-6 10 10-6L36 20" /><path d="M12 28l8 8" stroke="#51e07a"/></svg><span class="cnt" id="injectCnt">1</span></button>
  <button class="ctl btn" id="btnPause" aria-label="Pausar">❚❚</button>
- <button class="ctl btn rightSide" id="btnVoice" aria-label="Chat de voz: entrar e abrir o microfone" title="Microfone" style="display:none">🔇</button>
+ <button class="ctl btn rightSide" id="btnVoice" aria-label="Microfone: abre sozinho com amigo do time; toque para abrir agora" title="Microfone" style="display:none">🔇</button>
  <div class="hud rightSide" id="voiceTalk"></div>
  <div class="ctl" id="weaponBar">
   <button class="slot" data-weapon="0" aria-label="FUZIL"><svg viewBox="0 0 56 30" fill="#22303c"><path d="M2 12h26l4-4h8l2 4h12v4H38l-2 8h-6l1-8H18l-3 7h-5l2-7H6l-4 5z"/><rect x="24" y="3" width="10" height="5" rx="2"/></svg><span class="nm">FUZIL</span><span class="pw">380 <small>54m</small></span></button>
@@ -2387,7 +2395,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
     <div class="onlineTitle" id="lobbyTitle">LOBBY</div>
     <div id="lobbyCode">DUPLA</div>
    </div>
-   <div id="lobbyHint">Amigos do lobby jogam NO SEU TIME 🤝 Escolha o modo e toque JOGAR!</div>
+   <div id="lobbyHint">Amigos do lobby jogam NO SEU TIME 🤝 Toque JOGAR e escolha o modo!</div>
    <div class="lobbyModes" id="lobbyModes">
     <button class="modeBtn" data-mode="1">🧍 SOLO</button>
     <button class="modeBtn" data-mode="2">👥 DUPLA</button>
@@ -2408,7 +2416,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
    <div class="onlineBtns lobbyBtns">
     <button class="backBtn" id="btnLeaveLobby">← SAIR</button>
     <button class="backBtn" id="btnLobbyFriends">👥 CHAMAR AMIGO</button>
-    <button class="backBtn" id="btnVoiceLobby" aria-label="Chat de voz: entrar e abrir o microfone" title="Microfone">🔇</button>
+    <button class="backBtn" id="btnVoiceLobby" aria-label="Microfone: abre sozinho com amigo do time; toque para abrir agora" title="Microfone">🔇</button>
     <button id="btnMissions">🏆 MISSÕES · 0</button>
     <button class="backBtn" id="btnInventory">🎒 INVENTÁRIO</button>
     <button class="bigBtn" id="btnStartOnline">▶ JOGAR</button>
@@ -2575,8 +2583,8 @@ window.ALA_MUSICA_ABERTURA="data:audio/mpeg;base64,//soxAAAAAAAAAAAAAAAAAAAAAAAS
    Build maior: baixa o HTML novo, guarda no aparelho e entra nele
    sozinho, sem baixar APK. O aviso manual "Tem atualização nova"
    abaixo é só reserva, se a atualização automática falhar. */
-var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.0";
-var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||33;
+var VERSAO_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.versao)||"1.22.1";
+var BUILD_JOGO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.build)||34;
 var URL_CONFERIR_ATUALIZACAO=(window.__ALA_BOOT__&&window.__ALA_BOOT__.url)||
  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 /* ============ SERVIDOR DEDICADO (ligado, 1.19.0) ============
@@ -9769,16 +9777,20 @@ function renderRoster(players){
  renderSlots();
  if(isOnline())lobbyUI();
 }
+var lobbyPickerOpen=false; /* SOLO/DUPLA/TRIO/SQUAD só aparecem ao tocar JOGAR */
 function lobbyUI(){
  updateTrophyUI();
  var info=queueModeInfo(NET.queueMode);
  $("lobbyCode").textContent=info.icon+" "+info.name;
  var btnStart=$("btnStartOnline");
  $("lobbyTitle").textContent="LOBBY";
- $("lobbyHint").textContent=isHost()?
-  "Amigos do lobby jogam NO SEU TIME 🤝 Escolha o modo e toque JOGAR!":
-  "Você está no lobby do amigo e cai NO TIME dele 🤝 · 🔊 abre o microfone";
- /* modos no lobby: dono escolhe, convidado só vê */
+ if(!isHost()||QUEUE.active||NET.counting||NET.started)lobbyPickerOpen=false;
+ $("lobbyHint").textContent=!isHost()?
+  "Você está no lobby do amigo e cai NO TIME dele 🤝 · 🎙️ microfone abre sozinho, 🔊 muta":
+  lobbyPickerOpen?"Escolha o modo pra procurar partida 👇 Amigos do lobby caem NO SEU TIME 🤝":
+  "Amigos do lobby jogam NO SEU TIME 🤝 Toque JOGAR e escolha o modo!";
+ /* modos escondidos no lobby: o painel só abre pelo botão JOGAR do dono */
+ $("lobbyModes").classList.toggle("open",lobbyPickerOpen);
  var party=lobbyPartySize();
  Array.prototype.forEach.call(
   document.querySelectorAll("#lobbyModes .modeBtn"),function(b){
@@ -9798,7 +9810,8 @@ function lobbyUI(){
   btnStart.disabled=!!NET.counting;
   btnStart.style.opacity=NET.counting?.55:1;
   btnStart.textContent=NET.counting?"COMEÇANDO…":
-   (QUEUE.active?"✕ CANCELAR BUSCA":"▶ JOGAR");
+   QUEUE.active?"✕ CANCELAR BUSCA":
+   lobbyPickerOpen?"✕ VOLTAR":"▶ JOGAR";
  }else{
   btnStart.style.display="none";
   if(NET.queueState==="searching"&&!NET.started&&!NET.counting)
@@ -9821,7 +9834,7 @@ function hostLobbyStatus(){
  else if(NET.gameMode==="quad")
   setStatus("lobbyStatus",(n+1)+" no lobby, todos no mesmo time 🤝 "+
    quadOutcomeText(n+1,null,NET.queueMode)+
-   ". Toque JOGAR pra procurar partida.","ok");
+   ". Toque JOGAR e escolha o modo.","ok");
 }
 /* placar ao vivo pra quem chegou no meio e espera a próxima */
 function renderLobbyScore(msg){
@@ -9965,6 +9978,7 @@ function joinRoomWithCode(code,fromNick,inviteId,invitedBy,queueParty,queueMode)
 }
 function leaveOnline(showMenu){
  clearCountdown();
+ lobbyPickerOpen=false;
  if(typeof stopQueue==="function")stopQueue(true);
  queueStatusUI("");
  if(typeof voiceLeave==="function")voiceLeave();
@@ -10357,12 +10371,14 @@ function failJoin(){
    - Partida andando: SÓ o mesmo time. Conexão com time diferente é
      fechada (e o áudio fica mudo por segurança); quem espera no
      lobby não ouve a partida nem é ouvido por ela.
-   O microfone só é pedido no toque do botão. Se a permissão for
+   O microfone abre SOZINHO ao entrar no lobby/partida com amigo
+   do time (autorizado pelo Marco); o alto-falante muta/desmuta.
+   Se a permissão for
    negada ou a rede bloquear a voz (sem TURN, só STUN), avisa e o
    jogo segue normal, sem travar nada. */
 var VOICE={joined:false,mic:false,stream:null,peers:{},peerState:{},
  roomKey:"",lastStateAt:0,blockedWarned:{},retryAfter:{},actx:null,
- localAnalyser:null,busy:false,noticeTimer:null};
+ localAnalyser:null,busy:false,noticeTimer:null,autoBlocked:false};
 var VOICE_ICE=[{urls:"stun:stun.l.google.com:19302"},
  {urls:"stun:stun1.l.google.com:19302"}];
 function voiceName(id){
@@ -10397,6 +10413,7 @@ function voiceLeave(){
  if(VOICE.stream){VOICE.stream.getTracks().forEach(function(t){
   try{t.stop();}catch(e){}});VOICE.stream=null;}
  VOICE.joined=false;VOICE.mic=false;VOICE.busy=false;VOICE.peerState={};
+ VOICE.autoBlocked=false;
  VOICE.localAnalyser=null;voiceUI();
 }
 function voiceAnalyser(stream){
@@ -10504,11 +10521,16 @@ function voiceSync(){
  var key=isOnline()?NET.code+"/"+NET.myId:"";
  if(key!==VOICE.roomKey){
   Object.keys(VOICE.peers).forEach(voiceClosePeer);
-  VOICE.peerState={};VOICE.roomKey=key;
+  VOICE.peerState={};VOICE.roomKey=key;VOICE.autoBlocked=false;
   if(!key&&VOICE.joined)voiceLeave();
  }
  var btn=$("btnVoice");
  if(btn)btn.style.display=isOnline()?"":"none";
+ /* mic liberado direto: com amigo do time na sala, entra na voz
+    sozinho, sem precisar clicar (permissão pedida na 1ª vez) */
+ if(isOnline()&&!VOICE.joined&&!VOICE.busy&&!VOICE.autoBlocked&&
+    (NET.roster||[]).some(function(pl){return voiceAudible(pl);}))
+  voiceAutoJoin();
  if(!isOnline()||!VOICE.joined){voiceUI();return;}
  if(Date.now()-VOICE.lastStateAt>4000)voiceBroadcastState();
  var desired={};
@@ -10545,7 +10567,7 @@ function voiceUI(){
  var on=VOICE.joined,mic=VOICE.mic,asking=!!VOICE.busy;
  var icone=(asking||(on&&mic))?"🔊":"🔇";
  var rotulo=asking?"Pedindo permissão do microfone…":
-  !on?"Chat de voz: entrar e abrir o microfone":
+  !on?"Microfone: abre sozinho com amigo do time; toque para abrir agora":
   (mic?"Microfone aberto: toque para mutar":
        "Microfone mutado: toque para abrir");
  var btn=$("btnVoice");
@@ -10627,26 +10649,40 @@ function voiceToggle(){
    VOICE.mic?"ok":"err");
   return;
  }
+ voiceJoin(false);
+}
+function voiceAutoJoin(){
+ /* mic liberado direto, sem clicar: entrou no lobby/partida com
+    amigo do time, já entra na voz com o microfone aberto. Se o
+    aparelho negar, avisa uma vez e não fica pedindo de novo —
+    o alto-falantezinho tenta manualmente quando quiser. */
+ if(!isOnline()||VOICE.joined||VOICE.busy||VOICE.autoBlocked)return;
+ voiceJoin(true);
+}
+function voiceJoin(auto){
  if(typeof RTCPeerConnection==="undefined"){
-  voiceNotice("🎙️ Voz não disponível neste aparelho/navegador — o jogo continua normal.","err");
+  VOICE.autoBlocked=true;
+  if(!auto)voiceNotice("🎙️ Voz não disponível neste aparelho/navegador — o jogo continua normal.","err");
   return;
  }
  /* entrar na voz: símbolo muda NA HORA pra 🔊 amarelo piscando
     enquanto pede a permissão; liberou, fica 🔊 verde aberto;
     negou, volta 🔇 com o aviso do que fazer (nunca preso) */
  VOICE.busy=true;VOICE.joined=false;VOICE.mic=false;voiceUI();
- voiceNotice("🎙️ Abrindo o microfone… se o aparelho perguntar, toca em PERMITIR.","");
+ voiceNotice(auto?"🎙️ Abrindo seu microfone automaticamente… se o aparelho perguntar, toca em PERMITIR.":
+  "🎙️ Abrindo o microfone… se o aparelho perguntar, toca em PERMITIR.","");
  voiceRequestMic().then(function(stream){
   VOICE.busy=false;
   if(!isOnline()){ /* saiu da sala enquanto pedia permissão */
    stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});
    voiceUI();return;
   }
-  VOICE.stream=stream;VOICE.joined=true;VOICE.mic=true;
+  VOICE.stream=stream;VOICE.joined=true;VOICE.mic=true;VOICE.autoBlocked=false;
   stream.getAudioTracks().forEach(function(t){
    t.enabled=true;
    t.onended=function(){ /* permissão revogada no meio */
     if(VOICE.stream===stream){VOICE.joined=false;VOICE.mic=false;
+     VOICE.autoBlocked=true; /* não reabre sozinho: toque manual tenta de novo */
      voiceBroadcastState();voiceUI();
      voiceNotice("🔇 O microfone foi desligado pelo aparelho. Toca no 🔇 pra abrir de novo.","err");}
    };
@@ -10658,10 +10694,11 @@ function voiceToggle(){
    if(pr&&pr.catch)pr.catch(function(){});});
   voiceBroadcastState();voiceSync();voiceUI();SFX.ui();
   voiceNotice(NET.started?
-   "🔊 Voz ligada! Na partida, só seu time ouve você. Toca de novo pra mutar.":
-   "🔊 Voz ligada no lobby! Todo mundo da sala se ouve. Toca de novo pra mutar.","ok");
+   "🔊 Voz ligada! Na partida, só seu time ouve você. Toca no 🔊 pra mutar.":
+   "🔊 Voz ligada no lobby! Todo mundo da sala se ouve. Toca no 🔊 pra mutar.","ok");
  }).catch(function(err){
   VOICE.busy=false;VOICE.joined=false;VOICE.mic=false;VOICE.stream=null;
+  VOICE.autoBlocked=true; /* negou: avisa uma vez, sem pedir de novo sozinho */
   voiceUI();SFX.dry();
   voiceNotice(voiceMicErrorText(err),"err");
  });
@@ -10880,9 +10917,9 @@ function selectLobbyMode(mode){
  }
  if(NET.started||NET.counting)return;
  NET.queueMode=mode;NET.teamSize=mode;
- if(QUEUE.active){startQueue(mode);return;} /* trocou no meio da busca */
- transmit(hostLobbyMsg());
- lobbyUI();hostLobbyStatus();
+ lobbyPickerOpen=false;
+ /* escolheu o modo depois do JOGAR: já procura partida */
+ if(!startQueue(mode)){lobbyPickerOpen=true;lobbyUI();}
 }
 
 /* ============ PRESENÇA DE AMIGOS + CONVITE DIRETO ============
@@ -11871,7 +11908,7 @@ function guestMessage(topic,msg){
    if(first)SFX.ui();
   }else if(first||G.state!=="playing"){
    enterLobbyGuest(players,NET.gameMode==="quad"?
-    "Você entrou no lobby! Você cai NO TIME do dono do lobby 🤝 Toque no 🔊 pra abrir o microfone. Ele escolhe o modo e aperta JOGAR.":
+    "Você entrou no lobby! Você cai NO TIME do dono do lobby 🤝 Ele aperta JOGAR e escolhe o modo. 🎙️ Seu microfone abre sozinho — 🔊 muta quando quiser.":
     "Você entrou no lobby do time! Aperte PRONTO e espere o anfitrião iniciar.");
    if(first)SFX.ui();
   }
@@ -12474,13 +12511,15 @@ $("btnRoomBack").addEventListener("click",function(){
 $("btnLeaveLobby").addEventListener("click",function(){audio();leaveOnline(true);});
 $("btnVoice").addEventListener("click",voiceToggle);
 $("btnVoiceLobby").addEventListener("click",voiceToggle);
-/* JOGAR no lobby: procura partida com os amigos no mesmo time;
-   tocando de novo, cancela a busca */
+/* JOGAR no lobby: abre as escolhas SOLO/DUPLA/TRIO/SQUAD, que ficam
+   escondidas no lobby; escolheu, procura partida com os amigos no
+   mesmo time. Tocando de novo com as escolhas abertas, fecha;
+   durante a busca, cancela. */
 $("btnStartOnline").addEventListener("click",function(){
  audio();
  if(!isHost()||NET.counting||NET.started)return;
  if(QUEUE.active)cancelQueue();
- else startQueue(NET.queueMode);
+ else{lobbyPickerOpen=!lobbyPickerOpen;lobbyUI();SFX.ui();}
 });
 
 /* ============ PERSONALIZAR: tela com prévia 3D ============
