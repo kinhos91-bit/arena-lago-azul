@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.14";
-var ALA_BUILD=47;
+var ALA_VERSAO="1.22.15";
+var ALA_BUILD=48;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -11034,7 +11034,7 @@ function becomeHost(state){
   if(sp){
    r.pos.set(+sp.x||0,0,+sp.z||0);r.y=+sp.y||0;
    r.targetPos.copy(r.pos);r.targetPos.y=r.y;
-   r.yaw=+sp.yaw||0;r.targetYaw=r.yaw;
+   r.yaw=(+sp.yaw||0)+Math.PI;r.targetYaw=r.yaw;
    r.hp=+sp.hp||0;r.alive=!!sp.alive;
    r.kills=sp.kills|0;r.deaths=sp.deaths|0;
    r.dmg=Math.max(0,Math.round(+sp.dmg||0));
@@ -13315,7 +13315,7 @@ function hostMessage(topic,msg){
   if(guest.alive&&distAlvo>passoMax)
    alvo=guest.targetPos.clone().add(alvo.sub(guest.targetPos).multiplyScalar(passoMax/distAlvo));
   guest.targetPos.copy(alvo);guest.climbVis=!!msg.cl;
-  guest.targetYaw=+msg.yaw||0;guest.pitch=clamp(+msg.pitch||0,-1.35,1.35);
+  guest.targetYaw=(+msg.yaw||0)+Math.PI; /* yaw da camera -> frente do boneco (1.22.15) */guest.pitch=clamp(+msg.pitch||0,-1.35,1.35);
   guest.weapon=clamp(msg.weapon|0,0,4);
   guest.furyT=clamp(+msg.fu||0,0,FURY_TIME); /* aura de fúria do convidado */
  }
@@ -13408,7 +13408,7 @@ function snapshotMsg(){
    team:validTeam(r.team),sl:r.slot|0,dmg:Math.round(r.dmg||0),
    look:lookToWire(displayLook(r)),
    x:+r.pos.x.toFixed(2),y:+r.y.toFixed(2),z:+r.pos.z.toFixed(2),
-   yaw:+r.yaw.toFixed(3),hp:Math.max(0,Math.round(r.hp)),ar:Math.max(0,Math.round(armorOf(r))),
+   yaw:+((r.targetYaw!==undefined?r.targetYaw:r.yaw)-Math.PI).toFixed(3),hp:Math.max(0,Math.round(r.hp)),ar:Math.max(0,Math.round(armorOf(r))),
    alive:r.alive,kills:r.kills,deaths:r.deaths,
    down:!!r.downed,rp:+clamp((r.reviveT||0)/3,0,1).toFixed(2),
    rt:+Math.max(0,r.downed?r.downT:r.respawnT).toFixed(1),
@@ -13855,8 +13855,8 @@ function applySnapshot(msg){
   r.tag.querySelector(".nm").textContent=nickWithMedal(r.name,r.rk);
   r.inMatch=true;r.waiting=false;
   r.targetPos.set(pl.x,pl.y||0,pl.z);
-  r.targetYaw=pl.yaw;
-  if(justStarted){r.pos.copy(r.targetPos);r.y=pl.y||0;r.yaw=pl.yaw;}
+  r.targetYaw=(+pl.yaw||0)+Math.PI;
+  if(justStarted){r.pos.copy(r.targetPos);r.y=pl.y||0;r.yaw=r.targetYaw;}
   if((pl.hp<r.hp||(typeof pl.ar==="number"&&pl.ar<armorOf(r)))&&r.alive)r.flashT=.12;
    r.hp=pl.hp;r.alive=!!pl.alive;r.kills=pl.kills|0;r.deaths=pl.deaths|0;
    r.pet=petFromWire(pl.pet);
