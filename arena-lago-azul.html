@@ -53,8 +53,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.15";
-var ALA_BUILD=48;
+var ALA_VERSAO="1.22.16";
+var ALA_BUILD=49;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -725,6 +725,20 @@ if(fromCache){
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b1622;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
 #stage{position:fixed;inset:0;overflow:hidden;background:#87c7e8}
 #stage.rot{width:100vh;height:100vw;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(90deg)}
+/* 1.22.16: celular deitado de verdade (paisagem real) usa os MESMOS
+   estilos compactos do jogo girado (.rot), mas SEM girar de novo:
+   .realLand desfaz dimensoes/transform da rotacao interna e troca
+   vw<->vh nas poucas regras que dependem do eixo do aparelho.
+   Sem isso, em paisagem real caiam os estilos grandes de desktop. */
+#stage.rot.realLand{width:100%;height:100%;left:0;top:0;right:0;bottom:0;transform:none}
+#stage.rot.realLand .menuLogo{width:min(330px,56vh)}
+#stage.rot.realLand .introLogo{width:min(540px,88vh)}
+#stage.rot.realLand .roster{max-height:26vw}
+#stage.rot.realLand #lobbyScreen .roster{max-height:16vw}
+#stage.rot.realLand .friendsList{max-height:20vw}
+#stage.rot.realLand #missionsList{max-height:46vw}
+#stage.rot.realLand .screen,#stage.rot.realLand .scrollPanel,#stage.rot.realLand #customRows,#stage.rot.realLand .roster{touch-action:pan-y}
+
 #gl{position:absolute;inset:0}
 #gl canvas{display:block;width:100%;height:100%}
 .hud{position:absolute;pointer-events:none;z-index:5}
@@ -14479,7 +14493,13 @@ function renderPRCap(w,h){
 var uiScale=1;
 function layout(){
  rotated=isTouch&&window.innerHeight>window.innerWidth;
- stage.classList.toggle("rot",rotated);
+ /* 1.22.16: paisagem de verdade (aparelho deitado, rotacao
+    automatica ligada): NAO gira por dentro, mas mantem os estilos
+    compactos (.rot) com .realLand desfazendo a rotacao no CSS.
+    Em pe, continua girando por dentro como sempre. */
+ var realLand=isTouch&&window.innerWidth>window.innerHeight;
+ stage.classList.toggle("rot",rotated||realLand);
+ stage.classList.toggle("realLand",realLand);
  var w=rotated?window.innerHeight:window.innerWidth;
  var h=rotated?window.innerWidth:window.innerHeight;
  /* escala automática da interface conforme a tela (largura/altura
