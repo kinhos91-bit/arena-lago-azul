@@ -57,8 +57,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.31";
-var ALA_BUILD=64;
+var ALA_VERSAO="1.22.32";
+var ALA_BUILD=65;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -5708,16 +5708,20 @@ function normalizeLook(raw){
   var v=raw?Math.floor(+raw[cat.key]):NaN;
   look[cat.key]=(isFinite(v)&&v>=0&&v<cat.opts.length)?v:LOOK_DEFAULT[cat.key];
  });
+ look.sophia=(raw&&raw.sophia)?1:0; /* skin cowgirl 3D equipada */
  return look;
 }
 function lookToWire(look){
  look=normalizeLook(look);
- return LOOK_CATS.map(function(cat){return look[cat.key];});
+ var wire=LOOK_CATS.map(function(cat){return look[cat.key];});
+ wire.push(look.sophia?1:0); /* último número: skin Sophia */
+ return wire;
 }
 function lookFromWire(wire){
  if(!wire||typeof wire!=="object")return normalizeLook(null);
  var raw={};
- if(Array.isArray(wire))LOOK_CATS.forEach(function(cat,i){raw[cat.key]=wire[i];});
+ if(Array.isArray(wire)){LOOK_CATS.forEach(function(cat,i){raw[cat.key]=wire[i];});
+  raw.sophia=wire[LOOK_CATS.length]?1:0;}
  else raw=wire;
  return normalizeLook(raw);
 }
@@ -5743,12 +5747,15 @@ function randomLook(){
 /* visual atual: o da conta logada, ou o guardado sem conta */
 var LOOK_GUEST_KEY="ala_look_v1",cachedLook=null;
 function currentLook(){
- if(cachedLook)return cachedLook;
+ if(cachedLook){cachedLook.sophia=
+  (typeof SOPHIA_EQUIPPED!=="undefined"&&SOPHIA_EQUIPPED)?1:0;
+  return cachedLook;}
  var wire=null;
  if(typeof accounts!=="undefined"&&typeof currentNick!=="undefined"&&currentNick&&accounts[currentNick])
   wire=accounts[currentNick].look;
  if(!wire){try{wire=JSON.parse(localStorage.getItem(LOOK_GUEST_KEY)||"null");}catch(e){}}
  cachedLook=lookFromWire(wire);
+ cachedLook.sophia=(typeof SOPHIA_EQUIPPED!=="undefined"&&SOPHIA_EQUIPPED)?1:0;
  return cachedLook;
 }
 function refreshLookCache(){cachedLook=null;return currentLook();}
@@ -6261,8 +6268,176 @@ var BOT_DEFS=[
    a cabeça continua no mesmo lugar pra mira e etiqueta. */
 var GLASS_MIRROR=new THREE.MeshStandardMaterial({color:0x66d9ff,emissive:0x1a6a8a,roughness:.15,metalness:.6});
 function shadeOf(color,f){return new THREE.Color(color).multiplyScalar(f).getHex();}
+
+/* ===== SKIN SOPHIA COWGIRL (1.22.32) =====
+   Modelo do Tripo do Marco otimizado (17.255 faces, texturas 512,
+   816 KB) hospedado como texto no repositório; baixa uma vez, fica
+   em cache e, se falhar, o personagem comum continua no lugar.
+   Sem rig: as pernas (com as botas) balançam ao andar/dançar e o
+   antebraço levantado abaixa pra segurar a arma na partida; no
+   lobby ela fica acenando igual à foto. */
+var sophiaParts=null,sophiaLoading=false,sophiaWaiters=[];
+function sophiaReady(){return !!sophiaParts;}
+function loadSophiaSkin(cb){
+ if(sophiaParts){if(cb)cb();return;}
+ if(cb)sophiaWaiters.push(cb);
+ if(sophiaLoading)return;
+ sophiaLoading=true;
+ var urls=[
+  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/skin-sophia.txt",
+  "https://cdn.jsdelivr.net/gh/kinhos91-bit/arena-lago-azul@main/skin-sophia.txt"];
+ function decode(txt){
+  var bin=atob(String(txt).replace(/\s+/g,""));
+  var bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  parseSophiaGlb(bytes);
+  var w=sophiaWaiters;sophiaWaiters=[];
+  w.forEach(function(f){try{f();}catch(e){}});
+ }
+ function tryUrl(i){
+  if(i>=urls.length){sophiaLoading=false;sophiaWaiters=[];return;}
+  var req=new Request(urls[i]);
+  var cached=(window.caches?caches.open("ala-assets-v1")
+   .then(function(c){return c.match(req);})
+   .catch(function(){return null;}):Promise.resolve(null));
+  cached.then(function(hit){
+   if(hit)return hit.text();
+   return fetch(req).then(function(r){
+    if(!r.ok)throw new Error("http "+r.status);
+    if(window.caches)caches.open("ala-assets-v1").then(function(c){
+     c.put(req,r.clone());}).catch(function(){});
+    return r.text();
+   });
+  }).then(decode).catch(function(){tryUrl(i+1);});
+ }
+ tryUrl(0);
+}
+function parseSophiaGlb(bytes){
+ var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ var jlen=dv.getUint32(12,true);
+ var gltf=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+jlen)));
+ var boff=20+jlen+8;
+ function acc(i){
+  var a=gltf.accessors[i],bv=gltf.bufferViews[a.bufferView];
+  var start=boff+(bv.byteOffset||0)+(a.byteOffset||0);
+  var ncomp=a.type==="VEC3"?3:a.type==="VEC2"?2:1;
+  var raw=a.componentType===5126?
+   new Float32Array(bytes.buffer,bytes.byteOffset+start,a.count*ncomp):
+   a.componentType===5125?
+   new Uint32Array(bytes.buffer,bytes.byteOffset+start,a.count*ncomp):
+   a.componentType===5120?
+   new Int8Array(bytes.buffer,bytes.byteOffset+start,a.count*ncomp):
+   new Uint16Array(bytes.buffer,bytes.byteOffset+start,a.count*ncomp);
+  if(a.normalized){
+   var out=new Float32Array(raw.length),div=a.componentType===5120?127:65535;
+   for(var k=0;k<raw.length;k++)out[k]=Math.max(raw[k]/div,-1);
+   return out;
+  }
+  return raw;
+ }
+ var mats=gltf.materials.map(function(m,mi){
+  var texI=m.pbrMetallicRoughness.baseColorTexture.index;
+  var imgI=gltf.textures[texI].source;
+  var ibv=gltf.bufferViews[gltf.images[imgI].bufferView];
+  var imgBytes=bytes.subarray(boff+(ibv.byteOffset||0),
+   boff+(ibv.byteOffset||0)+ibv.byteLength);
+  var url=URL.createObjectURL(new Blob([imgBytes],{type:"image/jpeg"}));
+  var tex=new THREE.TextureLoader().load(url,function(){
+   URL.revokeObjectURL(url);});
+  tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+  return new THREE.MeshStandardMaterial({map:tex,roughness:.85,
+   metalness:0,side:THREE.DoubleSide});
+ });
+ sophiaParts=gltf.meshes.map(function(mesh){
+  var prim=mesh.primitives[0];
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",
+   new THREE.BufferAttribute(acc(prim.attributes.POSITION),3));
+  geo.setAttribute("normal",
+   new THREE.BufferAttribute(acc(prim.attributes.NORMAL),3));
+  geo.setAttribute("uv",
+   new THREE.BufferAttribute(acc(prim.attributes.TEXCOORD_0),2));
+  geo.setIndex(new THREE.BufferAttribute(acc(prim.indices),1));
+  geo.userData.shared=true; /* compartilhada: dispose não apaga */
+  return {geo:geo,mat:mats[prim.material]};
+ });
+}
+/* monta a cowgirl no lugar do boneco de caixas (mesma altura, arma
+   na frente). Se o modelo ainda não baixou, monta o comum e troca
+   sozinho quando chegar (quem chamou guarda a referência). */
+function buildSophiaMesh(look,onReady){
+ var g=new THREE.Group();
+ var legL=new THREE.Group();legL.position.set(-.16,.95,0);g.add(legL);
+ var legR=new THREE.Group();legR.position.set(.16,.95,0);g.add(legR);
+ var armL=new THREE.Group();armL.position.set(-.4,1.6,0);g.add(armL);
+ var armR=new THREE.Group();armR.position.set(.4,1.6,0);g.add(armR);
+ var head=new THREE.Group();head.position.set(0,1.94,0);g.add(head);
+ var gun=new THREE.Group();gun.position.set(.1,1.44,.44);g.add(gun);
+ var gunC=look.gun===0?0x2b343c:lookColor("gun",look.gun);
+ var gb=new THREE.Mesh(new THREE.BoxGeometry(.09,.14,.78),gunMetal(gunC));
+ gb.castShadow=true;gun.add(gb);
+ var gm=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.22,8),
+  gunMetal(0x11181f));
+ gm.rotation.x=Math.PI/2;gm.position.set(0,.03,.48);gun.add(gm);
+ var gmag=new THREE.Mesh(new THREE.BoxGeometry(.07,.2,.09),
+  gunMetal(0xb03060));
+ gmag.position.set(0,-.15,.08);gmag.rotation.x=.3;gun.add(gmag);
+ var gsight=new THREE.Mesh(new THREE.BoxGeometry(.04,.08,.12),
+  gunMetal(0x11181f));
+ gsight.position.set(0,.11,-.05);gun.add(gsight);
+ var gstock=new THREE.Mesh(new THREE.BoxGeometry(.08,.12,.26),
+  gunMetal(0x222b33));
+ gstock.position.set(0,-.02,-.48);gun.add(gstock);
+ var built={group:g,legL:legL,legR:legR,armL:armL,armR:armR,
+  head:head,gun:gun,sophia:true,sophiaLegL:null,sophiaLegR:null,
+  sophiaArm:null,sophiaPose:"wave"};
+ built.setSophiaPose=function(mode){
+  built.sophiaPose=mode;
+  if(built.sophiaArm)
+   built.sophiaArm.rotation.x=(mode==="aim")?2.0:0;
+ };
+ function fill(){
+  if(!sophiaParts||built._sophiaFilled)return;
+  built._sophiaFilled=true;
+  var model=new THREE.Group();
+  model.scale.setScalar(2.15); /* modelo tem 1 de altura -> 2,15 */
+  g.add(model);
+  /* pivôs no espaço do modelo: pernas+botas e antebraço levantado */
+  var pivots={};
+  function pivotFor(idx){
+   if(idx===13||idx===6)return "legL";
+   if(idx===8||idx===4)return "legR";
+   if(idx===9)return "arm";
+   return null;
+  }
+  var pivotPos={legL:[-.06,.47,0],legR:[.06,.47,0],arm:[-.155,.795,.06]};
+  sophiaParts.forEach(function(part,idx){
+   var m=new THREE.Mesh(part.geo,part.mat);
+   m.castShadow=true;
+   var key=pivotFor(idx);
+   if(key){
+    if(!pivots[key]){
+     var pv=new THREE.Group();
+     pv.position.set(pivotPos[key][0],pivotPos[key][1],pivotPos[key][2]);
+     model.add(pv);pivots[key]=pv;
+    }
+    m.position.set(-pivotPos[key][0],-pivotPos[key][1],-pivotPos[key][2]);
+    pivots[key].add(m);
+   }else model.add(m);
+  });
+  built.sophiaLegL=pivots.legL||null;
+  built.sophiaLegR=pivots.legR||null;
+  built.sophiaArm=pivots.arm||null;
+  built.setSophiaPose(built.sophiaPose);
+  if(onReady)onReady(built);
+ }
+ if(sophiaParts)fill();
+ else loadSophiaSkin(fill);
+ return built;
+}
 function buildFighterMesh(rawLook){
  var look=normalizeLook(rawLook);
+ if(look.sophia)return buildSophiaMesh(look);
  var skin=lookColor("skin",look.skin),skinDark=shadeOf(skin,.82);
  var hairC=lookColor("hairC",look.hairC);
  var shirtC=shirtBaseColor(look),shirtDark=shadeOf(shirtC,.72);
@@ -6464,7 +6639,8 @@ function disposeFighter(built){
  if(!built)return;
  scene.remove(built.group);
  built.group.traverse(function(o){
-  if(o.geometry)o.geometry.dispose();
+  if(o.geometry&&!(o.geometry.userData&&o.geometry.userData.shared))
+   o.geometry.dispose();
   /* materiais são do cache compartilhado (mat/gunMetal): não descartar */
  });
 }
@@ -10234,7 +10410,8 @@ var MISSIONS=[
  {id:"match10",key:"match",icon:"🎮",name:"Jogar 10 partidas até o fim",goal:10,reward:10,item:"outfit:brasilOuro"},
  {id:"gren5",key:"grenKill",icon:"💣",name:"Eliminar 5 com granada",goal:5,reward:15,item:"skin:neon"},
  {id:"bat10",key:"batKill",icon:"🏏",name:"Eliminar 10 com o bastão",goal:10,reward:15,item:"pet:gato"},
- {id:"pistolaDragao",key:"pistolaDragao",icon:"🐉",name:"Missão lendária: resgatar o código da Pistola do Dragão",goal:1,reward:0,item:"skin:dragao"}
+ {id:"pistolaDragao",key:"pistolaDragao",icon:"🐉",name:"Missão lendária: resgatar o código da Pistola do Dragão",goal:1,reward:0,item:"skin:dragao"},
+ {id:"skinSophia",key:"skinSophia",icon:"🤠",name:"Missão lendária: resgatar o código da Skin Sophia Cowgirl",goal:1,reward:0,item:"outfit:sophia"}
 ];
 /* pets: 1 equipado por vez, cada um com um buff de verdade.
    A ordem desta lista é o código que viaja na sala online
@@ -10283,7 +10460,11 @@ var OUTFITS=[
   look:{shirt:2,shirtC:2,pants:0,pantsC:3,shoes:1,hat:4,hatC:4,glasses:1,pack:2,packC:0}},
  {id:"brasilOuro",icon:"🇧🇷",name:"Roupa Brasil Ouro",buff:"Camisa do Brasil, tênis dourado e óculos espelhados",
   unlock:"Missão: jogar 10 partidas",
-  look:{shirt:1,shirtC:3,pants:0,pantsC:0,shoes:9,hat:1,hatC:4,glasses:2,pack:1,packC:4}}
+  look:{shirt:1,shirtC:3,pants:0,pantsC:0,shoes:9,hat:1,hatC:4,glasses:2,pack:1,packC:4}},
+ {id:"sophia",icon:"🤠",name:"Skin Sophia Cowgirl",model:true,
+  buff:"Boneca cowgirl 3D completa: chapéu, camisa xadrez, short, bota e laço",
+  unlock:"Missão lendária: só com código de resgate",
+  look:{shirt:0,shirtC:1,pants:1,pantsC:0,shoes:8,hat:3,hatC:8,glasses:0,pack:0}}
 ];
 function itemById(list,id){var f=null;list.forEach(function(x){if(x.id===id)f=x;});return f;}
 function petFromWire(n){n=Math.floor(+n)||0;
@@ -10602,7 +10783,7 @@ function updateRedeemRemaining(){
 function completeAllMissions(st){
  var total=0;
  MISSIONS.forEach(function(m){
-  if(m.id==="pistolaDragao")return; /* só o código de resgate libera */
+  if(m.id==="pistolaDragao"||m.id==="skinSophia")return; /* só o código de resgate libera */
   total+=m.reward;
   var key=m.key||m.id;
   if((st.progress[key]|0)<m.goal)st.progress[key]=m.goal;
@@ -10633,6 +10814,15 @@ function applyRedeemReward(st,entry){
   return "✅ Código resgatado! 🐉 Pistola Lendária do Dragão "+
    "desbloqueada e equipada — troca pra pistola na partida pra ver. "+
    "Desequipar no 🎒 INVENTÁRIO volta pra pistola comum.";
+ }
+ if(entry.reward==="skinSophia"){
+  st.progress.skinSophia=1;
+  st.claimed.skinSophia=1;
+  if(!st.equip)st.equip={pet:"",skin:"",outfit:""};
+  st.equip.outfit="sophia"; /* já entra vestida */
+  return "✅ Código resgatado! 🤠 Skin Sophia Cowgirl "+
+   "desbloqueada e equipada — veja ela no menu/lobby e na partida. "+
+   "Desequipar no 🎒 INVENTÁRIO volta pro personagem comum.";
  }
  if(entry.trophies){
   st.trophies+=entry.trophies;
@@ -10719,6 +10909,7 @@ var PET_GLB_B64="Z2xURgIAAABk6wkA6AUAAEpTT057ImFzc2V0Ijp7ImdlbmVyYXRvciI6IkFyZW5
 var PET_ON=false; /* algum pet equipado (cache pra mostrar o pet) */
 var PET_EQUIPPED=""; /* id do pet equipado: ceifador/robo/tartaruga/gato/coruja */
 var SKIN_EQUIPPED=""; /* id da skin de arma equipada */
+var SOPHIA_EQUIPPED=false; /* skin cowgirl 3D vestida */
 var lastSkinApplied=null;
 function petUnlocked(st){ /* Ceifador: ganhar sem morrer + 100 headshots */
  st=st||loadMissionState();
@@ -10729,6 +10920,13 @@ function refreshPetCache(st){
  var eq=st.equip||{pet:"",skin:"",outfit:""};
  PET_EQUIPPED=(eq.pet&&itemUnlocked(st,"pet",eq.pet))?eq.pet:"";
  SKIN_EQUIPPED=(eq.skin&&itemUnlocked(st,"skin",eq.skin))?eq.skin:"";
+ var sophiaAntes=SOPHIA_EQUIPPED;
+ SOPHIA_EQUIPPED=(eq.outfit==="sophia"&&itemUnlocked(st,"outfit","sophia"));
+ if(SOPHIA_EQUIPPED&&typeof loadSophiaSkin==="function")loadSophiaSkin();
+ if(sophiaAntes!==SOPHIA_EQUIPPED){
+  cachedLook=null;
+  if(typeof renderSlots==="function")renderSlots();
+ }
  PET_ON=!!PET_EQUIPPED;
  if(lastSkinApplied!==SKIN_EQUIPPED){
   lastSkinApplied=SKIN_EQUIPPED;
@@ -10758,7 +10956,9 @@ function outfitMatches(outfit,look){
 function equipItem(type,id){
  var st=loadMissionState();
  if(!itemUnlocked(st,type,id))return;
- if(type==="outfit"){
+ if(type==="outfit"&&id==="sophia"&&st.equip.outfit==="sophia"){
+  st.equip.outfit=""; /* tocar de novo volta pro personagem comum */
+ }else if(type==="outfit"){
   var outfit=itemById(OUTFITS,id);if(!outfit)return;
   var look=normalizeLook(currentLook());
   Object.keys(outfit.look).forEach(function(k){look[k]=outfit.look[k];});
@@ -10889,8 +11089,8 @@ function renderInventoryInto(box,st){
   var grid=document.createElement("div");grid.className="invGrid";
   list.forEach(function(it){
    var unlocked=itemUnlocked(st,type,it.id);
-   var equipped=unlocked&&(type==="outfit"?outfitMatches(it,look):
-    st.equip[type]===it.id);
+   var equipped=unlocked&&(type==="outfit"&&it.id!=="sophia"?
+    outfitMatches(it,look):st.equip[type]===it.id);
    var card=document.createElement("div");
    card.className="invCard"+(equipped?" equipped":unlocked?"":" locked");
    var ic=document.createElement("div");ic.className="ic";
@@ -10918,7 +11118,8 @@ function renderInventoryInto(box,st){
    }
    var btn=document.createElement("button");btn.className="btnEquip";
    if(!unlocked){btn.disabled=true;btn.textContent="🔒 BLOQUEADO";}
-   else if(equipped&&type!=="outfit"){btn.className+=" off";btn.textContent="DESEQUIPAR";}
+   else if(equipped&&(type!=="outfit"||it.id==="sophia")){
+    btn.className+=" off";btn.textContent="DESEQUIPAR";}
    else if(equipped){btn.disabled=true;btn.textContent="✅ VESTINDO";}
    else btn.textContent=type==="outfit"?"VESTIR 👕":"EQUIPAR "+it.icon;
    btn.addEventListener("click",function(ev){
@@ -10930,7 +11131,7 @@ function renderInventoryInto(box,st){
  }
  section("🐾 PETS (1 equipado por vez)",PETS,"pet");
  section("🔫 SKINS DE ARMA",SKINS,"skin");
- section("👕 ROUPAS",OUTFITS,"outfit");
+ section("👕 ROUPAS E SKIN 3D",OUTFITS,"outfit");
 }
 
 /* ---- modelo 3D do pet: lê o GLB embutido (1 mesh, 1 textura) ---- */
@@ -11268,6 +11469,7 @@ function stopDance(){
 function poseDance(mesh,id,t,bx,bz){
  var g=mesh.group,aL=mesh.armL,aR=mesh.armR,lL=mesh.legL,lR=mesh.legR;
  if(mesh.gun)mesh.gun.visible=false;
+ if(mesh.sophia&&mesh.setSophiaPose)mesh.setSophiaPose("wave");
  var S=Math.sin,C=Math.cos,PI=Math.PI;
  g.position.set(bx,0,bz);g.rotation.set(0,0,0);
  aL.rotation.set(0,0,.15);aR.rotation.set(0,0,-.15);
@@ -11337,6 +11539,12 @@ function poseDance(mesh,id,t,bx,bz){
   g.rotation.set(.35,t*2*PI*.9,.55);
   aL.rotation.set(.9,0,.9);aR.rotation.set(-2.4,0,-.6);
   lL.rotation.set(.9,0,.8);lR.rotation.set(-.9,0,-.8);
+ }
+ if(mesh.sophia){
+  if(mesh.sophiaLegL)mesh.sophiaLegL.rotation.set(
+   lL.rotation.x*.55,0,lL.rotation.z*.55);
+  if(mesh.sophiaLegR)mesh.sophiaLegR.rotation.set(
+   lR.rotation.x*.55,0,lR.rotation.z*.55);
  }
 }
 /* batida gerada: sequenciador de 16 passos por dança */
@@ -11574,6 +11782,11 @@ function updateSlotStage(dt){
    mesh.armL.rotation.set(-1.25+Math.sin(G.elapsed*2.2+i)*.05,0,0);
    mesh.armR.rotation.set(-1.35-Math.sin(G.elapsed*2.2+i)*.05,0,0);
    mesh.legL.rotation.set(0,0,0);mesh.legR.rotation.set(0,0,0);
+   if(mesh.sophia){
+    if(mesh.setSophiaPose)mesh.setSophiaPose("wave");
+    if(mesh.sophiaLegL)mesh.sophiaLegL.rotation.set(0,0,0);
+    if(mesh.sophiaLegR)mesh.sophiaLegR.rotation.set(0,0,0);
+   }
    if(mesh.gun)mesh.gun.visible=true;
   }
   /* pet equipado flutuando do lado do boneco, bem menor que ele */
@@ -14881,6 +15094,11 @@ function animateFighterMesh(ent,dt,moved){
  ent._swingAmp=clamp((ent._swingAmp||0)+((moved>.02?1:0)-(ent._swingAmp||0))*Math.min(1,dt*8),0,1);
  var swing=Math.sin(ent.walkPhase)*.65*ent._swingAmp;
  ent.mesh.legL.rotation.x=swing;ent.mesh.legR.rotation.x=-swing;
+ if(ent.mesh.sophia){
+  if(ent.mesh.setSophiaPose)ent.mesh.setSophiaPose("aim");
+  if(ent.mesh.sophiaLegL)ent.mesh.sophiaLegL.rotation.x=swing*.55;
+  if(ent.mesh.sophiaLegR)ent.mesh.sophiaLegR.rotation.x=-swing*.55;
+ }
  if(ent.climbVis){
   ent.mesh.armL.rotation.x=-2.7+Math.sin(ent.walkPhase*1.6)*.5;
   ent.mesh.armR.rotation.x=-2.7-Math.sin(ent.walkPhase*1.6)*.5;
