@@ -57,8 +57,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.27";
-var ALA_BUILD=60;
+var ALA_VERSAO="1.22.28";
+var ALA_BUILD=61;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -11056,17 +11056,20 @@ function toggleDancePanel(){
  var pn=$("dancePanel");if(pn)pn.classList.toggle("open");
  refreshDancePanel();
 }
+function closeDancePanel(){
+ var pn=$("dancePanel");if(pn)pn.classList.remove("open");
+}
 function buildDancePanel(){
  var pn=$("dancePanel");if(!pn||pn.children.length)return;
  DANCES.forEach(function(d){
   var b=document.createElement("button");
   b.className="danceBtn";b.textContent=d.n;b.dataset.dance=d.id;
-  b.addEventListener("click",function(){audio();startDance(d.id);});
+  b.addEventListener("click",function(){audio();startDance(d.id);closeDancePanel();});
   pn.appendChild(b);
  });
  var stop=document.createElement("button");
  stop.className="danceBtn stop";stop.textContent="⏹ PARAR";
- stop.addEventListener("click",function(){audio();stopDance();});
+ stop.addEventListener("click",function(){audio();stopDance();closeDancePanel();});
  pn.appendChild(stop);
 }
 function refreshDancePanel(){
