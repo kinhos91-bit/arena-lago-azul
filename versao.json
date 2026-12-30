@@ -1,7 +1,7 @@
 {
   "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/apk-v9/arena-lago-azul-v9.apk",
-  "build": 66,
-  "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=66",
+  "build": 67,
+  "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=67",
   "novidades": "Skin Sophia Cowgirl em qualidade muito alta: 92.948 faces, texturas ate 2048 clareadas e material sem escurecer no lobby/partida (baixa uma vez e fica em cache). ESC no PC ou botao menu no celular abre confirmacao para continuar ou sair para o menu principal sem pausar a partida dos outros.",
-  "versao": "1.22.33"
+  "versao": "1.22.34"
 }
