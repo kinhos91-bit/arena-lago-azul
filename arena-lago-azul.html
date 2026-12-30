@@ -57,8 +57,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.37";
-var ALA_BUILD=70;
+var ALA_VERSAO="1.22.38";
+var ALA_BUILD=71;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -2615,7 +2615,8 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
  <button class="ctl btn rightSide touchOnly" id="btnJump" aria-label="Pular">⬆</button>
  <button class="ctl btn rightSide" id="btnFire" aria-label="Atirar: segure para atirar"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.5"><circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="3.5" fill="#fff" stroke="none"/><path d="M24 3v10M24 35v10M3 24h10M35 24h10" stroke-linecap="round"/></svg><span>ATIRAR</span></button>
  <button class="ctl btn rightSide" id="btnInject" aria-label="Injeção: recupera toda a vida (1 por round no online)"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M30 6l12 12M26 10l12 12M32 16L16 32l-6 10 10-6L36 20" /><path d="M12 28l8 8" stroke="#51e07a"/></svg><span class="cnt" id="injectCnt">1</span></button>
- <button class="ctl btn" id="btnPause" aria-label="Menu da partida: continuar ou sair">☰</button>
+ <button class="ctl btn" id="btnCam" aria-label="Alternar câmera primeira e terceira pessoa" title="Câmera 1ª/3ª pessoa (tecla B)" style="left:12px;top:112px;width:42px;height:42px;font-size:19px;opacity:.9;z-index:30">👁</button>
+  <button class="ctl btn" id="btnPause" aria-label="Menu da partida: continuar ou sair">☰</button>
  <button class="ctl btn rightSide" id="btnVoice" aria-label="Microfone: abre sozinho com amigo do time; toque para abrir agora" title="Microfone" style="display:none">🔇</button>
  <div class="hud rightSide" id="voiceTalk"></div>
  <div class="ctl" id="weaponBar">
@@ -5701,7 +5702,7 @@ var LOOK_CATS=[
 var LOOK_BY_KEY={};
 LOOK_CATS.forEach(function(cat){LOOK_BY_KEY[cat.key]=cat;});
 var LOOK_DEFAULT={skin:1,hair:1,hairC:0,shirt:0,shirtC:7,pants:0,pantsC:1,
- shoes:1,hat:0,hatC:2,glasses:1,pack:0,packC:3,gun:0}; /* padrao = personagem principal original */
+ shoes:1,hat:0,hatC:2,glasses:1,pack:2,packC:3,gun:0} /* mochila grande padrao em todos (1.22.38) */; /* padrao = personagem principal original */
 function normalizeLook(raw){
  var look={};
  LOOK_CATS.forEach(function(cat){
@@ -5741,7 +5742,7 @@ function randomLook(){
  });
  if(Math.random()<.25)look.hat=0;
  if(Math.random()<.35)look.glasses=0;
- if(Math.random()<.2)look.pack=0;
+ look.pack=2; /* mochila em todos */
  return look;
 }
 /* visual atual: o da conta logada, ou o guardado sem conta */
@@ -6398,6 +6399,12 @@ function buildSophiaMesh(look,onReady){
  var gstock=new THREE.Mesh(new THREE.BoxGeometry(.08,.12,.26),
   gunMetal(0x222b33));
  gstock.position.set(0,-.02,-.48);gun.add(gstock);
+ var packMesh=new THREE.Mesh(new THREE.BoxGeometry(.38,.52,.2),
+  mat(lookColor("packC",look.packC),.85));
+ packMesh.position.set(0,1.32,-.3);packMesh.castShadow=true;g.add(packMesh);
+ var packFlap=new THREE.Mesh(new THREE.BoxGeometry(.3,.18,.05),
+  mat(0x7a5c3a,.9));
+ packFlap.position.set(0,1.5,-.42);g.add(packFlap);
  var built={group:g,legL:legL,legR:legR,armL:armL,armR:armR,
   head:head,gun:gun,sophia:true,sophiaLegL:null,sophiaLegR:null,
   sophiaArm:null,sophiaPose:"wave"};
@@ -7161,7 +7168,7 @@ function principalDesired(ent,dt,moved){
 function buildFighterMesh(rawLook,isBot){
  var look=normalizeLook(rawLook);
  if(look.sophia)return buildSophiaMesh(look);
- if(!isBot)return buildPrincipalMesh(look); /* personagem principal padrao; bots mantem o visual deles */
+ return buildPrincipalMesh(look); /* 1.22.38: todos os players e bots com o boneco principal */
  var skin=lookColor("skin",look.skin),skinDark=shadeOf(skin,.82);
  var hairC=lookColor("hairC",look.hairC);
  var shirtC=shirtBaseColor(look),shirtDark=shadeOf(shirtC,.72);
@@ -7387,11 +7394,11 @@ function applyLookToEnt(ent,rawLook){
 /* visuais variados dos bots, cada um com a cor da sua camisa */
 var BOT_LOOKS=[
  {skin:3,hair:5,hairC:0,shirt:0,shirtC:0,pants:0,pantsC:1,shoes:1,hat:5,hatC:1,glasses:1,pack:1,packC:3,gun:2}, /* FALCÃO */
- {skin:0,hair:1,hairC:1,shirt:3,shirtC:1,pants:1,pantsC:0,shoes:0,hat:1,hatC:0,glasses:2,pack:0,packC:1,gun:3}, /* TUBARÃO */
+ {skin:0,hair:1,hairC:1,shirt:3,shirtC:1,pants:1,pantsC:0,shoes:0,hat:1,hatC:0,glasses:2,pack:2,packC:1,gun:3}, /* TUBARÃO */
  {skin:4,hair:3,hairC:0,shirt:0,shirtC:4,pants:0,pantsC:1,shoes:7,hat:0,hatC:7,glasses:1,pack:2,packC:5,gun:6}, /* LOBO */
  {skin:1,hair:4,hairC:3,shirt:4,shirtC:5,pants:1,pantsC:4,shoes:8,hat:2,hatC:8,glasses:0,pack:1,packC:4,gun:7}, /* RAPOSA */
  {skin:5,hair:0,hairC:0,shirt:2,shirtC:2,pants:0,pantsC:3,shoes:4,hat:4,hatC:4,glasses:1,pack:2,packC:0,gun:4}, /* PANTERA */
- {skin:1,hair:2,hairC:2,shirt:1,shirtC:3,pants:1,pantsC:5,shoes:5,hat:1,hatC:5,glasses:3,pack:0,packC:7,gun:1}, /* ÁGUIA */
+ {skin:1,hair:2,hairC:2,shirt:1,shirtC:3,pants:1,pantsC:5,shoes:5,hat:1,hatC:5,glasses:3,pack:2,packC:7,gun:1}, /* ÁGUIA */
  {skin:2,hair:1,hairC:7,shirt:0,shirtC:2,pants:0,pantsC:2,shoes:4,hat:3,hatC:4,glasses:0,pack:1,packC:0,gun:0}  /* COBRA */
 ];
 var bots=[];
@@ -7488,6 +7495,7 @@ function entCss(ent){
 /* camisa na cor do time no modo 4 TIMES; visual original nos outros */
 function displayLook(ent){
  var look=normalizeLook(ent.baseLook||ent.look);
+ if(!look.pack)look.pack=2; /* mochila em todos os personagens */
  if(isQuad()&&ent.team>=0){look.shirt=0;look.shirtC=TEAMS[ent.team].shirt;}
  return look;
 }
@@ -8213,7 +8221,7 @@ function damageBot(b,dmg,attacker,head,weaponLabel,countHit){
   if(b.hp<=0){
    b.hp=0;b.armor=0;b.alive=false;b.shieldT=0;b.furyT=0;b.deaths=(b.deaths||0)+1;
    b.respawnT=isOnline()?0:3; /* online: só volta no próximo round */
-   b.mesh.group.visible=false;b.tag.style.display="none";
+   b._deathAt=Date.now();b.mesh.group.visible=true;b.tag.style.display="none";
   burst(b.pos.x,1.2+b.y,b.pos.z,34,b.color,4.5,3.4,.8);
   burst(b.pos.x,1.2+b.y,b.pos.z,16,0xffffff,3,2.4,.6);
   creditKill(attacker,b.name,head,weaponLabel);
@@ -9126,6 +9134,7 @@ function botShootAt(b,victimKind,victimEnt){
  /* fora do alcance da arma não acerta (nem gasta o tiro) */
  var bw=WEAPONS[b.weaponIdx||0];
  if(dist>bw.range+.5)return;
+ b._lastShotAt=Date.now();
  shotSound(b.weaponIdx||0,b.pos.x,b.pos.z);
  botHearShot(b.pos.x,b.pos.z,b,b.weaponIdx);
  var muzzle=new THREE.Vector3(b.pos.x+Math.sin(b.yaw)*.8,1.48+b.y,
@@ -9200,6 +9209,12 @@ function updateBot(b,dt){
   b.mesh.group.visible=false;b.tag.style.display="none";return;}
  if(!b.alive){
   b.climb=null;b.climbVis=false;b.roofTrip=null;
+  if(b.active&&mixamoReady(b.mesh)){
+   if(!b._deathAt)b._deathAt=Date.now();
+   if(Date.now()-b._deathAt<2800){
+    b.mesh.group.visible=true;animateFighterMesh(b,dt,0);
+   }else b.mesh.group.visible=false;
+  }
   if(!isOnline()){ /* solo renasce; online só no próximo round */
    b.respawnT-=dt;
    if(b.respawnT<=0&&G.state==="playing")respawnBot(b);
@@ -9449,25 +9464,8 @@ function updateBot(b,dt){
   b.vy=5.3;b.grounded=false;
  }
  if(!b.climb)applyGravity(b,dt,16);
- var g=b.mesh.group;
- g.position.set(b.pos.x,b.y+Math.abs(Math.sin(b.walkPhase))*.06,
-  b.pos.z);
- g.rotation.y=b.yaw;
- var swing=Math.sin(b.walkPhase)*.65;
- b.mesh.legL.rotation.x=swing;b.mesh.legR.rotation.x=-swing;
- if(b.climbVis){
-  b.mesh.armL.rotation.x=-2.7+Math.sin(b.walkPhase*1.6)*.5;
-  b.mesh.armR.rotation.x=-2.7-Math.sin(b.walkPhase*1.6)*.5;
- }else if(b.swingT>0){
-  var sw2=1-b.swingT/.34;
-  b.mesh.armR.rotation.x=-1.35-Math.sin(sw2*Math.PI)*1.5;
-  b.mesh.armL.rotation.x=-1.1;
- }else if(b.swapT>0){
-  b.mesh.armL.rotation.x=-.55;b.mesh.armR.rotation.x=-.7;
- }else{
-  b.mesh.armL.rotation.x=-1.25+Math.sin(b.walkPhase)*.08;
-  b.mesh.armR.rotation.x=-1.35-Math.sin(b.walkPhase)*.08;
- }
+ /* 1.22.38: bot com o mesmo boneco/animações dos players */
+ animateFighterMesh(b,dt,Math.max(0,(b._spd||0))*dt);
  refreshEntEmissive(b);
 }
 var botMatCache={};
@@ -9540,7 +9538,7 @@ function respawnBot(b){
  b.yaw=Math.atan2(-s[0],-s[1]);
  b.targetPos.copy(b.pos);b.targetYaw=b.yaw;
  b.climb=null;b.climbVis=false;b.roofTrip=null;b.grounded=true;
- b.hp=100;b.armor=ARMOR_MAX;b.alive=true;b.y=0;b.vy=0;b.shootT=rand(.8,1.6);
+ b.hp=100;b.armor=ARMOR_MAX;b.alive=true;b._deathAt=0;b.y=0;b.vy=0;b.shootT=rand(.8,1.6);
  b.grenades=3;b.smokes=1;b.injection=1;b.grenT=rand(.4,1.6);b.fleeT=0;
  b.mesh.group.visible=true;giveShield(b);botResetAI(b);botPickTarget(b);
  burst(b.pos.x,1.2,b.pos.z,16,isQuad()&&b.team>=0?TEAMS[b.team].color:b.color,2.6,2.6,.6);
@@ -10091,6 +10089,7 @@ bindBtn("btnAim",function(){toggleADS();});
 bindBtn("btnJump",function(){doJump();});
 bindBtn("btnInject",function(){useInjection();});
 bindBtn("btnPause",function(){pauseGame(true);});
+bindBtn("btnCam",function(){toggleCamThird();});
 /* botão ATIRAR: segurar pra atirar (tiro automático desligado).
    Captura o dedo pra continuar atirando enquanto o outro dedo mira. */
 (function(){
@@ -10139,6 +10138,7 @@ window.addEventListener("keydown",function(e){
  if(e.code==="KeyH")throwSmoke();
  if(e.code==="KeyF")useInjection();
  if(e.code==="KeyV")useFury();
+ if(e.code==="KeyB")toggleCamThird();
 });
 window.addEventListener("keyup",function(e){keys[e.code]=false;});
 /* PC: com o mouse travado, o ESC sai do pointer lock sem keydown;
@@ -15846,7 +15846,8 @@ function applySnapshot(msg){
   if(b.active)refreshEntLook(b);
   b.targetPos.set(bs.x,bs.y||0,bs.z);b.targetYaw=bs.yaw;b.climbVis=!!bs.cl;
   if(justStarted){b.pos.copy(b.targetPos);b.y=bs.y||0;b.yaw=bs.yaw;}
-  b.mesh.group.visible=b.active&&b.alive;
+  if(b.alive)b._deathAt=0;
+  b.mesh.group.visible=b.active;
   if(!b.active||!b.alive)b.tag.style.display="none";
  });
  if(roundBanner){banner(roundBanner[0],roundBanner[1]);SFX.ui();}
@@ -15858,6 +15859,68 @@ function angleLerp(a,b,t){
  var d=b-a;
  while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;
  return a+d*t;
+}
+/* ===== CÂMERA 3ª PESSOA estilo Fortnite (1.22.38) =====
+   Atrás do boneco, por cima do ombro ao mirar (ADS aproxima),
+   mira central na mesma direção de antes, câmera não atravessa
+   parede (rayBoxes puxa pra perto). Botão 👁 ou tecla B alterna
+   1ª/3ª pessoa; a escolha fica salva no aparelho. */
+var camThird=true;
+try{camThird=localStorage.getItem("ala_cam3")!=="0";}catch(e){}
+var camPosSmooth=null;
+function toggleCamThird(){
+ camThird=!camThird;camPosSmooth=null;
+ try{localStorage.setItem("ala_cam3",camThird?"1":"0");}catch(e){}
+ if(typeof weaponToast==="function")
+  weaponToast(camThird?"👁 Câmera em 3ª pessoa":"👁 Câmera em 1ª pessoa");
+}
+function updateLocalMesh(dt){
+ var p=G.player;
+ if(!camThird||G.state!=="playing"||!p.alive){
+  if(p.mesh)p.mesh.group.visible=false;return;}
+ var look=displayLook({baseLook:currentLook(),team:p.team});
+ var key=lookToWire(look).join(",");
+ if(!p.mesh||p._lookKey!==key)applyLookToEnt(p,look);
+ p.mesh.group.visible=true;
+ var moved=p._camPrevX===undefined?0:
+  Math.hypot(p.pos.x-p._camPrevX,p.pos.z-p._camPrevZ);
+ p._camPrevX=p.pos.x;p._camPrevZ=p.pos.z;
+ p.walkPhase=(p.walkPhase||0)+moved*2.1;
+ p.animCode=localAnimCode();p.animCodeAt=Date.now();
+ var keepYaw=p.yaw;p.yaw=p.yaw+Math.PI;
+ animateFighterMesh(p,dt,moved);
+ p.yaw=keepYaw;
+}
+function thirdPersonCamera(p,eyeY,dt){
+ var cp=Math.cos(p.pitch),sp=Math.sin(p.pitch);
+ var fwd=new THREE.Vector3(-Math.sin(p.yaw)*cp,sp,-Math.cos(p.yaw)*cp);
+ var right=new THREE.Vector3(Math.cos(p.yaw),0,-Math.sin(p.yaw));
+ var head=new THREE.Vector3(p.pos.x,eyeY,p.pos.z);
+ var dist=G.ads?2.3:4.3,shoulder=G.ads?.8:.55;
+ var desired=head.clone()
+  .addScaledVector(fwd,-dist)
+  .addScaledVector(right,shoulder);
+ desired.y+=G.ads?.25:.55;
+ var toCam=desired.clone().sub(head),len=toCam.length();
+ if(len>.01&&typeof rayBoxes==="function"){
+  var hit=rayBoxes(head,toCam.clone().normalize(),len);
+  if(hit<len)desired=head.clone().addScaledVector(
+   toCam.normalize(),Math.max(.35,hit-.25));
+ }
+ if(!camPosSmooth)camPosSmooth=desired.clone();
+ camPosSmooth.lerp(desired,Math.min(1,dt*14));
+ var toS=camPosSmooth.clone().sub(head),lenS=toS.length();
+ if(lenS>.01&&typeof rayBoxes==="function"){
+  var hitS=rayBoxes(head,toS.clone().normalize(),lenS);
+  if(hitS<lenS)camPosSmooth.copy(head).addScaledVector(
+   toS.normalize(),Math.max(.35,hitS-.25));
+ }
+ camera.position.copy(camPosSmooth);
+ camera.rotation.order="YXZ";
+ var look=head.clone().addScaledVector(fwd,12)
+  .addScaledVector(right,shoulder);
+ camera.lookAt(look);
+ camera.rotation.z+=Math.sin(G.bobT*.5)*.004;
 }
 function animateFighterMesh(ent,dt,moved){
  var g=ent.mesh.group;
@@ -15876,7 +15939,11 @@ function animateFighterMesh(ent,dt,moved){
   if(ent.mesh.sophiaLegR)ent.mesh.sophiaLegR.rotation.x=-swing*.55;
  }
  if(ent.mesh.principal&&ent.mesh.bones&&useMix){
-  ppAnimUpdate(ent.mesh,dt,principalDesired(ent,dt,moved));
+  var _far=typeof camera!=="undefined"&&camera&&
+   Math.hypot(ent.pos.x-camera.position.x,ent.pos.z-camera.position.z)>60;
+  ent._lodSkip=!ent._lodSkip;
+  if(!_far||!ent._lodSkip)
+   ppAnimUpdate(ent.mesh,_far?dt*2:dt,principalDesired(ent,dt,moved));
  }else if(ent.mesh.principal&&ent.mesh.bones){
   var pp=ent.mesh;
   if(ent.crouch){ /* abaixar (e andar abaixado) */
@@ -15956,7 +16023,21 @@ function updateRemoteVisuals(dt){
 }
 function interpolateGuestBots(dt){
  bots.forEach(function(b){
-  if(!b.active||!b.alive){b.mesh.group.visible=false;b.tag.style.display="none";return;}
+  if(!b.active){b.mesh.group.visible=false;b.tag.style.display="none";return;}
+  if(!b.alive){
+   b.tag.style.display="none";
+   if(mixamoReady(b.mesh)){
+    if(!b._deathAt)b._deathAt=Date.now();
+    if(Date.now()-b._deathAt<2800){
+     b.mesh.group.visible=true;
+     b.pos.x+=(b.targetPos.x-b.pos.x)*Math.min(1,dt*11);
+     b.pos.z+=(b.targetPos.z-b.pos.z)*Math.min(1,dt*11);
+     animateFighterMesh(b,dt,0);return;
+    }
+   }
+   b.mesh.group.visible=false;return;
+  }
+  b._deathAt=0;
   b.mesh.group.visible=true;
   var beforeX=b.pos.x,beforeZ=b.pos.z;
   var k=Math.min(1,dt*11);
@@ -16730,7 +16811,7 @@ function step(dt){
  }
  if(G.state!=="playing")return;
  hideSlotStage();
- gunGroup.visible=p.alive&&!(G.ads&&G.weapon===3);
+ gunGroup.visible=p.alive&&!camThird&&!(G.ads&&G.weapon===3);
  G.elapsed+=dt;
  tickShields(dt);
  G.timeLeft-=dt;
@@ -16911,7 +16992,12 @@ function step(dt){
   camera.position.lerp(new THREE.Vector3(Math.sin(oAng)*32,17,Math.cos(oAng)*32),
    Math.min(1,dt*3));
   camera.lookAt(0,1,0);
+ }else if(camThird&&p.alive){
+  updateLocalMesh(dt);thirdPersonCamera(p,eyeY,dt);
+  camera.rotation.y+=rand(-1,1)*G.shake*.03;
+  camera.rotation.x+=G.recoil+rand(-1,1)*G.shake*.03;
  }else{
+  if(p.mesh)p.mesh.group.visible=false;camPosSmooth=null;
   camera.position.set(p.pos.x,eyeY,p.pos.z);
   camera.rotation.order="YXZ";
   camera.rotation.y=p.yaw+rand(-1,1)*G.shake*.03;
