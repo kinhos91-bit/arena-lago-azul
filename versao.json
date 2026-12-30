@@ -1,7 +1,7 @@
 {
-  "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/apk-v9/arena-lago-azul-v9.apk",
-  "build": 68,
-  "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=68",
-  "novidades": "Skin Sophia Cowgirl corrigida de verdade: textura estava invertida (flipY) e ficava estilhacada; agora qualidade original do Tripo, 597.854 faces e texturas originais, baixa uma vez e fica em cache.",
-  "versao": "1.22.35"
+ "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/apk-v9/arena-lago-azul-v9.apk",
+ "build": 69,
+ "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=69",
+ "novidades": "Personagem principal novo com esqueleto: anima parado, andar, correr, pular, abaixar, atirar e dancar. Personalizacao ajustada nele: cor do cabelo, pele, camisa, calca, tenis, chapeu e mochila.",
+ "versao": "1.22.36"
 }

@@ -57,8 +57,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.35";
-var ALA_BUILD=68;
+var ALA_VERSAO="1.22.36";
+var ALA_BUILD=69;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -5700,8 +5700,8 @@ var LOOK_CATS=[
 ];
 var LOOK_BY_KEY={};
 LOOK_CATS.forEach(function(cat){LOOK_BY_KEY[cat.key]=cat;});
-var LOOK_DEFAULT={skin:1,hair:1,hairC:0,shirt:1,shirtC:2,pants:0,pantsC:0,
- shoes:0,hat:1,hatC:0,glasses:0,pack:1,packC:0,gun:0};
+var LOOK_DEFAULT={skin:1,hair:1,hairC:0,shirt:0,shirtC:7,pants:0,pantsC:1,
+ shoes:1,hat:0,hatC:2,glasses:1,pack:0,packC:3,gun:0}; /* padrao = personagem principal original */
 function normalizeLook(raw){
  var look={};
  LOOK_CATS.forEach(function(cat){
@@ -6446,9 +6446,333 @@ function buildSophiaMesh(look,onReady){
  else loadSophiaSkin(fill);
  return built;
 }
-function buildFighterMesh(rawLook){
+
+/* ===== PERSONAGEM PRINCIPAL COM RIG (1.22.36) =====
+   Modelo do Marco (personagem.glb, 21.694 faces, texturas 2048
+   originais, esqueleto mixamorig completo, 5,2 MB) como boneco
+   padrão de quem não está com a Skin Sophia: lobby, menu,
+   personalizar e partida (os outros jogadores veem). Bots
+   continuam com os visuais deles. Asset em 4 partes no
+   repositório, baixa uma vez e cacheia; se falhar, o boneco
+   comum continua no lugar. Sem animações embutidas: os ossos
+   são animados por código (parado, andar, correr, pular,
+   abaixar, atirar e danças). Personalização (pele, cabelo,
+   camisa, calça, tênis) tinge o modelo por região no shader,
+   sem trocar a textura original. */
+var principalData=null,principalLoading=false,principalWaiters=[];
+function loadPrincipal(cb){
+ if(principalData){if(cb)cb();return;}
+ if(cb)principalWaiters.push(cb);
+ if(principalLoading)return;
+ principalLoading=true;
+ var urls=[1,2,3,4].map(function(n){
+  return "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/personagem-principal-"+n+".txt?v=2";});
+ function decode(txt){
+  var bin=atob(String(txt).replace(/\s+/g,""));
+  var bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  parsePrincipalGlb(bytes,function(){
+   var w=principalWaiters;principalWaiters=[];
+   w.forEach(function(f){try{f();}catch(e){}});
+  });
+ }
+ var parts=[];
+ function tryUrl(i){
+  if(i>=urls.length){decode(parts.join(""));return;}
+  var req=new Request(urls[i]);
+  var cached=(window.caches?caches.open("ala-assets-v3")
+   .then(function(c){return c.match(req);})
+   .catch(function(){return null;}):Promise.resolve(null));
+  cached.then(function(hit){
+   if(hit)return hit.text();
+   return fetch(req).then(function(r){
+    if(!r.ok)throw new Error("http "+r.status);
+    if(window.caches)caches.open("ala-assets-v3").then(function(c){
+     c.put(req,r.clone());}).catch(function(){});
+    return r.text();
+   });
+  }).then(function(txt){parts.push(txt);tryUrl(i+1);})
+   .catch(function(){principalLoading=false;principalWaiters=[];});
+ }
+ tryUrl(0);
+}
+function parsePrincipalGlb(bytes,done){
+ var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ var jlen=dv.getUint32(12,true);
+ var gltf=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+jlen)));
+ var boff=20+jlen+8;
+ function acc(i){
+  var a=gltf.accessors[i],bv=gltf.bufferViews[a.bufferView];
+  var start=boff+(bv.byteOffset||0)+(a.byteOffset||0);
+  var ncomp=a.type==="VEC3"?3:a.type==="VEC2"?2:a.type==="VEC4"?4:
+   a.type==="MAT4"?16:1;
+  return a.componentType===5126?
+   new Float32Array(bytes.buffer,bytes.byteOffset+start,a.count*ncomp):
+   a.componentType===5125?
+   new Uint32Array(bytes.buffer,bytes.byteOffset+start,a.count*ncomp):
+   a.componentType===5123?
+   new Uint16Array(bytes.buffer,bytes.byteOffset+start,a.count*ncomp):
+   new Uint8Array(bytes.buffer,bytes.byteOffset+start,a.count*ncomp);
+ }
+ function imgUrl(imgI){
+  var ibv=gltf.bufferViews[gltf.images[imgI].bufferView];
+  var imgBytes=bytes.subarray(boff+(ibv.byteOffset||0),
+   boff+(ibv.byteOffset||0)+ibv.byteLength);
+  return URL.createObjectURL(new Blob([imgBytes],
+   {type:gltf.images[imgI].mimeType||"image/jpeg"}));
+ }
+ function texOf(imgI,srgb){
+  var url=imgUrl(imgI);
+  var tex=new THREE.TextureLoader().load(url,function(){
+   URL.revokeObjectURL(url);});
+  tex.flipY=false; /* glTF: UV origem topo, sem flip */
+  if(srgb)tex.colorSpace=THREE.SRGBColorSpace;
+  tex.anisotropy=8;return tex;
+ }
+ /* imagens: 0 normal, 1 cor, 2 metallic/roughness */
+ var baseTex=texOf(1,true),normalTex=texOf(0,false);
+ var prim=gltf.meshes[0].primitives[0];
+ var pos=acc(prim.attributes.POSITION),
+  nor=acc(prim.attributes.NORMAL),uv=acc(prim.attributes.TEXCOORD_0),
+  joints=acc(prim.attributes.JOINTS_0),
+  weights=acc(prim.attributes.WEIGHTS_0),idx=acc(prim.indices);
+ var geo=new THREE.BufferGeometry();
+ geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+ geo.setAttribute("normal",new THREE.BufferAttribute(nor,3));
+ geo.setAttribute("uv",new THREE.BufferAttribute(uv,2));
+ geo.setAttribute("skinIndex",
+  new THREE.BufferAttribute(new Uint16Array(joints),4));
+ geo.setAttribute("skinWeight",new THREE.BufferAttribute(weights,4));
+ geo.setIndex(new THREE.BufferAttribute(
+  idx instanceof Uint32Array?idx:new Uint32Array(idx),1));
+ geo.userData.shared=true;
+ /* regiões p/ personalização: 0 original, 1 pele, 2 cabelo,
+    3 camisa, 4 calça, 5 tênis — pela altura + cor da textura */
+ function buildRegions(img){
+  var cv=document.createElement("canvas");cv.width=cv.height=512;
+  var cx=cv.getContext("2d");cx.drawImage(img,0,0,512,512);
+  var px=null;
+  try{px=cx.getImageData(0,0,512,512).data;}catch(e){}
+  var region=new Float32Array(pos.length/3);
+  for(var i=0;i<region.length;i++){
+   var x=pos[i*3],y=pos[i*3+1],r=0;
+   var cr=0,cg=0,cb=0;
+   if(px){
+    var u=Math.min(511,Math.max(0,Math.floor(uv[i*2]*512))),
+     v=Math.min(511,Math.max(0,Math.floor(uv[i*2+1]*512))),
+     o=(v*512+u)*4;
+    cr=px[o];cg=px[o+1];cb=px[o+2];
+   }
+   var skinTone=cr>90&&cr>cg&&cg>=cb&&(cr-cb)>25;
+   if(y<.09)r=5;                       /* tênis */
+   else if(skinTone)r=1;               /* pele */
+   else if(y>.905)r=2;                 /* cabelo */
+   else if(y>.84)r=0;                  /* óculos/rosto: original */
+   else if(y>=.53&&Math.abs(x)<.165)r=3; /* camisa/colete */
+   else if(y<.53&&Math.abs(x)<.15)r=4;   /* calça */
+   region[i]=r;
+  }
+  geo.setAttribute("aRegion",new THREE.BufferAttribute(region,1));
+ }
+ var ibm=acc(gltf.skins[0].inverseBindMatrices);
+ var boneInverses=[];
+ for(var b=0;b<gltf.skins[0].joints.length;b++){
+  var m=new THREE.Matrix4();
+  m.fromArray(ibm.subarray(b*16,b*16+16));boneInverses.push(m);
+ }
+ var img=new Image();
+ img.onload=function(){
+  buildRegions(img);
+  principalData={geo:geo,baseTex:baseTex,normalTex:normalTex,
+   nodes:gltf.nodes,joints:gltf.skins[0].joints,
+   boneInverses:boneInverses};
+  done();
+ };
+ img.onerror=function(){buildRegions(document.createElement("canvas"));
+  principalData={geo:geo,baseTex:baseTex,normalTex:normalTex,
+   nodes:gltf.nodes,joints:gltf.skins[0].joints,
+   boneInverses:boneInverses};done();};
+ img.src=imgUrl(1);
+}
+function principalMaterial(look){
+ var mat=new THREE.MeshStandardMaterial({map:principalData.baseTex,
+  normalMap:principalData.normalTex,roughness:.85,metalness:0,
+  side:THREE.DoubleSide});
+ var uni={
+  uSkin:{value:new THREE.Color(lookColor("skin",look.skin))},
+  uHair:{value:new THREE.Color(
+   look.hair===0?lookColor("skin",look.skin):
+   lookColor("hairC",look.hairC))},
+  uShirt:{value:new THREE.Color(shirtBaseColor(look))},
+  uPants:{value:new THREE.Color(lookColor("pantsC",look.pantsC))},
+  uShoes:{value:new THREE.Color(lookColor("shoes",look.shoes))},
+  uShirtMode:{value:look.shirt},uPantsMode:{value:look.pants}};
+ mat.onBeforeCompile=function(sh){
+  Object.assign(sh.uniforms,uni);
+  sh.vertexShader="attribute float aRegion;varying float vRegion;"+
+   "varying vec3 vObjPos;\n"+sh.vertexShader.replace(
+   "#include <begin_vertex>",
+   "#include <begin_vertex>\nvRegion=aRegion;vObjPos=position;");
+  sh.fragmentShader=("uniform vec3 uSkin;uniform vec3 uHair;"+
+   "uniform vec3 uShirt;uniform vec3 uPants;uniform vec3 uShoes;"+
+   "uniform float uShirtMode;uniform float uPantsMode;"+
+   "varying float vRegion;varying vec3 vObjPos;\n")+
+   sh.fragmentShader.replace("#include <map_fragment>",
+   "#include <map_fragment>\n"+
+   "float ppLuma=dot(diffuseColor.rgb,vec3(.299,.587,.114));\n"+
+   "vec3 ppTint=vec3(-1.);\n"+
+   "if(vRegion>.5&&vRegion<1.5)ppTint=uSkin;\n"+
+   "else if(vRegion>1.5&&vRegion<2.5)ppTint=uHair;\n"+
+   "else if(vRegion>2.5&&vRegion<3.5){ppTint=uShirt;\n"+
+   " if(uShirtMode>.5&&uShirtMode<1.5)ppTint=vObjPos.y>.78?"+
+   "vec3(1.,.77,0.):vec3(.05,.55,.2);\n"+ /* Brasil */
+   " else if(uShirtMode>2.5&&uShirtMode<3.5&&"+
+   "fract(vObjPos.y*9.)<.45)ppTint=vec3(.96);\n"+ /* listrada */
+   " else if(uShirtMode>3.5&&abs(vObjPos.y-.68-vObjPos.x*.8)<.045)"+
+   "ppTint=vec3(.96);}\n"+ /* faixa diagonal */
+   "else if(vRegion>3.5&&vRegion<4.5)ppTint="+
+   "(uPantsMode>.5&&vObjPos.y<.30)?uSkin:uPants;\n"+ /* bermuda */
+   "else if(vRegion>4.5)ppTint=uShoes;\n"+
+   "if(ppTint.r>=0.)diffuseColor.rgb=ppTint*(.42+.95*ppLuma);\n");
+ };
+ mat.customProgramCacheKey=function(){return "principal";};
+ return mat;
+}
+function buildPrincipalMesh(look,onReady){
+ var g=new THREE.Group();
+ var legL=new THREE.Group();legL.position.set(-.16,.95,0);g.add(legL);
+ var legR=new THREE.Group();legR.position.set(.16,.95,0);g.add(legR);
+ var armL=new THREE.Group();armL.position.set(-.4,1.6,0);g.add(armL);
+ var armR=new THREE.Group();armR.position.set(.4,1.6,0);g.add(armR);
+ var head=new THREE.Group();head.position.set(0,1.94,0);g.add(head);
+ var gun=new THREE.Group();gun.visible=false; /* vai pra mão direita */
+ var gunC=look.gun===0?0x2b343c:lookColor("gun",look.gun);
+ var gb=new THREE.Mesh(new THREE.BoxGeometry(.09,.14,.78),gunMetal(gunC));
+ gb.castShadow=true;gun.add(gb);
+ var gm=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.22,8),
+  gunMetal(0x11181f));
+ gm.rotation.x=Math.PI/2;gm.position.set(0,.03,.48);gun.add(gm);
+ var gmag=new THREE.Mesh(new THREE.BoxGeometry(.07,.2,.09),
+  gunMetal(0xb03060));
+ gmag.position.set(0,-.15,.08);gmag.rotation.x=.3;gun.add(gmag);
+ var gsight=new THREE.Mesh(new THREE.BoxGeometry(.04,.08,.12),
+  gunMetal(0x11181f));
+ gsight.position.set(0,.11,-.05);gun.add(gsight);
+ var gstock=new THREE.Mesh(new THREE.BoxGeometry(.08,.12,.26),
+  gunMetal(0x222b33));
+ gstock.position.set(0,-.02,-.48);gun.add(gstock);
+ var built={group:g,legL:legL,legR:legR,armL:armL,armR:armR,
+  head:head,gun:gun,principal:true,bones:null,ppBody:null,
+  ppPose:"idle",ppLook:look};
+ /* gira um osso a partir da pose original dele */
+ built.boneRot=function(name,x,y,z){
+  var b=built.bones&&built.bones[name];if(!b)return;
+  var q=new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));
+  b.quaternion.copy(b.userData.restQ).multiply(q);
+ };
+ built.resetBones=function(){
+  if(!built.bones)return;
+  Object.keys(built.bones).forEach(function(n){
+   var b=built.bones[n];
+   b.quaternion.copy(b.userData.restQ);
+   b.position.copy(b.userData.restP);
+  });
+ };
+ built.setPrincipalPose=function(mode){
+  built.ppPose=mode;
+  gun.visible=(mode==="aim"||mode==="crouch");
+  if(!built.bones)return;
+  built.resetBones();
+  if(mode==="aim"||mode==="crouch"){ /* atirar: braços na arma */
+   built.boneRot("RightArm",-.15,0,-1.25);
+   built.boneRot("RightForeArm",0,0,-.2);
+   built.boneRot("LeftArm",.25,0,-1.05);
+   built.boneRot("LeftForeArm",0,0,-.45);
+   built.boneRot("Spine1",.08,0,0);
+  }
+  if(mode==="crouch"){ /* abaixar */
+   var hips=built.bones.Hips;
+   if(hips)hips.position.y=hips.userData.restP.y-.16;
+   built.boneRot("LeftUpLeg",0,0,.95);
+   built.boneRot("RightUpLeg",0,0,-.95);
+   built.boneRot("LeftLeg",0,0,-1.25);
+   built.boneRot("RightLeg",0,0,1.25);
+   built.boneRot("Spine",.35,0,0);
+  }
+ };
+ function fill(){
+  if(!principalData||built._ppFilled)return;
+  built._ppFilled=true;
+  var model=new THREE.Group();
+  model.scale.setScalar(2.15); /* modelo tem 1 de altura -> 2,15 */
+  g.add(model);built.ppBody=model;
+  /* monta a hierarquia de ossos igual ao GLB */
+  var boneObjs=principalData.nodes.map(function(n){
+   var b=new THREE.Bone();b.name=n.name||"";
+   if(n.translation)b.position.fromArray(n.translation);
+   if(n.rotation)b.quaternion.fromArray(n.rotation);
+   if(n.scale)b.scale.fromArray(n.scale);
+   b.userData.restQ=b.quaternion.clone();
+   b.userData.restP=b.position.clone();
+   return b;
+  });
+  principalData.nodes.forEach(function(n,i){
+   (n.children||[]).forEach(function(c){boneObjs[i].add(boneObjs[c]);});
+  });
+  var rootBone=boneObjs[64]; /* Hips */
+  model.add(rootBone);
+  var mesh=new THREE.SkinnedMesh(principalData.geo,
+   principalMaterial(look));
+  mesh.castShadow=true;mesh.frustumCulled=false;
+  model.add(mesh);
+  var bones=principalData.joints.map(function(j){return boneObjs[j];});
+  mesh.bind(new THREE.Skeleton(bones,principalData.boneInverses),new THREE.Matrix4()); /* bind no espaco do modelo, sem a escala 2,15 */
+  built.bones={};
+  boneObjs.forEach(function(b){
+   built.bones[b.name.replace("mixamorig:","")]=b;});
+  /* arma na mão direita (escala compensa o modelo) */
+  if(built.bones.RightHand){
+   gun.scale.setScalar(1/2.15);
+   gun.position.set(0,.02,.02);
+   gun.rotation.set(-Math.PI/2,Math.PI,Math.PI/2);
+   built.bones.RightHand.add(gun);
+  }else{g.add(gun);gun.position.set(.16,1.44,.58);}
+
+  /* acessorios da personalizacao presos aos ossos */
+  if(look.hat>0&&built.bones.Head){
+   var hatG=new THREE.Group();
+   var hatMat=mat(lookColor("hatC",look.hatC),.8);
+   var cap=new THREE.Mesh(new THREE.CylinderGeometry(.052,.058,.045,14),hatMat);
+   cap.castShadow=true;hatG.add(cap);
+   if(look.hat===3){ /* palha: aba larga */
+    var brim=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.008,18),
+     mat(0xd9b36a,.9));brim.position.y=-.02;hatG.add(brim);
+   }else if(look.hat!==5){ /* bone/capacete: aba na frente ou atras */
+    var peak=new THREE.Mesh(new THREE.BoxGeometry(.07,.008,.07),hatMat);
+    peak.position.set(0,-.018,look.hat===2?-.075:.075);hatG.add(peak);
+   }
+   hatG.position.set(0,.985,.005);
+   model.add(hatG);
+  }
+  if(look.pack>0&&built.bones.Spine2){
+   var big=look.pack===2;
+   var pack=new THREE.Mesh(new THREE.BoxGeometry(
+    big?.17:.13,big?.24:.18,big?.09:.07),
+    mat(lookColor("packC",look.packC),.85));
+   pack.castShadow=true;pack.position.set(0,.68,-.145);
+   model.add(pack);
+  }
+  built.setPrincipalPose(built.ppPose);
+  if(onReady)onReady(built);
+ }
+ if(principalData)fill();
+ else loadPrincipal(fill);
+ return built;
+}
+function buildFighterMesh(rawLook,isBot){
  var look=normalizeLook(rawLook);
  if(look.sophia)return buildSophiaMesh(look);
+ if(!isBot)return buildPrincipalMesh(look); /* personagem principal padrao; bots mantem o visual deles */
  var skin=lookColor("skin",look.skin),skinDark=shadeOf(skin,.82);
  var hairC=lookColor("hairC",look.hairC);
  var shirtC=shirtBaseColor(look),shirtDark=shadeOf(shirtC,.72);
@@ -6661,7 +6985,7 @@ function applyLookToEnt(ent,rawLook){
  var key=lookToWire(look).join(",");
  if(ent._lookKey===key&&ent.mesh){ent.look=look;return;}
  var old=ent.mesh,wasVisible=old?old.group.visible:true;
- var built=buildFighterMesh(look);
+ var built=buildFighterMesh(look,!ent.isRemote);
  if(old){
   built.group.position.copy(old.group.position);
   built.group.rotation.copy(old.group.rotation);
@@ -6684,7 +7008,7 @@ var BOT_LOOKS=[
 var bots=[];
 BOT_DEFS.forEach(function(def,i){
  var look=normalizeLook(BOT_LOOKS[i%BOT_LOOKS.length]);
- var built=buildFighterMesh(look);scene.add(built.group);
+ var built=buildFighterMesh(look,true);scene.add(built.group);
  var tag=document.createElement("div");tag.className="botTag";
  tag.innerHTML='<div class="nm" style="color:'+def.css+'">'+def.name+'</div><div class="bar"><i></i></div><div class="bar armorBar"><i></i></div>';
  $("tags").appendChild(tag);
@@ -11506,6 +11830,7 @@ function poseDance(mesh,id,t,bx,bz){
  var g=mesh.group,aL=mesh.armL,aR=mesh.armR,lL=mesh.legL,lR=mesh.legR;
  if(mesh.gun)mesh.gun.visible=false;
  if(mesh.sophia&&mesh.setSophiaPose)mesh.setSophiaPose("wave");
+ if(mesh.principal&&mesh.setPrincipalPose)mesh.setPrincipalPose("idle");
  var S=Math.sin,C=Math.cos,PI=Math.PI;
  g.position.set(bx,0,bz);g.rotation.set(0,0,0);
  aL.rotation.set(0,0,.15);aR.rotation.set(0,0,-.15);
@@ -11581,6 +11906,14 @@ function poseDance(mesh,id,t,bx,bz){
    lL.rotation.x*.55,0,lL.rotation.z*.55);
   if(mesh.sophiaLegR)mesh.sophiaLegR.rotation.set(
    lR.rotation.x*.55,0,lR.rotation.z*.55);
+ }
+ if(mesh.principal&&mesh.bones){
+  mesh.boneRot("LeftUpLeg",0,0,-lL.rotation.x*.8);
+  mesh.boneRot("RightUpLeg",0,0,-lR.rotation.x*.8);
+  mesh.boneRot("LeftLeg",0,0,-Math.max(0,-lL.rotation.x)*.6);
+  mesh.boneRot("RightLeg",0,0,Math.max(0,-lR.rotation.x)*.6);
+  mesh.boneRot("LeftArm",0,0,-aL.rotation.x*.75+aL.rotation.z*.4);
+  mesh.boneRot("RightArm",0,0,aR.rotation.x*.75+aR.rotation.z*.4);
  }
 }
 /* batida gerada: sequenciador de 16 passos por dança */
@@ -11823,6 +12156,8 @@ function updateSlotStage(dt){
     if(mesh.sophiaLegL)mesh.sophiaLegL.rotation.set(0,0,0);
     if(mesh.sophiaLegR)mesh.sophiaLegR.rotation.set(0,0,0);
    }
+   if(mesh.principal&&mesh.setPrincipalPose)
+    mesh.setPrincipalPose("idle");
    if(mesh.gun)mesh.gun.visible=false; /* lobby: so a skin/personagem, sem arma (pet fica) */
   }
   /* pet equipado flutuando do lado do boneco, bem menor que ele */
@@ -15134,6 +15469,28 @@ function animateFighterMesh(ent,dt,moved){
   if(ent.mesh.setSophiaPose)ent.mesh.setSophiaPose("aim");
   if(ent.mesh.sophiaLegL)ent.mesh.sophiaLegL.rotation.x=swing*.55;
   if(ent.mesh.sophiaLegR)ent.mesh.sophiaLegR.rotation.x=-swing*.55;
+ }
+ if(ent.mesh.principal&&ent.mesh.bones){
+  var pp=ent.mesh;
+  if(ent.crouch){ /* abaixar (e andar abaixado) */
+   pp.setPrincipalPose("crouch");
+   pp.boneRot("LeftUpLeg",0,0,.95+swing*.35);
+   pp.boneRot("RightUpLeg",0,0,-.95+swing*.35);
+  }else{
+   pp.setPrincipalPose("aim"); /* atirar: bracos segurando a arma */
+   if(ent.y>.3){ /* pular: pernas recolhidas */
+    pp.boneRot("LeftUpLeg",0,0,.55);
+    pp.boneRot("RightUpLeg",0,0,.35);
+    pp.boneRot("LeftLeg",0,0,-.8);pp.boneRot("RightLeg",0,0,.5);
+   }else{ /* andar/correr: pernas alternando, joelho dobra */
+    pp.boneRot("LeftUpLeg",0,0,swing*.75);
+    pp.boneRot("RightUpLeg",0,0,swing*.75);
+    pp.boneRot("LeftLeg",0,0,-Math.max(0,Math.sin(ent.walkPhase+1.2))*.7*ent._swingAmp);
+    pp.boneRot("RightLeg",0,0,Math.max(0,Math.sin(ent.walkPhase+Math.PI+1.2))*.7*ent._swingAmp);
+   }
+   var spd=(typeof ent._spd==="number")?ent._spd:moved*60;
+   pp.boneRot("Spine",.08+clamp((spd-4.5)*.04,0,.2),0,0); /* correr inclina */
+  }
  }
  if(ent.climbVis){
   ent.mesh.armL.rotation.x=-2.7+Math.sin(ent.walkPhase*1.6)*.5;
