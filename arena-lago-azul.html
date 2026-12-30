@@ -57,8 +57,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.26";
-var ALA_BUILD=59;
+var ALA_VERSAO="1.22.27";
+var ALA_BUILD=60;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -11024,8 +11024,9 @@ function openLobbyFromHome(){
    convidado manda {t:"dance"} pro anfitrião repassar. Sem mudança
    no servidor. Dura 8s, trocar reinicia, PARAR encerra. */
 var DANCES=[
- {id:"jamal",n:"🕺 Passinho do Jamal",bpm:150,kick:[0,7,10],snare:[4,12],hat:2,
-  bass:[55,0,0,55,0,0,65.4,0,49,0,55,0,0,0,73.4,0],wave:"sawtooth"},
+ {id:"jamal",n:"🕺 Passinho do Jamal",bpm:150,kick:[0,3,6,8,11,14],snare:[4,7,12,15],hat:1,
+  bass:[55,0,55,0,0,65.4,0,55,49,0,49,0,73.4,0,65.4,0],wave:"sawtooth",
+  stab:[440,0,0,523.3,0,587.3,0,0,659.3,0,587.3,0,523.3,0,440,0]},
  {id:"funk",n:"🔥 Funk",bpm:130,kick:[0,6,8,14],snare:[4,12],hat:2,
   bass:[49,0,0,0,0,0,49,0,55,0,0,0,0,0,65.4,0],wave:"sawtooth"},
  {id:"robo",n:"🤖 Robô",bpm:112,kick:[0,8],snare:[4,12],hat:1,
@@ -11186,6 +11187,12 @@ function danceHit(kind,when,freq,wave){
   g.gain.setValueAtTime(.55,when);
   g.gain.exponentialRampToValueAtTime(.001,when+.16);
   o.connect(g);g.connect(danceMaster);o.start(when);o.stop(when+.18);
+ }else if(kind==="stab"&&freq){
+  o=AC.createOscillator();g=AC.createGain();
+  o.type="square";o.frequency.value=freq;
+  g.gain.setValueAtTime(.07,when);
+  g.gain.exponentialRampToValueAtTime(.001,when+.14);
+  o.connect(g);g.connect(danceMaster);o.start(when);o.stop(when+.16);
  }else if(kind==="bass"&&freq){
   o=AC.createOscillator();g=AC.createGain();
   var f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=420;
@@ -11216,6 +11223,7 @@ function danceBeatSchedule(){
   if(d.snare.indexOf(st)>=0)danceHit("snare",when);
   if(st%d.hat===0)danceHit("hat",when);
   if(d.bass[st])danceHit("bass",when,d.bass[st],d.wave);
+  if(d.stab&&d.stab[st])danceHit("stab",when,d.stab[st]);
   danceBeatStep++;danceBeatNext+=stepDur;
  }
 }
