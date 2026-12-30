@@ -57,8 +57,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.30";
-var ALA_BUILD=63;
+var ALA_VERSAO="1.22.31";
+var ALA_BUILD=64;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -6013,6 +6013,132 @@ function detailWeapons(){
 var weaponMeshes=[buildRifle(),buildPistol(),buildBat(),buildSniper(),buildShotgun()];
 weaponMeshes.forEach(function(m,i){m.visible=i===0;gunGroup.add(m);});
 detailWeapons();
+
+/* ===== PISTOLA LENDÁRIA DO DRAGÃO (1.22.31) =====
+   Modelo do Tripo otimizado (10.132 faces, textura 1024) hospedado
+   como texto no repositório; baixa uma vez, fica em cache e, se
+   falhar, a pistola comum continua no lugar. Equipada, substitui
+   só o modelo da pistola (mesmo slot/dano/recarga/controles). */
+var dragonPistol=null,dragonPistolGeo=null,dragonPistolMat=null,
+ dragonPistolLoading=false;
+function dragonEquipped(){
+ return typeof SKIN_EQUIPPED!=="undefined"&&SKIN_EQUIPPED==="dragao";}
+function attachDragonToCharacter(mesh){
+ if(!mesh||!mesh.gun||!dragonPistolGeo)return;
+ var on=dragonEquipped();
+ var old=mesh.gun.getObjectByName("pistolaDragao");
+ if(on&&!old){
+  var m=new THREE.Mesh(dragonPistolGeo.clone(),dragonPistolMat.clone());
+  m.name="pistolaDragao";m.castShadow=true;
+  m.rotation.y=Math.PI;m.scale.setScalar(1.55);
+  m.position.set(0,.02,.12);mesh.gun.add(m);old=m;
+ }
+ mesh.gun.children.forEach(function(c){
+  c.visible=(c===old)?on:!on;});
+}
+function updateDragonPistol(){
+ var on=dragonEquipped()&&!!dragonPistol;
+ if(dragonPistol)dragonPistol.visible=on;
+ if(typeof weaponMeshes!=="undefined"&&weaponMeshes[1])
+  weaponMeshes[1].children.forEach(function(c){
+   if(c!==dragonPistol)c.visible=!on;});
+ if(typeof lobbyMesh!=="undefined"&&lobbyMesh)
+  attachDragonToCharacter(lobbyMesh);
+ if(typeof previewMesh!=="undefined"&&previewMesh)
+  attachDragonToCharacter(previewMesh);
+ if(dragonEquipped()&&!dragonPistol)loadDragonPistol();
+}
+function parseDragonGlb(bytes){
+ var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ var jlen=dv.getUint32(12,true);
+ var gltf=JSON.parse(new TextDecoder().decode(
+  bytes.subarray(20,20+jlen)));
+ var boff=20+jlen+8;
+ function acc(i){
+  var a=gltf.accessors[i],bv=gltf.bufferViews[a.bufferView];
+  var start=boff+(bv.byteOffset||0)+(a.byteOffset||0);
+  var ncomp=a.type==="VEC3"?3:a.type==="VEC2"?2:1;
+  var raw=a.componentType===5126?
+   new Float32Array(bytes.buffer,bytes.byteOffset+start,a.count*ncomp):
+   a.componentType===5125?
+   new Uint32Array(bytes.buffer,bytes.byteOffset+start,a.count*ncomp):
+   a.componentType===5120?
+   new Int8Array(bytes.buffer,bytes.byteOffset+start,a.count*ncomp):
+   new Uint16Array(bytes.buffer,bytes.byteOffset+start,a.count*ncomp);
+  if(a.normalized){
+   var out=new Float32Array(raw.length),
+    div=a.componentType===5120?127:65535;
+   for(var k=0;k<raw.length;k++)out[k]=Math.max(raw[k]/div,-1);
+   return out;
+  }
+  if(a.componentType===5123&&a.min&&a.max){
+   var out2=new Float32Array(raw.length);
+   for(var k2=0;k2<raw.length;k2++){var c=k2%ncomp;
+    out2[k2]=a.min[c]+(raw[k2]/65535)*(a.max[c]-a.min[c]);}
+   return out2;
+  }
+  return raw;
+ }
+ var prim=gltf.meshes[0].primitives[0];
+ var geo=new THREE.BufferGeometry();
+ geo.setAttribute("position",
+  new THREE.BufferAttribute(acc(prim.attributes.POSITION),3));
+ geo.setAttribute("normal",
+  new THREE.BufferAttribute(acc(prim.attributes.NORMAL),3));
+ geo.setAttribute("uv",
+  new THREE.BufferAttribute(acc(prim.attributes.TEXCOORD_0),2));
+ geo.setIndex(new THREE.BufferAttribute(acc(prim.indices),1));
+ geo.rotateY(-Math.PI/2); /* cano (-X no modelo) aponta pra -Z */
+ geo.computeBoundingBox();
+ var bb=geo.boundingBox;
+ geo.translate(-(bb.min.x+bb.max.x)/2,-(bb.min.y+bb.max.y)/2,
+  -(bb.min.z+bb.max.z)/2);
+ geo.scale(.46,.46,.46);
+ var ibv=gltf.bufferViews[gltf.images[0].bufferView];
+ var imgBytes=bytes.subarray(boff+(ibv.byteOffset||0),
+  boff+(ibv.byteOffset||0)+ibv.byteLength);
+ var url=URL.createObjectURL(new Blob([imgBytes],{type:"image/jpeg"}));
+ var tex=new THREE.TextureLoader().load(url,function(){
+  URL.revokeObjectURL(url);});
+ tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+ dragonPistolGeo=geo;
+ dragonPistolMat=new THREE.MeshStandardMaterial({map:tex,
+  roughness:.32,metalness:.65,side:THREE.DoubleSide});
+ dragonPistol=new THREE.Mesh(geo,dragonPistolMat);
+ dragonPistol.castShadow=true;dragonPistol.visible=false;
+ dragonPistol.position.set(0,0,-.16);
+ weaponMeshes[1].add(dragonPistol);
+}
+function loadDragonPistol(){
+ if(dragonPistol||dragonPistolLoading)return;
+ dragonPistolLoading=true;
+ var urls=[
+  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/pistola-dragao.txt",
+  "https://cdn.jsdelivr.net/gh/kinhos91-bit/arena-lago-azul@main/pistola-dragao.txt"];
+ function decode(txt){
+  var bin=atob(String(txt).replace(/\s+/g,""));
+  var bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  parseDragonGlb(bytes);updateDragonPistol();
+ }
+ function tryUrl(i){
+  if(i>=urls.length){dragonPistolLoading=false;return;}
+  var req=new Request(urls[i]);
+  var cached=(window.caches?caches.open("ala-assets-v1")
+   .then(function(c){return c.match(req);})
+   .catch(function(){return null;}):Promise.resolve(null));
+  cached.then(function(hit){
+   if(hit)return hit.text();
+   return fetch(req).then(function(r){
+    if(!r.ok)throw new Error("http "+r.status);
+    if(window.caches)caches.open("ala-assets-v1").then(function(c){
+     c.put(req,r.clone());}).catch(function(){});
+    return r.text();
+   });
+  }).then(decode).catch(function(){tryUrl(i+1);});
+ }
+ tryUrl(0);
+}
 var rifleMesh=weaponMeshes[0],sniperMesh=weaponMeshes[3];
 var GUN_HIP=new THREE.Vector3(.37,-.31,-.8),GUN_ADS=new THREE.Vector3(0,-.20,-.8);
 gunGroup.scale.setScalar(.95);
@@ -6049,6 +6175,7 @@ function applyViewmodelLook(look){
     (p.orig===0xffc400||p.orig===0xe63946)?skinItem.accent:skinItem.body);
   else p.mesh.material=gunMetal(gun||p.orig);
  });
+ if(typeof updateDragonPistol==="function")updateDragonPistol();
 }
 var flashLight=new THREE.PointLight(0xffc266,0,9);scene.add(flashLight);
 
@@ -10106,7 +10233,8 @@ var MISSIONS=[
  {id:"win15",key:"win",icon:"🏅",name:"Vencer 15 partidas",goal:15,reward:20,item:"pet:tartaruga"},
  {id:"match10",key:"match",icon:"🎮",name:"Jogar 10 partidas até o fim",goal:10,reward:10,item:"outfit:brasilOuro"},
  {id:"gren5",key:"grenKill",icon:"💣",name:"Eliminar 5 com granada",goal:5,reward:15,item:"skin:neon"},
- {id:"bat10",key:"batKill",icon:"🏏",name:"Eliminar 10 com o bastão",goal:10,reward:15,item:"pet:gato"}
+ {id:"bat10",key:"batKill",icon:"🏏",name:"Eliminar 10 com o bastão",goal:10,reward:15,item:"pet:gato"},
+ {id:"pistolaDragao",key:"pistolaDragao",icon:"🐉",name:"Missão lendária: resgatar o código da Pistola do Dragão",goal:1,reward:0,item:"skin:dragao"}
 ];
 /* pets: 1 equipado por vez, cada um com um buff de verdade.
    A ordem desta lista é o código que viaja na sala online
@@ -10139,7 +10267,10 @@ var SKINS=[
  {id:"galaxia",icon:"🌌",name:"Skin Galáxia",body:0x2a1a5e,accent:0xb388ff,tracer:0xcdb2ff,
   buff:"Arma roxa espacial, traçante lilás",unlock:"Missão: 250 eliminações"},
  {id:"dourada",icon:"👑",name:"Skin Dourada Real",body:0xd9a441,accent:0xfff0b3,tracer:0xffd60a,
-  buff:"Arma toda dourada, traçante de ouro",unlock:"Missão: 100 headshots"}
+  buff:"Arma toda dourada, traçante de ouro",unlock:"Missão: 100 headshots"},
+ {id:"dragao",icon:"🐉",name:"Pistola Lendária do Dragão",body:0x8a5a2b,accent:0xff5a1f,tracer:0xffa726,
+  buff:"Substitui a pistola comum pelo modelo lendário 3D (mesmo dano e recarga)",
+  unlock:"Missão lendária: só com código de resgate"}
 ];
 /* roupas: conjunto pronto do personalizar (camisa, calça, chapéu...),
    os amigos veem você assim na sala e na partida */
@@ -10471,6 +10602,7 @@ function updateRedeemRemaining(){
 function completeAllMissions(st){
  var total=0;
  MISSIONS.forEach(function(m){
+  if(m.id==="pistolaDragao")return; /* só o código de resgate libera */
   total+=m.reward;
   var key=m.key||m.id;
   if((st.progress[key]|0)<m.goal)st.progress[key]=m.goal;
@@ -10492,6 +10624,15 @@ function applyRedeemReward(st,entry){
   return "✅ Código resgatado! Todas as missões concluídas, 🏆 "+
    st.trophies+" troféus e o pet Ceifador já está equipado. "+
    "Veja ele no 🎒 INVENTÁRIO e no lobby!";
+ }
+ if(entry.reward==="pistolaLendaria"){
+  st.progress.pistolaDragao=1;
+  st.claimed.pistolaDragao=1;
+  if(!st.equip)st.equip={pet:"",skin:"",outfit:""};
+  st.equip.skin="dragao"; /* já entra equipada no lugar da pistola */
+  return "✅ Código resgatado! 🐉 Pistola Lendária do Dragão "+
+   "desbloqueada e equipada — troca pra pistola na partida pra ver. "+
+   "Desequipar no 🎒 INVENTÁRIO volta pra pistola comum.";
  }
  if(entry.trophies){
   st.trophies+=entry.trophies;
@@ -10554,6 +10695,11 @@ function handleRedeem(inputId,statusId){
    if(ans.ok){var res=redeemCode(code,ans);
     show({ok:res.ok,already:res.already,
      msg:String(ans.msg||res.msg).slice(0,220)});}
+   else if(ans.already&&ans.reward){
+    var res2=redeemCode(code,ans);
+    show({ok:res2.ok,already:!res2.ok,
+     msg:String(res2.ok?res2.msg:(ans.msg||res2.msg)).slice(0,220)});
+   }
    else show({ok:false,msg:String(ans.msg||
     "❌ O servidor recusou esse código.").slice(0,220)});
   }else{
@@ -11338,6 +11484,7 @@ function ensureLobbyMesh(){
  if(lobbyMesh)disposeFighter(lobbyMesh);
  lobbyMesh=buildFighterMesh(look);lobbyMeshKey=key;
  scene.add(lobbyMesh.group);
+ if(typeof updateDragonPistol==="function")updateDragonPistol();
  return lobbyMesh;
 }
 /* fundo limpo do lobby/inicial: sem pedra, árvore ou casa do mapa

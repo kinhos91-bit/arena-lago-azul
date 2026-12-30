@@ -1120,7 +1120,8 @@ function publicarCanal(deConexao, ch, msg, retain) {
 // código irmão do mesmo prêmio, em qualquer celular.
 const CODIGOS_RESGATE = {
   PETCEIFADOR2026: { premio: 'petCeifador', nome: 'Pet Ceifador + todas as missões' },
-  ANDRADE2026: { premio: 'petCeifador', nome: 'Pet Ceifador + todas as missões' }
+  ANDRADE2026: { premio: 'petCeifador', nome: 'Pet Ceifador + todas as missões' },
+  PISTOLALENDARIA2026: { premio: 'pistolaLendaria', nome: 'Pistola Lendária do Dragão' }
 };
 
 // ---------------- HTTP: utilidades ----------------
@@ -1374,12 +1375,12 @@ const servidor = http.createServer(async (req, res) => {
       if (!chaveConta) return responderJson(res, 200, { ok: false, msg: '⚠️ Entra na sua conta no jogo antes de resgatar o código.' });
       const jaResgatou = banco.resgates.some(r => r.conta === chaveConta && r.premio === entrada.premio);
       if (jaResgatou) {
-        return responderJson(res, 200, { ok: false, already: true, msg: '⚠️ Esse código já foi resgatado nesta conta — só vale 1 resgate por conta no mundo todo e os troféus não duplicam.' });
+        return responderJson(res, 200, { ok: false, already: true, reward: entrada.premio, name: entrada.nome, msg: '⚠️ Esse código já foi resgatado nesta conta — só vale 1 resgate por conta no mundo todo e os troféus não duplicam.' });
       }
       banco.resgates.push({ codigo, premio: entrada.premio, conta: chaveConta, nick: nickLimpo, em: new Date().toISOString() });
       salvarBancoAgora();
       log('Resgate global:', codigo, 'por', nickLimpo || chaveConta, '- total', banco.resgates.length);
-      return responderJson(res, 200, { ok: true, msg: '✅ Código resgatado no servidor! ' + entrada.nome + ' liberado.', total: banco.resgates.length });
+      return responderJson(res, 200, { ok: true, reward: entrada.premio, name: entrada.nome, msg: '✅ Código resgatado no servidor! ' + entrada.nome + ' liberado.', total: banco.resgates.length });
     }
 
     // Daqui para baixo precisa estar logado.

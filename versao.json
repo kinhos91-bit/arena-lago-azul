@@ -1,7 +1,7 @@
 {
   "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/apk-v9/arena-lago-azul-v9.apk",
-  "build": 63,
-  "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=63",
-  "novidades": "Passinho do Jamal bem mais lento (metade do ritmo, 75 BPM), com passos maiores e bem visiveis e a batida acompanhando devagar. Atualizador mais esperto: procura a versao nova em varias fontes ao mesmo tempo e usa a mais nova, pra nao ficar preso em copia velha.",
-  "versao": "1.22.30"
+  "build": 64,
+  "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=64",
+  "novidades": "Pistola Lendaria do Dragao: modelo 3D do Tripo otimizado (10.132 faces, textura 1024) que substitui a pistola comum ao equipar, mesmo dano/recarga/controles. Entra como missao lendaria bloqueada e so desbloqueia com codigo de resgate validado no servidor (1 por conta).",
+  "versao": "1.22.31"
 }
