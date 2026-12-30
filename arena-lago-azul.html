@@ -57,8 +57,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.32";
-var ALA_BUILD=65;
+var ALA_VERSAO="1.22.33";
+var ALA_BUILD=66;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -1163,7 +1163,7 @@ body.quadMode #stage #score{top:6px}
 #btnFire{display:flex;right:92px;top:150px;width:92px;height:92px;font-size:15px;letter-spacing:.5px;background:radial-gradient(circle at 50% 38%,rgba(255,90,90,.62),rgba(190,20,35,.55) 72%);border:2.5px solid rgba(255,255,255,.9);box-shadow:0 0 18px rgba(230,40,55,.6);z-index:9}
 #btnFire svg{width:40px;height:40px}
 #btnFire.held{background:radial-gradient(circle at 50% 38%,rgba(255,170,120,.9),rgba(230,30,45,.85) 72%)}
-#btnPause{left:12px;top:58px;width:34px;height:34px;font-size:12px;opacity:.65}
+#btnPause{left:12px;top:58px;width:42px;height:42px;font-size:20px;opacity:.9;z-index:30}
 /* chat de voz em party: alto-falante embaixo do botão de mirar
    (btnAim termina em 226px), colado no cantinho direito e um pouco
    mais pra baixo — sem cobrir mira, ATIRAR (à esquerda) nem pular
@@ -2194,7 +2194,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
 #stage #btnJump{right:calc(8px*var(--ui));width:calc(50px*var(--ui));height:calc(50px*var(--ui));font-size:calc(22px*var(--ui))}
 #stage #btnFire{right:calc(92px*var(--ui));top:calc(150px*var(--ui));width:calc(92px*var(--ui));height:calc(92px*var(--ui));font-size:calc(15px*var(--ui))}
 #stage #btnFire svg{width:calc(40px*var(--ui));height:calc(40px*var(--ui))}
-#stage #btnPause{left:calc(12px*var(--ui));top:calc(58px*var(--ui));width:calc(34px*var(--ui));height:calc(34px*var(--ui));font-size:calc(12px*var(--ui))}
+#stage #btnPause{left:calc(12px*var(--ui));top:calc(58px*var(--ui));width:calc(42px*var(--ui));height:calc(42px*var(--ui));font-size:calc(20px*var(--ui))}
 #stage #btnVoice{right:calc(8px*var(--ui));top:calc(234px*var(--ui));width:calc(48px*var(--ui));height:calc(48px*var(--ui));font-size:calc(23px*var(--ui))}
 #stage #voiceTalk{right:calc(64px*var(--ui));top:calc(278px*var(--ui))}
 #stage #weaponBar{gap:calc(4px*var(--ui))}
@@ -2615,7 +2615,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
  <button class="ctl btn rightSide touchOnly" id="btnJump" aria-label="Pular">⬆</button>
  <button class="ctl btn rightSide" id="btnFire" aria-label="Atirar: segure para atirar"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.5"><circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="3.5" fill="#fff" stroke="none"/><path d="M24 3v10M24 35v10M3 24h10M35 24h10" stroke-linecap="round"/></svg><span>ATIRAR</span></button>
  <button class="ctl btn rightSide" id="btnInject" aria-label="Injeção: recupera toda a vida (1 por round no online)"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M30 6l12 12M26 10l12 12M32 16L16 32l-6 10 10-6L36 20" /><path d="M12 28l8 8" stroke="#51e07a"/></svg><span class="cnt" id="injectCnt">1</span></button>
- <button class="ctl btn" id="btnPause" aria-label="Pausar">❚❚</button>
+ <button class="ctl btn" id="btnPause" aria-label="Menu da partida: continuar ou sair">☰</button>
  <button class="ctl btn rightSide" id="btnVoice" aria-label="Microfone: abre sozinho com amigo do time; toque para abrir agora" title="Microfone" style="display:none">🔇</button>
  <div class="hud rightSide" id="voiceTalk"></div>
  <div class="ctl" id="weaponBar">
@@ -2881,14 +2881,14 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
 
  <div class="screen hidden" id="pauseScreen">
   <div class="panel">
-   <div class="pauseTitle">PAUSADO</div>
+   <div class="pauseTitle" id="pauseTitle">PAUSADO</div>
    <div id="pauseNote">🌐 Online não pausa: a partida continua pros outros!</div>
    <div class="pauseBtns">
     <button class="bigBtn" id="btnResume">▶ CONTINUAR</button>
     <button class="ghostBtn" id="btnRestart">↻ REINICIAR PARTIDA</button>
     <button class="ghostBtn" id="btnSound">🔊 SOM: LIGADO</button>
     <div class="sensRow"><span>MIRA</span><input type="range" id="sensRange" min="40" max="200" value="100"><span id="sensVal">100%</span></div>
-    <button class="ghostBtn" id="btnQuit">SAIR PRO MENU</button>
+    <button class="ghostBtn" id="btnQuit">SAIR PARA O MENU PRINCIPAL</button>
    </div>
   </div>
  </div>
@@ -6142,7 +6142,8 @@ function loadDragonPistol(){
      c.put(req,r.clone());}).catch(function(){});
     return r.text();
    });
-  }).then(decode).catch(function(){tryUrl(i+1);});
+  }).then(function(txt){parts.push(txt);tryUrl(i+1);})
+   .catch(function(){sophiaLoading=false;sophiaWaiters=[];});
  }
  tryUrl(0);
 }
@@ -6269,9 +6270,9 @@ var BOT_DEFS=[
 var GLASS_MIRROR=new THREE.MeshStandardMaterial({color:0x66d9ff,emissive:0x1a6a8a,roughness:.15,metalness:.6});
 function shadeOf(color,f){return new THREE.Color(color).multiplyScalar(f).getHex();}
 
-/* ===== SKIN SOPHIA COWGIRL (1.22.32) =====
-   Modelo do Tripo do Marco otimizado (17.255 faces, texturas 512,
-   816 KB) hospedado como texto no repositório; baixa uma vez, fica
+/* ===== SKIN SOPHIA COWGIRL (1.22.33) =====
+   Modelo do Tripo do Marco em qualidade alta (92.948 faces,
+   texturas ate 2048 clareadas, 5,1 MB, baixa uma vez e cacheia) hospedado como texto no repositório; baixa uma vez, fica
    em cache e, se falhar, o personagem comum continua no lugar.
    Sem rig: as pernas (com as botas) balançam ao andar/dançar e o
    antebraço levantado abaixa pra segurar a arma na partida; no
@@ -6283,9 +6284,9 @@ function loadSophiaSkin(cb){
  if(cb)sophiaWaiters.push(cb);
  if(sophiaLoading)return;
  sophiaLoading=true;
- var urls=[
-  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/skin-sophia.txt",
-  "https://cdn.jsdelivr.net/gh/kinhos91-bit/arena-lago-azul@main/skin-sophia.txt"];
+ /* qualidade alta: asset em 3 partes, baixa uma vez e cacheia */
+ var urls=[1,2,3].map(function(n){
+  return "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/skin-sophia-"+n+".txt?v=2";});
  function decode(txt){
   var bin=atob(String(txt).replace(/\s+/g,""));
   var bytes=new Uint8Array(bin.length);
@@ -6294,17 +6295,18 @@ function loadSophiaSkin(cb){
   var w=sophiaWaiters;sophiaWaiters=[];
   w.forEach(function(f){try{f();}catch(e){}});
  }
+ var parts=[];
  function tryUrl(i){
-  if(i>=urls.length){sophiaLoading=false;sophiaWaiters=[];return;}
+  if(i>=urls.length){decode(parts.join(""));return;}
   var req=new Request(urls[i]);
-  var cached=(window.caches?caches.open("ala-assets-v1")
+  var cached=(window.caches?caches.open("ala-assets-v2")
    .then(function(c){return c.match(req);})
    .catch(function(){return null;}):Promise.resolve(null));
   cached.then(function(hit){
    if(hit)return hit.text();
    return fetch(req).then(function(r){
     if(!r.ok)throw new Error("http "+r.status);
-    if(window.caches)caches.open("ala-assets-v1").then(function(c){
+    if(window.caches)caches.open("ala-assets-v2").then(function(c){
      c.put(req,r.clone());}).catch(function(){});
     return r.text();
    });
@@ -6330,7 +6332,11 @@ function parseSophiaGlb(bytes){
    new Uint16Array(bytes.buffer,bytes.byteOffset+start,a.count*ncomp);
   if(a.normalized){
    var out=new Float32Array(raw.length),div=a.componentType===5120?127:65535;
-   for(var k=0;k<raw.length;k++)out[k]=Math.max(raw[k]/div,-1);
+   for(var k=0;k<raw.length;k++){
+    var v=Math.max(raw[k]/div,-1);
+    if(a.min&&a.max){var c=k%ncomp;v=a.min[c]+v*(a.max[c]-a.min[c]);}
+    out[k]=v;
+   }
    return out;
   }
   return raw;
@@ -6345,8 +6351,10 @@ function parseSophiaGlb(bytes){
   var tex=new THREE.TextureLoader().load(url,function(){
    URL.revokeObjectURL(url);});
   tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
-  return new THREE.MeshStandardMaterial({map:tex,roughness:.85,
-   metalness:0,side:THREE.DoubleSide});
+  /* textura ja vem com luz assada do Tripo: material sem luz da
+     cena pra nao ficar preta no lobby/partida (1.22.33) */
+  return new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,
+   toneMapped:false});
  });
  sophiaParts=gltf.meshes.map(function(mesh){
   var prim=mesh.primitives[0];
@@ -6372,7 +6380,7 @@ function buildSophiaMesh(look,onReady){
  var armL=new THREE.Group();armL.position.set(-.4,1.6,0);g.add(armL);
  var armR=new THREE.Group();armR.position.set(.4,1.6,0);g.add(armR);
  var head=new THREE.Group();head.position.set(0,1.94,0);g.add(head);
- var gun=new THREE.Group();gun.position.set(.1,1.44,.44);g.add(gun);
+ var gun=new THREE.Group();gun.position.set(-.34,1.48,.5);gun.visible=false;g.add(gun); /* mao do braco que abaixa pra mirar, fora do tronco */
  var gunC=look.gun===0?0x2b343c:lookColor("gun",look.gun);
  var gb=new THREE.Mesh(new THREE.BoxGeometry(.09,.14,.78),gunMetal(gunC));
  gb.castShadow=true;gun.add(gb);
@@ -6393,6 +6401,7 @@ function buildSophiaMesh(look,onReady){
   sophiaArm:null,sophiaPose:"wave"};
  built.setSophiaPose=function(mode){
   built.sophiaPose=mode;
+  gun.visible=(mode==="aim"); /* lobby/menu: so a skin, sem arma */
   if(built.sophiaArm)
    built.sophiaArm.rotation.x=(mode==="aim")?2.0:0;
  };
@@ -9195,13 +9204,26 @@ function endMatch(won,reason,winnerId,finalData){
 }
 function pauseGame(on){
  if(isOnline()){
-  /* online NÃO tem pausa nem botão de pausa: a partida continua
-     pra todo mundo (pausa só no solo contra bots) */
-  NET.pausedOverlay=false;
-  $("pauseScreen").classList.add("hidden");
-  document.body.classList.remove("paused");
+  /* online NAO pausa: ESC/botao ☰ abre so a confirmacao de sair;
+     a partida continua pros outros enquanto decide (1.22.33) */
+  if(on&&G.state==="playing"){
+   NET.pausedOverlay=true;G.firing=false;G.manualHeld=false;
+   $("pauseTitle").textContent="SAIR DA PARTIDA?";
+   $("pauseNote").style.display="";
+   $("pauseNote").textContent="🌐 A partida continua pros outros enquanto você decide.";
+   $("btnRestart").style.display="none";
+   $("btnResume").textContent="▶ CONTINUAR JOGANDO";
+   $("pauseScreen").classList.remove("hidden");
+   if(document.exitPointerLock)document.exitPointerLock();
+  }else{
+   NET.pausedOverlay=false;
+   $("pauseScreen").classList.add("hidden");
+   document.body.classList.remove("paused");
+  }
   return;
  }
+ $("pauseTitle").textContent="PAUSADO";
+ $("btnResume").textContent="▶ CONTINUAR";
  $("pauseNote").style.display="none";
  $("btnRestart").style.display="";
  $("btnRestart").textContent="↻ REINICIAR PARTIDA";
@@ -9401,6 +9423,16 @@ window.addEventListener("keydown",function(e){
  if(e.code==="KeyV")useFury();
 });
 window.addEventListener("keyup",function(e){keys[e.code]=false;});
+/* PC: com o mouse travado, o ESC sai do pointer lock sem keydown;
+   esse destrave durante a partida abre a confirmacao de sair */
+var alaWasLocked=false;
+document.addEventListener("pointerlockchange",function(){
+ var locked=document.pointerLockElement===renderer.domElement;
+ if(alaWasLocked&&!locked&&G.state==="playing"&&!NET.pausedOverlay&&
+    $("pauseScreen").classList.contains("hidden"))
+  pauseGame(true);
+ alaWasLocked=locked;
+});
 /* ============ INTRODUÇÃO ============ */
 var INTRO_DUR=4.2,introT=0,introStart=0,introDone=false,introTimers=[];
 /* ============ PORTA DE ENTRADA (conta) ============
@@ -11787,7 +11819,7 @@ function updateSlotStage(dt){
     if(mesh.sophiaLegL)mesh.sophiaLegL.rotation.set(0,0,0);
     if(mesh.sophiaLegR)mesh.sophiaLegR.rotation.set(0,0,0);
    }
-   if(mesh.gun)mesh.gun.visible=true;
+   if(mesh.gun)mesh.gun.visible=false; /* lobby: so a skin/personagem, sem arma (pet fica) */
   }
   /* pet equipado flutuando do lado do boneco, bem menor que ele */
   if(pl.pet)placePet(pl.me?"me":pl.id,pl.pet,SLOT_X[i]+.95,.42,SLOT_Z+.25,
@@ -15152,7 +15184,7 @@ function interpolateGuestBots(dt){
 }
 function netTick(dt){
  var bp=$("btnPause");
- if(bp)bp.style.display=isOnline()?"none":"";
+ if(bp)bp.style.display=""; /* ☰ sempre: sair da partida no celular */
  if(!isOnline())return;
  var now=Date.now();
  if(isHost()){
@@ -15851,6 +15883,7 @@ function step(dt){
       e devagar no pódio pra ver frente, lado e costas */
    previewYaw+=dt*.45;
    if(previewMesh){
+    if(previewMesh.gun)previewMesh.gun.visible=false;
     previewMesh.group.rotation.y=previewYaw;
     previewMesh.group.position.y=Math.abs(Math.sin(G.elapsed*2.2))*.035;
     previewMesh.armL.rotation.x=-1.25+Math.sin(G.elapsed*2.2)*.05;
