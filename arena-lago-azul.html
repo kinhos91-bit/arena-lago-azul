@@ -57,8 +57,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.36";
-var ALA_BUILD=69;
+var ALA_VERSAO="1.22.37";
+var ALA_BUILD=70;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -6454,9 +6454,10 @@ function buildSophiaMesh(look,onReady){
    personalizar e partida (os outros jogadores veem). Bots
    continuam com os visuais deles. Asset em 4 partes no
    repositório, baixa uma vez e cacheia; se falhar, o boneco
-   comum continua no lugar. Sem animações embutidas: os ossos
-   são animados por código (parado, andar, correr, pular,
-   abaixar, atirar e danças). Personalização (pele, cabelo,
+   comum continua no lugar. As animações do Mixamo vêm num
+   asset separado (seção logo abaixo); sem ele, os ossos são
+   animados por código (parado, andar, correr, pular, abaixar,
+   atirar e danças). Personalização (pele, cabelo,
    camisa, calça, tênis) tinge o modelo por região no shader,
    sem trocar a textura original. */
 var principalData=null,principalLoading=false,principalWaiters=[];
@@ -6681,6 +6682,7 @@ function buildPrincipalMesh(look,onReady){
  built.setPrincipalPose=function(mode){
   built.ppPose=mode;
   gun.visible=(mode==="aim"||mode==="crouch");
+  if(built._ppGunBaseQ)gun.quaternion.copy(built._ppGunBaseQ);
   if(!built.bones)return;
   built.resetBones();
   if(mode==="aim"||mode==="crouch"){ /* atirar: braços na arma */
@@ -6735,10 +6737,24 @@ function buildPrincipalMesh(look,onReady){
    gun.scale.setScalar(1/2.15);
    gun.position.set(0,.02,.02);
    gun.rotation.set(-Math.PI/2,Math.PI,Math.PI/2);
+   built._ppGunBaseQ=gun.quaternion.clone();
    built.bones.RightHand.add(gun);
   }else{g.add(gun);gun.position.set(.16,1.44,.58);}
 
-  /* acessorios da personalizacao presos aos ossos */
+  /* acessórios da personalização presos aos ossos (cabeça e
+     costas), pra acompanharem abaixar, morrer, escada e dança
+     em vez de flutuarem na altura de quem está em pé */
+  function attachToBone(obj,boneName,x,y,z){
+   var bone=built.bones[boneName];
+   if(!bone){obj.position.set(x,y,z);model.add(obj);return;}
+   g.updateMatrixWorld(true);
+   var worldPos=model.localToWorld(new THREE.Vector3(x,y,z));
+   var boneQ=new THREE.Quaternion();bone.getWorldQuaternion(boneQ);
+   var gQ=new THREE.Quaternion();g.getWorldQuaternion(gQ);
+   bone.add(obj);
+   obj.position.copy(bone.worldToLocal(worldPos));
+   obj.quaternion.copy(boneQ.invert().multiply(gQ));
+  }
   if(look.hat>0&&built.bones.Head){
    var hatG=new THREE.Group();
    var hatMat=mat(lookColor("hatC",look.hatC),.8);
@@ -6751,24 +6767,397 @@ function buildPrincipalMesh(look,onReady){
     var peak=new THREE.Mesh(new THREE.BoxGeometry(.07,.008,.07),hatMat);
     peak.position.set(0,-.018,look.hat===2?-.075:.075);hatG.add(peak);
    }
-   hatG.position.set(0,.985,.005);
-   model.add(hatG);
+   attachToBone(hatG,"Head",0,.985,.005);
   }
   if(look.pack>0&&built.bones.Spine2){
    var big=look.pack===2;
    var pack=new THREE.Mesh(new THREE.BoxGeometry(
     big?.17:.13,big?.24:.18,big?.09:.07),
     mat(lookColor("packC",look.packC),.85));
-   pack.castShadow=true;pack.position.set(0,.68,-.145);
-   model.add(pack);
+   pack.castShadow=true;
+   attachToBone(pack,"Spine2",0,.68,-.145);
   }
   built.setPrincipalPose(built.ppPose);
   if(onReady)onReady(built);
  }
  if(principalData)fill();
  else loadPrincipal(fill);
+ loadMixamoAnims(); /* animações do Mixamo, uma vez, com cache */
  return built;
 }
+/* ===== ANIMAÇÕES MIXAMO DO PERSONAGEM PRINCIPAL (1.22.37) =====
+   Só as animações que o jogo usa: parado, andar, correr, pular,
+   abaixar, mirar, atirar, jogar granada/smoke, usar a cura,
+   morrer caindo e subir escada. Baixadas do Mixamo e guardadas
+   num asset separado (animacoes-mixamo.txt, ~112 KB em base64
+   gzip): baixa uma vez, cacheia igual à skin/pistola e
+   descomprime no aparelho. Se o download ou a descompressão
+   falhar (ou o aparelho não tiver DecompressionStream), o
+   boneco continua com a animação por código da 1.22.36.
+   A cura usa a animação de usar item/beber do Mixamo (não tinha
+   de injetar), cortada no trecho da mão na boca e acelerada.
+   Retarget: o delta de orientação no mundo de cada osso, a
+   partir do primeiro quadro do parado, é aplicado sobre a pose
+   de descanso do modelo do Marco (o quaternion cru do Mixamo
+   torcia a carne em volta dos membros). O quadril não anda
+   sozinho: sem root motion XZ, pra não quebrar posição nem
+   colisão; só a altura acompanha (abaixar, pulo, queda da
+   morte, escada). A escada vem virada no Mixamo, então a pose
+   inteira gira 180° pra ficar de frente pra parede. */
+var mixamoClips=null,mixamoLoading=false,mixamoFailed=false;
+var mixamoWsRef=null;
+var MIXAMO_ORDER=["Hips","Spine","Spine1","Spine2","Neck","Head",
+ "RightShoulder","RightArm","RightForeArm","RightHand",
+ "LeftShoulder","LeftArm","LeftForeArm","LeftHand",
+ "RightUpLeg","RightLeg","RightFoot",
+ "LeftUpLeg","LeftLeg","LeftFoot"];
+var MIXAMO_PARENT={Hips:null,Spine:"Hips",Spine1:"Spine",
+ Spine2:"Spine1",Neck:"Spine2",Head:"Neck",
+ RightShoulder:"Spine2",RightArm:"RightShoulder",
+ RightForeArm:"RightArm",RightHand:"RightForeArm",
+ LeftShoulder:"Spine2",LeftArm:"LeftShoulder",
+ LeftForeArm:"LeftArm",LeftHand:"LeftForeArm",
+ RightUpLeg:"Hips",RightLeg:"RightUpLeg",RightFoot:"RightLeg",
+ LeftUpLeg:"Hips",LeftLeg:"LeftUpLeg",LeftFoot:"LeftLeg"};
+/* tronco/braços/cabeça: podem vir de outro clipe (mirar/atirar/
+   abaixar) enquanto as pernas andam/correm */
+var MIXAMO_UPPER={Spine:1,Spine1:1,Spine2:1,Neck:1,Head:1,
+ RightShoulder:1,RightArm:1,RightForeArm:1,RightHand:1,
+ LeftShoulder:1,LeftArm:1,LeftForeArm:1,LeftHand:1};
+/* trecho e ritmo de cada clipe no jogo: granada e cura são
+   cortadas/aceleradas pra caber na ação (o projétil e a cura
+   já acontecem na hora); o pulo usa só o trecho no ar */
+var MIXAMO_CFG={
+ idle:{loop:true},walk:{loop:true},run:{loop:true},
+ jump:{loop:false,start:.6,end:2.0,speed:1.75},
+ crouch:{loop:true},aim:{loop:true},fire:{loop:true},
+ grenade:{loop:false,start:.9,speed:2.2},
+ heal:{loop:false,start:2.6,end:5.6,speed:1.7},
+ death:{loop:false},ladder:{loop:true,speed:1.15}};
+function mixamoReady(mesh){
+ return !!(mixamoClips&&mesh&&mesh.principal&&mesh.bones&&
+  mesh.bones.Hips&&mesh.bones.RightHand);
+}
+function mixamoPrepare(data){
+ if(!data||typeof data!=="object")return false;
+ var clips={};
+ for(var name in MIXAMO_CFG){
+  var raw=data[name];
+  if(!raw||!raw.tracks||!(raw.duration>0))return false;
+  var tracks={},hips=null;
+  raw.tracks.forEach(function(tr){
+   var bone=String(tr.name||"").replace(/^mixamorig:?/,"")
+    .replace(/\.(quaternion|position)$/,"");
+   if(/\.position$/.test(tr.name))hips=tr;
+   else tracks[bone]=tr;
+  });
+  for(var i=0;i<MIXAMO_ORDER.length;i++)
+   if(!tracks[MIXAMO_ORDER[i]])return false;
+  if(!hips)return false;
+  clips[name]={duration:raw.duration,tracks:tracks,hips:hips};
+ }
+ /* referência: orientação no mundo de cada osso no primeiro
+    quadro do parado (a pose de descanso da fonte) */
+ var wsRef={},ws={};
+ MIXAMO_ORDER.forEach(function(n){
+  var v=clips.idle.tracks[n].values;
+  var q=new THREE.Quaternion(v[0],v[1],v[2],v[3]);
+  var parent=MIXAMO_PARENT[n];
+  ws[n]=parent?ws[parent].clone().multiply(q):q;
+  wsRef[n]=ws[n].clone();
+ });
+ mixamoClips=clips;mixamoWsRef=wsRef;
+ return true;
+}
+function loadMixamoAnims(){
+ if(mixamoClips||mixamoLoading||mixamoFailed)return;
+ mixamoLoading=true;
+ var urls=[
+  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/animacoes-mixamo.txt?v=1",
+  "https://cdn.jsdelivr.net/gh/kinhos91-bit/arena-lago-azul@main/animacoes-mixamo.txt"];
+ function decode(txt){
+  var bin=atob(String(txt).replace(/\s+/g,""));
+  var bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  if(typeof DecompressionStream==="undefined")
+   throw new Error("sem DecompressionStream");
+  var body=new Response(bytes).body;
+  if(!body||!body.pipeThrough)throw new Error("sem stream");
+  return new Response(body.pipeThrough(
+   new DecompressionStream("gzip"))).text().then(function(json){
+   if(!mixamoPrepare(JSON.parse(json)))
+    throw new Error("asset de animações inválido");
+   mixamoLoading=false;
+  });
+ }
+ function tryUrl(i){
+  if(i>=urls.length){mixamoLoading=false;mixamoFailed=true;return;}
+  var req=new Request(urls[i]);
+  var cached=(window.caches?caches.open("ala-assets-v3")
+   .then(function(c){return c.match(req);})
+   .catch(function(){return null;}):Promise.resolve(null));
+  cached.then(function(hit){
+   if(hit)return hit.text();
+   return fetch(req).then(function(r){
+    if(!r.ok)throw new Error("http "+r.status);
+    if(window.caches)caches.open("ala-assets-v3").then(function(c){
+     c.put(req,r.clone());}).catch(function(){});
+    return r.text();
+   });
+  }).then(decode).catch(function(){
+   /* cache ruim não pode travar pra sempre: apaga e tenta o outro */
+   if(window.caches)caches.open("ala-assets-v3").then(function(c){
+    c.delete(req);}).catch(function(){});
+   tryUrl(i+1);
+  });
+ }
+ tryUrl(0);
+}
+function mixamoSampleQ(track,t,out){
+ var times=track.times,vals=track.values,n=times.length;
+ if(t<=times[0]){out.set(vals[0],vals[1],vals[2],vals[3]);return out;}
+ if(t>=times[n-1]){var o=(n-1)*4;
+  out.set(vals[o],vals[o+1],vals[o+2],vals[o+3]);return out;}
+ var lo=0,hi=n-1;
+ while(hi-lo>1){var mid=(lo+hi)>>1;
+  if(times[mid]<=t)lo=mid;else hi=mid;}
+ var span=times[hi]-times[lo],f=span>0?(t-times[lo])/span:0;
+ var a=new THREE.Quaternion(vals[lo*4],vals[lo*4+1],
+  vals[lo*4+2],vals[lo*4+3]);
+ var b=new THREE.Quaternion(vals[hi*4],vals[hi*4+1],
+  vals[hi*4+2],vals[hi*4+3]);
+ out.copy(a).slerp(b,f);return out;
+}
+function mixamoHipsY(clipName,clip,t,restY){
+ /* quadril em centímetros na fonte (em pé ≈103,4); a escala sai
+    da altura do quadril do modelo, pra os pés ficarem no chão.
+    Na escada o eixo útil é o X (offset absoluto estranho). */
+ var track=clip.hips,times=track.times,vals=track.values;
+ var n=times.length,x,y;
+ if(t<=times[0]){x=vals[0];y=vals[1];}
+ else if(t>=times[n-1]){x=vals[(n-1)*3];y=vals[(n-1)*3+1];}
+ else{
+  var lo=0,hi=n-1;
+  while(hi-lo>1){var mid=(lo+hi)>>1;
+   if(times[mid]<=t)lo=mid;else hi=mid;}
+  var span=times[hi]-times[lo],f=span>0?(t-times[lo])/span:0;
+  x=vals[lo*3]+(vals[hi*3]-vals[lo*3])*f;
+  y=vals[lo*3+1]+(vals[hi*3+1]-vals[lo*3+1])*f;
+ }
+ var f2=restY/103.38;
+ if(clipName==="ladder")return restY+(x-108)*f2;
+ /* no pulo a física do jogo já sobe o corpo: só um resto da
+    altura do clipe, senão flutua/afunda em dobro */
+ var scale=clipName==="jump"?.3:1;
+ return restY+(y-103.38)*f2*scale;
+}
+function ppRetarget(mesh){
+ if(mesh._ppRetarget)return mesh._ppRetarget;
+ var wtRest={};
+ MIXAMO_ORDER.forEach(function(n){
+  var parent=MIXAMO_PARENT[n];
+  var rest=mesh.bones[n]?mesh.bones[n].userData.restQ
+   :new THREE.Quaternion();
+  wtRest[n]=parent?wtRest[parent].clone().multiply(rest)
+   :rest.clone();
+ });
+ mesh._ppRetarget={wtRest:wtRest};
+ return mesh._ppRetarget;
+}
+function mixamoPoseClip(mesh,clipName,t){
+ var clip=mixamoClips[clipName],rt=ppRetarget(mesh);
+ var q={},wt={},ws={};
+ var flip=clipName==="ladder"
+  ?new THREE.Quaternion().setFromAxisAngle(
+   new THREE.Vector3(0,1,0),Math.PI):null;
+ MIXAMO_ORDER.forEach(function(n){
+  var parent=MIXAMO_PARENT[n];
+  var src=new THREE.Quaternion();
+  mixamoSampleQ(clip.tracks[n],t,src);
+  ws[n]=parent?ws[parent].clone().multiply(src):src;
+  var delta=ws[n].clone()
+   .multiply(mixamoWsRef[n].clone().invert());
+  if(flip)delta=flip.clone().multiply(delta);
+  wt[n]=delta.multiply(rt.wtRest[n].clone());
+  q[n]=parent?wt[parent].clone().invert().multiply(wt[n])
+   :wt[n].clone();
+ });
+ return {q:q,
+  hipsY:mixamoHipsY(clipName,clip,t,
+   mesh.bones.Hips.userData.restP.y),
+  handWorld:wt.RightHand};
+}
+function mixamoPose(mesh,clipName,t,upperName,upperT){
+ var base=mixamoPoseClip(mesh,clipName,t);
+ if(upperName){
+  var up=mixamoPoseClip(mesh,upperName,upperT);
+  MIXAMO_ORDER.forEach(function(n){
+   if(MIXAMO_UPPER[n])base.q[n]=up.q[n];});
+  base.handWorld=up.handWorld;
+ }
+ return base;
+}
+function ppAnimState(mesh){
+ if(!mesh._ppAnim)mesh._ppAnim={clip:null,upper:null,t:0,
+  upperT:0,fadeT:1,fadeDur:.16,prev:null,gunAimW:0};
+ return mesh._ppAnim;
+}
+/* avança e aplica a animação desejada, com crossfade suave a
+   partir da pose atual (vale pra dança e pra pose por código) */
+function ppAnimUpdate(mesh,dt,desired){
+ if(!mixamoReady(mesh))return false;
+ var st=ppAnimState(mesh);
+ var cfg=MIXAMO_CFG[desired.clip]||MIXAMO_CFG.idle;
+ var upper=desired.upper||null;
+ if(st.clip!==desired.clip||st.upper!==upper){
+  st.prev={q:{},hipsY:mesh.bones.Hips.position.y};
+  MIXAMO_ORDER.forEach(function(n){
+   if(mesh.bones[n])
+    st.prev.q[n]=mesh.bones[n].quaternion.clone();});
+  st.fadeDur=st.clip==="death"?.05
+   :(desired.clip==="death"?.12:.16);
+  st.fadeT=0;st.clip=desired.clip;st.upper=upper;
+  st.t=cfg.start||0;
+  st.upperT=upper?(MIXAMO_CFG[upper].start||0):0;
+ }
+ st.t+=dt*(desired.speed||1)*(cfg.speed||1);
+ var start=cfg.start||0;
+ var end=cfg.end||mixamoClips[desired.clip].duration;
+ if(desired.airborne&&desired.clip==="jump"&&st.t>1.3)st.t=1.3;
+ if(st.t>=end)st.t=cfg.loop
+  ?start+(st.t-end)%Math.max(.01,end-start):end;
+ if(upper){
+  var ucfg=MIXAMO_CFG[upper];
+  st.upperT+=dt*(desired.upperSpeed||1)*(ucfg.speed||1);
+  var us=ucfg.start||0;
+  var ue=ucfg.end||mixamoClips[upper].duration;
+  if(st.upperT>=ue)st.upperT=ucfg.loop
+   ?us+(st.upperT-ue)%Math.max(.01,ue-us):ue;
+ }
+ var pose=mixamoPose(mesh,desired.clip,st.t,upper,st.upperT);
+ st.fadeT=Math.min(1,st.fadeT+dt/Math.max(.01,st.fadeDur));
+ var f=st.fadeT;f=f*f*(3-2*f);
+ Object.keys(mesh.bones).forEach(function(n){
+  var b=mesh.bones[n];
+  if(!pose.q[n])b.quaternion.copy(b.userData.restQ);
+  b.position.copy(b.userData.restP);
+ });
+ MIXAMO_ORDER.forEach(function(n){
+  var b=mesh.bones[n];if(!b||!pose.q[n])return;
+  if(st.prev&&st.prev.q[n]&&f<1)
+   b.quaternion.copy(st.prev.q[n]).slerp(pose.q[n],f);
+  else b.quaternion.copy(pose.q[n]);
+ });
+ mesh.bones.Hips.position.y=(st.prev&&f<1)
+  ?st.prev.hipsY+(pose.hipsY-st.prev.hipsY)*f:pose.hipsY;
+ if(mesh.gun){
+  mesh.gun.visible=!!desired.gunVisible;
+  st.gunAimW+=((desired.gunAim?1:0)-st.gunAimW)
+   *Math.min(1,dt*12);
+  if(mesh._ppGunBaseQ&&pose.handWorld){
+   /* mirando/atirando a arma aponta pra frente, na mão direita;
+      andando/parado ela volta a pendurar na mão */
+   var aimQ=pose.handWorld.clone().invert();
+   mesh.gun.quaternion.copy(mesh._ppGunBaseQ)
+    .slerp(aimQ,st.gunAimW);
+  }
+ }
+ mesh.ppPose=desired.clip;
+ return true;
+}
+function ppAnimIdle(mesh,dt){
+ return ppAnimUpdate(mesh,dt,{clip:"idle",upper:null,
+  gunVisible:false,gunAim:0});
+}
+/* estado de animação sincronizado entre jogadores: campo curto
+   "an" no input do convidado e no snapshot do anfitrião.
+   Cliente antigo ignora o campo; sem ele, o estado é derivado
+   de velocidade/escada/morte como antes. */
+var ANIM_CODES={idle:1,walk:1,run:1,jump:1,crouch:1,aim:1,
+ fire:1,grenade:1,heal:1,death:1,ladder:1};
+function validAnimCode(c){return ANIM_CODES[c]?c:null;}
+function startAnimOneShot(ent,clip){
+ var now=Date.now();
+ if(ent._animOneShot&&ent._animOneShot.clip===clip&&
+  now-ent._animOneShot.startedAt<350)return;
+ ent._animOneShot={clip:clip,startedAt:now,
+  until:now+(clip==="grenade"?900:1850)};
+}
+function localAnimCode(){
+ var p=G.player,now=Date.now();
+ if(!p.alive)return "death";
+ if(p._animOneShot&&now<p._animOneShot.until)
+  return p._animOneShot.clip;
+ if(p.climbVis)return "ladder";
+ if(!p.grounded)return "jump";
+ if(p.crouch)return "crouch";
+ if(p._lastShotAt&&now-p._lastShotAt<220)return "fire";
+ if(G.ads)return "aim";
+ var spd=p._animSpd||0;
+ if(spd>7.2)return "run";
+ if(spd>.5)return "walk";
+ return "idle";
+}
+function snapshotAnimCode(r){
+ if(!r.alive)return "death";
+ var now=Date.now();
+ if(r._animOneShot&&now<r._animOneShot.until)
+  return r._animOneShot.clip;
+ if(r.animCode&&now-(r.animCodeAt||0)<1500)return r.animCode;
+ if(r.climbVis)return "ladder";
+ var spd=r._animSpd||0;
+ if(spd>7.2)return "run";
+ if(spd>.5)return "walk";
+ return "idle";
+}
+/* o que o boneco de outro jogador faz agora, a partir do código
+   sincronizado (ou derivado) e da velocidade real dele */
+function principalDesired(ent,dt,moved){
+ var now=Date.now();
+ var code=(ent.animCode&&now-(ent.animCodeAt||0)<1500)
+  ?ent.animCode:null;
+ var spdRaw=dt>0?moved/dt:0;
+ ent._animSpd=ent._animSpd===undefined?spdRaw
+  :ent._animSpd+(spdRaw-ent._animSpd)*Math.min(1,dt*8);
+ var spd=ent._animSpd;
+ var yVel=dt>0?(ent.y-(ent._animPrevY===undefined
+  ?ent.y:ent._animPrevY))/dt:0;
+ ent._animPrevY=ent.y;
+ ent._animYVel=(ent._animYVel||0)
+  +(yVel-(ent._animYVel||0))*Math.min(1,dt*10);
+ if(!ent.alive)return {clip:"death",upper:null,
+  gunVisible:false,gunAim:0};
+ if(ent._animOneShot&&now<ent._animOneShot.until)
+  return {clip:ent._animOneShot.clip,upper:null,
+   gunVisible:false,gunAim:0};
+ if(code==="grenade"||code==="heal"){
+  startAnimOneShot(ent,code);
+  return {clip:code,upper:null,gunVisible:false,gunAim:0};
+ }
+ if(ent.climbVis||code==="ladder")
+  return {clip:"ladder",upper:null,gunVisible:false,gunAim:0};
+ var airborne=code==="jump"
+  ||(!code&&Math.abs(ent._animYVel)>2.2&&ent.y>.25);
+ if(airborne)return {clip:"jump",upper:null,gunVisible:true,
+  gunAim:0,airborne:true};
+ var loco=spd>7.2?"run":spd>.5?"walk":"idle";
+ var locoSpeed=loco==="run"?clamp(spd*.18,1.1,1.8)
+  :loco==="walk"?clamp(spd*.24,.8,1.7):1;
+ if(code==="crouch"||ent.crouch){
+  if(spd>.5)return {clip:"walk",upper:"crouch",
+   speed:clamp(spd*.24,.7,1.2),gunVisible:true,gunAim:1};
+  return {clip:"crouch",upper:null,gunVisible:true,gunAim:1};
+ }
+ if(code==="fire"||(ent._lastShotAt&&now-ent._lastShotAt<220))
+  return {clip:loco,upper:"fire",speed:locoSpeed,
+   gunVisible:true,gunAim:1};
+ if(code==="aim")
+  return {clip:loco,upper:"aim",speed:locoSpeed,
+   gunVisible:true,gunAim:1};
+ return {clip:loco,upper:null,speed:locoSpeed,
+  gunVisible:true,gunAim:0};
+}
+
 function buildFighterMesh(rawLook,isBot){
  var look=normalizeLook(rawLook);
  if(look.sophia)return buildSophiaMesh(look);
@@ -8016,7 +8405,8 @@ function playerShoot(target){
  if(w.melee){meleeSwing(target);return;}
  if(G.reloading>0||G.swapT>0||!p.alive)return;
  if(w.ammo<=0){SFX.dry();startReload();return;}
- w.ammo--;p.shots++;G.recoil=Math.min(.09,G.recoil+w.kick);G.shake=Math.min(.35,G.shake+w.kick*.9);
+ w.ammo--;p.shots++;p._lastShotAt=Date.now();
+ G.recoil=Math.min(.09,G.recoil+w.kick);G.shake=Math.min(.35,G.shake+w.kick*.9);
  SFX[w.sfx]();
  botHearShot(p.pos.x,p.pos.z,p,G.weapon); /* bot perto ouve o tiro */
  var origin=eyePos();
@@ -8155,6 +8545,7 @@ function throwProjectile(kind){
  var vel=dir.multiplyScalar(16);vel.y+=4.2;
  var pos=eyePos();
  spawnGrenade(kind,pos,vel,G.player,isGuest());
+ startAnimOneShot(p,"grenade"); /* jogar granada/smoke */
  if(isGuest()){
   /* anfitrião cria a granada de verdade e avisa os outros */
   toHost({t:"throw",kind:kind,
@@ -8264,6 +8655,7 @@ function useInjection(){
  if(p.hp>=100){weaponToast(armorOf(p)<armorMaxOf(p)?
    "Vida cheia — a injeção não conserta o colete!":"Vida cheia — guarda a injeção!");return;}
  p.injection--;p.hp=100;SFX.inject(); /* colete continua como está */
+ startAnimOneShot(p,"heal"); /* usar a cura */
  burst(p.pos.x,1.2,p.pos.z,30,0x51e07a,2.2,3.4,.8);
  banner("💉 VIDA TODA DE VOLTA!",isOnline()?"Injeção usada — volta outra no próximo round · colete não volta":"Era a única injeção da partida · colete não volta");
  if(isGuest()){NET.healGraceUntil=Date.now()+1800;toHost({t:"heal"});} /* anfitrião confirma */
@@ -11831,6 +12223,8 @@ function poseDance(mesh,id,t,bx,bz){
  if(mesh.gun)mesh.gun.visible=false;
  if(mesh.sophia&&mesh.setSophiaPose)mesh.setSophiaPose("wave");
  if(mesh.principal&&mesh.setPrincipalPose)mesh.setPrincipalPose("idle");
+ if(mesh._ppAnim)mesh._ppAnim.clip=null; /* dança por código manda;
+    ao voltar pro parado Mixamo, entra com crossfade da dança */
  var S=Math.sin,C=Math.cos,PI=Math.PI;
  g.position.set(bx,0,bz);g.rotation.set(0,0,0);
  aL.rotation.set(0,0,.15);aR.rotation.set(0,0,-.15);
@@ -12146,7 +12540,8 @@ function updateSlotStage(dt){
    poseDance(mesh,dnc.id,(Date.now()-dnc.start)/1000,SLOT_X[i],SLOT_Z);
   }else{
    mesh.group.position.set(SLOT_X[i],
-    Math.abs(Math.sin(G.elapsed*2.2+i*1.3))*.035,SLOT_Z);
+    mixamoReady(mesh)?0
+    :Math.abs(Math.sin(G.elapsed*2.2+i*1.3))*.035,SLOT_Z);
    mesh.group.rotation.set(0,0,0); /* de frente pra câmera */
    mesh.armL.rotation.set(-1.25+Math.sin(G.elapsed*2.2+i)*.05,0,0);
    mesh.armR.rotation.set(-1.35-Math.sin(G.elapsed*2.2+i)*.05,0,0);
@@ -12156,7 +12551,7 @@ function updateSlotStage(dt){
     if(mesh.sophiaLegL)mesh.sophiaLegL.rotation.set(0,0,0);
     if(mesh.sophiaLegR)mesh.sophiaLegR.rotation.set(0,0,0);
    }
-   if(mesh.principal&&mesh.setPrincipalPose)
+   if(mesh.principal&&!ppAnimIdle(mesh,dt)&&mesh.setPrincipalPose)
     mesh.setPrincipalPose("idle");
    if(mesh.gun)mesh.gun.visible=false; /* lobby: so a skin/personagem, sem arma (pet fica) */
   }
@@ -14878,6 +15273,7 @@ function hostMessage(topic,msg){
   if(guest.alive&&distAlvo>passoMax)
    alvo=guest.targetPos.clone().add(alvo.sub(guest.targetPos).multiplyScalar(passoMax/distAlvo));
   guest.targetPos.copy(alvo);guest.climbVis=!!msg.cl;
+  guest.animCode=validAnimCode(msg.an);guest.animCodeAt=now;
   guest.targetYaw=(+msg.yaw||0)+Math.PI; /* yaw da camera -> frente do boneco (1.22.15) */guest.pitch=clamp(+msg.pitch||0,-1.35,1.35);
   guest.weapon=clamp(msg.weapon|0,0,4);
   guest.furyT=clamp(+msg.fu||0,0,FURY_TIME); /* aura de fúria do convidado */
@@ -14930,13 +15326,16 @@ function hostMessage(topic,msg){
   if(vel.length()>26)vel.setLength(26);
   if(pos.distanceTo(guest.pos)>9)pos.copy(guest.pos).y=1.6;
   spawnGrenade(kind,pos,vel,guest,false);
+  startAnimOneShot(guest,"grenade");
   transmit({t:"throwfx",owner:guest.id,kind:kind,
    pos:[+pos.x.toFixed(2),+pos.y.toFixed(2),+pos.z.toFixed(2)],
    vel:[+vel.x.toFixed(2),+vel.y.toFixed(2),+vel.z.toFixed(2)]});
  }
  else if(msg.t==="heal"){
   if(NET.started&&guest.alive&&guest.inMatch&&!guest.injectionUsed){
-   guest.injectionUsed=true;guest.hp=100;forceSnapshot(); /* injeção: só vida, colete não */
+   guest.injectionUsed=true;guest.hp=100;
+   startAnimOneShot(guest,"heal");
+   forceSnapshot(); /* injeção: só vida, colete não */
   }
  }
  else if(msg.t==="bye"){
@@ -14965,7 +15364,7 @@ function snapshotMsg(){
    rt:+Math.max(0,G.player.downed?G.player.downT:G.player.respawnT).toFixed(1),
    sh:+clamp(G.player.shieldT||0,0,SHIELD_TIME).toFixed(2),w:G.weapon,
    fu:+clamp(G.player.furyT||0,0,FURY_TIME).toFixed(2),
-   cl:G.player.climbVis?1:0}];
+   cl:G.player.climbVis?1:0,an:localAnimCode()}];
  participantRemotes().forEach(function(r){
   players.push({id:r.id,name:r.name,ci:r.colorIdx,rk:r.rk,pet:petWireOf(r.pet),
    team:validTeam(r.team),sl:r.slot|0,dmg:Math.round(r.dmg||0),
@@ -14977,7 +15376,7 @@ function snapshotMsg(){
    rt:+Math.max(0,r.downed?r.downT:r.respawnT).toFixed(1),
    sh:+clamp(r.shieldT||0,0,SHIELD_TIME).toFixed(2),w:r.weapon,
    fu:+clamp(r.furyT||0,0,FURY_TIME).toFixed(2),
-   cl:r.climbVis?1:0});
+   cl:r.climbVis?1:0,an:snapshotAnimCode(r)});
  });
  return {t:"snap",mid:NET.matchId,map:NET.map,gm:NET.gameMode,qt:NET.quadTeams,
   ts:NET.teamSize,qmode:NET.queueMode,
@@ -15240,6 +15639,7 @@ function guestMessage(topic,msg){
  }
  else if(msg.t==="throwfx"){
   if(msg.owner===NET.myId||NET.waiting)return;
+  if(remotes[msg.owner])startAnimOneShot(remotes[msg.owner],"grenade");
   spawnGrenade(msg.kind==="smoke"?"smoke":"gren",
    new THREE.Vector3(msg.pos[0],msg.pos[1],msg.pos[2]),
    new THREE.Vector3(msg.vel[0],msg.vel[1],msg.vel[2]),
@@ -15429,6 +15829,7 @@ function applySnapshot(msg){
   if(!r.alive){r.armor=0;r.shieldT=0;r.furyT=0;}
   r.downed=false;r.revivePct=0;r.reviveT=0;
   r.respawnT=0;r.weapon=pl.w|0;r.climbVis=!!pl.cl;
+  r.animCode=validAnimCode(pl.an);r.animCodeAt=Date.now();
   r.mesh.group.visible=r.alive;
   if(!r.alive)r.tag.style.display="none";
  });
@@ -15460,7 +15861,11 @@ function angleLerp(a,b,t){
 }
 function animateFighterMesh(ent,dt,moved){
  var g=ent.mesh.group;
- g.position.set(ent.pos.x,ent.y+Math.abs(Math.sin(ent.walkPhase))*.06,ent.pos.z);
+ var useMix=mixamoReady(ent.mesh);
+ /* com Mixamo o quadril já balança no clipe: sem o sobe-e-desce
+    do grupo, senão os pés saem do chão */
+ g.position.set(ent.pos.x,
+  ent.y+(useMix?0:Math.abs(Math.sin(ent.walkPhase))*.06),ent.pos.z);
  g.rotation.y=ent.yaw;
  ent._swingAmp=clamp((ent._swingAmp||0)+((moved>.02?1:0)-(ent._swingAmp||0))*Math.min(1,dt*8),0,1);
  var swing=Math.sin(ent.walkPhase)*.65*ent._swingAmp;
@@ -15470,7 +15875,9 @@ function animateFighterMesh(ent,dt,moved){
   if(ent.mesh.sophiaLegL)ent.mesh.sophiaLegL.rotation.x=swing*.55;
   if(ent.mesh.sophiaLegR)ent.mesh.sophiaLegR.rotation.x=-swing*.55;
  }
- if(ent.mesh.principal&&ent.mesh.bones){
+ if(ent.mesh.principal&&ent.mesh.bones&&useMix){
+  ppAnimUpdate(ent.mesh,dt,principalDesired(ent,dt,moved));
+ }else if(ent.mesh.principal&&ent.mesh.bones){
   var pp=ent.mesh;
   if(ent.crouch){ /* abaixar (e andar abaixado) */
    pp.setPrincipalPose("crouch");
@@ -15515,7 +15922,26 @@ function updateRemoteVisuals(dt){
    return;
   }
   r.mesh.group.rotation.x=0;
-  if(!r.alive){r.mesh.group.visible=false;r.tag.style.display="none";return;}
+  if(!r.alive){
+   r.tag.style.display="none";
+   /* morreu: cai com a animação de morte e só some depois dela
+      (sem Mixamo, some na hora como antes) */
+   if(mixamoReady(r.mesh)&&!r.downed){
+    if(!r._deathAt)r._deathAt=Date.now();
+    if(Date.now()-r._deathAt<2800){
+     r.mesh.group.visible=true;
+     var kd=Math.min(1,dt*11);
+     r.pos.x+=(r.targetPos.x-r.pos.x)*kd;
+     r.pos.z+=(r.targetPos.z-r.pos.z)*kd;
+     r.y+=(r.targetPos.y-r.y)*Math.min(1,dt*12);
+     r.yaw=angleLerp(r.yaw,r.targetYaw,Math.min(1,dt*14));
+     animateFighterMesh(r,dt,0);
+     return;
+    }
+   }
+   r.mesh.group.visible=false;return;
+  }
+  r._deathAt=0;
   r.mesh.group.visible=true;
   var beforeX=r.pos.x,beforeZ=r.pos.z;
   var k=Math.min(1,dt*11);
@@ -15602,7 +16028,7 @@ function netTick(dt){
      x:+G.player.pos.x.toFixed(2),y:+G.player.y.toFixed(2),z:+G.player.pos.z.toFixed(2),
      yaw:+G.player.yaw.toFixed(3),pitch:+G.player.pitch.toFixed(3),weapon:G.weapon,
      fu:+clamp(G.player.furyT||0,0,FURY_TIME).toFixed(2),
-     cl:G.player.climbVis?1:0});
+     cl:G.player.climbVis?1:0,an:localAnimCode()});
    }
    if(NET.lastSnapAt&&now-NET.lastSnapAt>8000&&rede&&rede.ready){
     if(!tryHostMigration("silencio"))
@@ -16246,7 +16672,9 @@ function step(dt){
    if(previewMesh){
     if(previewMesh.gun)previewMesh.gun.visible=false;
     previewMesh.group.rotation.y=previewYaw;
-    previewMesh.group.position.y=Math.abs(Math.sin(G.elapsed*2.2))*.035;
+    previewMesh.group.position.y=mixamoReady(previewMesh)?0
+     :Math.abs(Math.sin(G.elapsed*2.2))*.035;
+    if(previewMesh.principal)ppAnimIdle(previewMesh,dt);
     previewMesh.armL.rotation.x=-1.25+Math.sin(G.elapsed*2.2)*.05;
     previewMesh.armR.rotation.x=-1.35-Math.sin(G.elapsed*2.2)*.05;
    }
@@ -16369,6 +16797,7 @@ function step(dt){
   var speed=(p.crouch?3.1:(sprint?8.6:6.4))*(G.ads?.55:1)*
     (PET_EQUIPPED==="robo"?1.12:1)* /* buff do Robozinho */
     (p.furyT>0?1.5:1); /* fúria: +50% de velocidade */
+  p._animSpd=mlen*speed; /* andar/correr do código de animação */
   var sin=Math.sin(p.yaw),cos=Math.cos(p.yaw);
   var vx=(-sin*-mz+cos*mx)*speed;
   var vz=(-cos*-mz-sin*mx)*speed;
