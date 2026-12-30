@@ -1,9 +1,9 @@
 {
-  "buildServidor": 8,
+  "buildServidor": 9,
   "jogoHtml": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html",
   "jogoVersao": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json",
-  "novidades": "Novo codigo de resgate da Pistola Lendaria do Dragao (1 por conta) e resposta do resgate com premio/nome para o jogo aplicar e reaplicar apos reinstalar.",
+  "novidades": "Novo codigo de resgate da Skin Sophia Cowgirl (1 por conta), mesmo fluxo da Pistola Lendaria.",
   "servidor": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/servidor.js",
-  "sha256Servidor": "57af1efd657bf110b1e4b873f4182c053319515be472c619590cbb96945da6c8",
-  "versaoServidor": "1.6.1"
+  "sha256Servidor": "1ef49da4f3a6bc199c6fcdcc65aabfdae8a6a802b6e65155bbfb7b821ed1f459",
+  "versaoServidor": "1.6.2"
 }

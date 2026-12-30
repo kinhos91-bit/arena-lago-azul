@@ -279,8 +279,8 @@ const MAX_CORPO = 64 * 1024;                        // 64 KB por requisição
 const MAX_MENSAGEM_WS = 256 * 1024;                 // 256 KB por mensagem
 
 // ---------------- Atualização automática ----------------
-const VERSAO_SERVIDOR = '1.6.1';
-const BUILD_SERVIDOR = 8;
+const VERSAO_SERVIDOR = '1.6.2';
+const BUILD_SERVIDOR = 9;
 const REPO_RAW = 'https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main';
 const URL_VERSAO_SERVIDOR = process.env.ARENA_ATUALIZACAO_URL ||
   (REPO_RAW + '/servidor-versao.json');
@@ -1121,7 +1121,8 @@ function publicarCanal(deConexao, ch, msg, retain) {
 const CODIGOS_RESGATE = {
   PETCEIFADOR2026: { premio: 'petCeifador', nome: 'Pet Ceifador + todas as missões' },
   ANDRADE2026: { premio: 'petCeifador', nome: 'Pet Ceifador + todas as missões' },
-  PISTOLALENDARIA2026: { premio: 'pistolaLendaria', nome: 'Pistola Lendária do Dragão' }
+  PISTOLALENDARIA2026: { premio: 'pistolaLendaria', nome: 'Pistola Lendária do Dragão' },
+  SOPHIA: { premio: 'skinSophia', nome: 'Skin Sophia Cowgirl' }
 };
 
 // ---------------- HTTP: utilidades ----------------
