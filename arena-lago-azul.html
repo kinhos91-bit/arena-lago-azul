@@ -57,8 +57,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.25";
-var ALA_BUILD=58;
+var ALA_VERSAO="1.22.26";
+var ALA_BUILD=59;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -1199,7 +1199,7 @@ body.quadMode #stage #score{top:6px}
 .lobbyModes .modeBtn[data-mode="2"]{background:linear-gradient(180deg,#2ea6ff,#1450a0)}
 .lobbyModes .modeBtn[data-mode="3"]{background:linear-gradient(180deg,#b388ff,#6a4c93)}
 .lobbyModes .modeBtn[data-mode="4"]{background:linear-gradient(180deg,#ff9f43,#c1272d)}
-#lobbyScreen.queueDirect #lobbySlots,#lobbyScreen.queueDirect .roster,#lobbyScreen.queueDirect #lobbyModes,#lobbyScreen.queueDirect #btnLobbyFriends{display:none!important}
+#lobbyScreen.queueDirect #lobbySlots,#lobbyScreen.queueDirect .roster,#lobbyScreen.queueDirect #lobbyModes,#lobbyScreen.queueDirect #btnLobbyFriends,#lobbyScreen.queueDirect #btnDance{display:none!important}
 #queueStatus{display:none;margin:8px auto 0;max-width:min(640px,94%);background:rgba(8,26,46,.95);border:2.5px solid #2ea6ff;border-radius:14px;padding:10px 14px;font-size:15px;font-weight:900;line-height:1.45;color:#fff;text-align:center;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.6)}
 #queueStatus.on{display:block}
 #queueStatus .qspin{display:inline-block;animation:qspin 1s linear infinite}
@@ -1941,6 +1941,24 @@ body.paused .ctl{display:none!important}
  padding:11px 26px;min-height:54px;box-shadow:0 6px 0 #075e50,0 12px 24px rgba(0,0,0,.45)}
 #btnInventory:active{transform:translateY(3px);box-shadow:0 3px 0 #075e50}
 #stage.rot #btnInventory{font-size:16px;padding:8px 18px;min-height:46px}
+/* DANÇA no lobby (1.22.26): substitui missões/inventário no lobby */
+#btnDance{background:linear-gradient(180deg,#ff5da2,#c2185b);color:#fff;border:3px solid #fff;
+ border-radius:14px;font-family:inherit;font-weight:900;font-style:italic;font-size:19px;
+ padding:11px 26px;min-height:54px;cursor:pointer;pointer-events:auto;
+ box-shadow:0 6px 0 #7a0e38,0 12px 24px rgba(0,0,0,.45)}
+#btnDance:active{transform:translateY(3px);box-shadow:0 3px 0 #7a0e38}
+#stage.rot #btnDance{font-size:16px;padding:8px 18px;min-height:46px}
+#dancePanel{display:none;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px auto 2px;
+ width:fit-content;max-width:97%;background:rgba(40,8,32,.92);border:2.5px solid rgba(255,93,162,.65);
+ border-radius:18px;padding:10px;box-shadow:0 10px 28px rgba(0,0,0,.45);pointer-events:auto}
+#dancePanel.open{display:flex;animation:lobbyModesIn .18s ease-out}
+#dancePanel .danceBtn{font-family:inherit;font-weight:900;font-style:italic;font-size:15px;
+ color:#fff;background:linear-gradient(180deg,#7c3aed,#4c1d95);border:2.5px solid rgba(255,255,255,.55);
+ border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer}
+#dancePanel .danceBtn.on{background:linear-gradient(180deg,#ff5da2,#c2185b);border-color:#ffd60a}
+#dancePanel .danceBtn.stop{background:linear-gradient(180deg,#546e7a,#263238)}
+#stage.rot #dancePanel{padding:7px;gap:6px}
+#stage.rot #dancePanel .danceBtn{font-size:13px;padding:7px 10px;min-height:38px}
 /* ============ RESGATE DE CÓDIGO (1.12.5) ============
    Só pelo botão RESGATE SEU CÓDIGO no topo da tela inicial, que
    abre a tela de resgate pra todos os jogadores. Sem campo de
@@ -2279,7 +2297,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
 #stage .petBuff,#stage .petDesc{font-size:calc(14px*var(--ui))}
 #stage .petState{font-size:calc(13px*var(--ui))}
 #stage .btnPetEquip{padding:calc(12px*var(--ui));font-size:calc(17px*var(--ui))}
-#stage #btnMissions,#stage #btnInventory{font-size:calc(19px*var(--ui));padding:calc(11px*var(--ui)) calc(26px*var(--ui));min-height:calc(54px*var(--ui))}
+#stage #btnMissions,#stage #btnInventory,#stage #btnDance{font-size:calc(19px*var(--ui));padding:calc(11px*var(--ui)) calc(26px*var(--ui));min-height:calc(54px*var(--ui))}
 #stage #trophyCounter{font-size:calc(17px*var(--ui));padding:calc(6px*var(--ui)) calc(16px*var(--ui))}
 #stage .invSectionTitle{font-size:calc(16px*var(--ui));margin-top:calc(14px*var(--ui))}
 #stage .invHint{font-size:calc(15px*var(--ui))}
@@ -2413,7 +2431,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
 #stage.rot .missionName{font-size:calc(15px*var(--ui))}
 #stage.rot .petCardBox{padding:calc(8px*var(--ui)) calc(10px*var(--ui))}
 #stage.rot .petIcon{font-size:calc(32px*var(--ui))}
-#stage.rot #btnMissions,#stage.rot #btnInventory{font-size:calc(16px*var(--ui));padding:calc(8px*var(--ui)) calc(18px*var(--ui));min-height:calc(46px*var(--ui))}
+#stage.rot #btnMissions,#stage.rot #btnInventory,#stage.rot #btnDance{font-size:calc(16px*var(--ui));padding:calc(8px*var(--ui)) calc(18px*var(--ui));min-height:calc(46px*var(--ui))}
 #stage.rot #trophyCounter{font-size:calc(14px*var(--ui));padding:calc(3px*var(--ui)) calc(12px*var(--ui))}
 /* 4 mapas (1.13.0): escolha compacta pra caber na tela girada */
 #stage.rot .modeTitle{font-size:calc(24px*var(--ui));margin-bottom:calc(2px*var(--ui))}
@@ -2759,12 +2777,12 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
    <div class="onlineStatus" id="lobbyStatus" hidden></div>
    <div id="voiceNotice" role="status" aria-live="polite"></div>
    <div id="voiceDiag" role="status" aria-live="polite"></div>
+   <div id="dancePanel" aria-label="Escolher dancinha"></div>
    <div class="onlineBtns lobbyBtns">
     <button class="backBtn" id="btnLeaveLobby">← SAIR</button>
     <button class="backBtn" id="btnLobbyFriends">👥 CHAMAR AMIGO</button>
     <button class="backBtn" id="btnVoiceLobby" aria-label="Microfone: abre sozinho com amigo do time; toque para abrir agora" title="Microfone">🔇</button>
-    <button id="btnMissions">🏆 MISSÕES · 0</button>
-    <button class="backBtn" id="btnInventory">🎒 INVENTÁRIO</button>
+    <button id="btnDance">🕺 DANÇA</button>
     <button class="bigBtn" id="btnStartOnline">▶ JOGAR</button>
    </div>
   </div>
@@ -3458,6 +3476,7 @@ function musicSuperseded(){
 }
 function musicDesired(){
  if(musicSuperseded())return false;
+ if(typeof danceBeatOn!=="undefined"&&danceBeatOn)return false; /* dancinha tocando: música do lobby abaixa */
  if(!soundOn||typeof G==="undefined"||document.hidden)return false;
  if(G.state==="playing"||G.state==="paused"||G.state==="ended")
   return false;
@@ -6289,7 +6308,7 @@ function buildFighterMesh(rawLook){
   part(g,.03,.04,.3,0x11181f,-.23,2.02,.06);         /* hastes */
   part(g,.03,.04,.3,0x11181f,.23,2.02,.06);
  }
- return {group:g,legL:legL,legR:legR,armL:armL,armR:armR,head:head};
+ return {group:g,legL:legL,legR:legR,armL:armL,armR:armR,head:head,gun:gun};
 }
 function disposeFighter(built){
  if(!built)return;
@@ -10002,12 +10021,14 @@ function genPlayerId(){
 function rosterArray(){
  var acc=myAccount();
  var arr=[{id:NET.myId,name:NET.myName,ci:0,host:true,ready:true,waiting:false,
+  dance:myDance?myDance.id:"",danceStart:myDance?myDance.start:0,danceUntil:myDance?myDance.until:0,
   accId:acc?acc.id:"",rk:myRankPts(),
   party:NET.myParty||("q:"+(acc?acc.id:NET.myId)),
   team:validTeam(NET.myTeam),pet:petWireOf(petEquipped()),
   look:lookToWire(displayLook({baseLook:currentLook(),team:NET.myTeam}))}];
  remoteList().forEach(function(r){
   arr.push({id:r.id,name:r.name,ci:r.colorIdx,ready:!!r.ready,waiting:!!r.waiting,
+   dance:r.dance||"",danceStart:r.danceStart||0,danceUntil:r.danceUntil||0,
    accId:r.accId||"",rk:r.rk,party:r.party||("q:"+(acc?acc.id:NET.myId)),
    team:validTeam(r.team),pet:petWireOf(r.pet),look:lookToWire(displayLook(r))});});
  return arr;
@@ -10956,6 +10977,7 @@ function slotEntries(){
    return roster.slice(0,4).map(function(pl){
     return {id:pl.id,name:cleanName(pl.name)||"JOGADOR",rk:pl.rk,me:pl.id===NET.myId,
      host:!!pl.host,ready:!!pl.ready,waiting:!!pl.waiting,
+     dance:pl.dance||"",danceStart:pl.danceStart||0,danceUntil:pl.danceUntil||0,
      pet:pl.id===NET.myId?petEquipped():petFromWire(pl.pet)};});
  }
  var acc=myAccount();
@@ -10993,6 +11015,245 @@ function openLobbyFromHome(){
  }
  createRoom(false);
 }
+
+/* ============ DANCINHAS DO LOBBY (1.22.26) ============
+   Botão DANÇA no lobby (missões/inventário ficam no menu inicial).
+   Animação procedural no boneco de blocos + batida gerada no
+   WebAudio, cada dança com ritmo próprio, sem arquivo externo.
+   Sincroniza pelo roster do lobby: anfitrião leva no hostLobbyMsg,
+   convidado manda {t:"dance"} pro anfitrião repassar. Sem mudança
+   no servidor. Dura 8s, trocar reinicia, PARAR encerra. */
+var DANCES=[
+ {id:"jamal",n:"🕺 Passinho do Jamal",bpm:150,kick:[0,7,10],snare:[4,12],hat:2,
+  bass:[55,0,0,55,0,0,65.4,0,49,0,55,0,0,0,73.4,0],wave:"sawtooth"},
+ {id:"funk",n:"🔥 Funk",bpm:130,kick:[0,6,8,14],snare:[4,12],hat:2,
+  bass:[49,0,0,0,0,0,49,0,55,0,0,0,0,0,65.4,0],wave:"sawtooth"},
+ {id:"robo",n:"🤖 Robô",bpm:112,kick:[0,8],snare:[4,12],hat:1,
+  bass:[110,0,165,0,220,0,165,0,98,0,147,0,196,0,147,0],wave:"square"},
+ {id:"onda",n:"🌊 Onda",bpm:96,kick:[0,8,10],snare:[4,12],hat:4,
+  bass:[65.4,0,0,0,0,0,0,0,58.3,0,0,0,73.4,0,0,0],wave:"triangle"},
+ {id:"macarena",n:"💃 Macarena",bpm:103,kick:[0,4,8,12],snare:[4,12],hat:2,
+  bass:[73.4,0,0,0,55,0,0,0,65.4,0,0,0,49,0,0,0],wave:"triangle"},
+ {id:"girando",n:"🌀 Girando",bpm:128,kick:[0,4,8,12],snare:[4,12],hat:2,
+  bass:[55,0,55,0,65.4,0,65.4,0,73.4,0,73.4,0,82.4,0,98,0],wave:"square"},
+ {id:"pulando",n:"🐸 Pulando",bpm:140,kick:[0,4,8,12],snare:[4,12],hat:2,
+  bass:[82.4,0,0,82.4,0,0,98,0,110,0,0,110,0,0,123.5,0],wave:"square"},
+ {id:"break",n:"🧢 Break",bpm:118,kick:[0,7,8],snare:[4,12],hat:2,
+  bass:[41.2,0,0,41.2,0,0,0,0,49,0,0,0,43.7,0,0,0],wave:"sawtooth"}
+];
+var DANCE_MS=8000;
+var myDance=null; /* {id,start,until} */
+function validDanceId(id){
+ for(var i=0;i<DANCES.length;i++)if(DANCES[i].id===id)return id;
+ return "";
+}
+function danceDef(id){
+ for(var i=0;i<DANCES.length;i++)if(DANCES[i].id===id)return DANCES[i];
+ return null;
+}
+function toggleDancePanel(){
+ var pn=$("dancePanel");if(pn)pn.classList.toggle("open");
+ refreshDancePanel();
+}
+function buildDancePanel(){
+ var pn=$("dancePanel");if(!pn||pn.children.length)return;
+ DANCES.forEach(function(d){
+  var b=document.createElement("button");
+  b.className="danceBtn";b.textContent=d.n;b.dataset.dance=d.id;
+  b.addEventListener("click",function(){audio();startDance(d.id);});
+  pn.appendChild(b);
+ });
+ var stop=document.createElement("button");
+ stop.className="danceBtn stop";stop.textContent="⏹ PARAR";
+ stop.addEventListener("click",function(){audio();stopDance();});
+ pn.appendChild(stop);
+}
+function refreshDancePanel(){
+ var pn=$("dancePanel");if(!pn)return;
+ for(var i=0;i<pn.children.length;i++){
+  var b=pn.children[i];
+  b.classList.toggle("on",!!(myDance&&b.dataset.dance===myDance.id&&Date.now()<myDance.until));
+ }
+}
+function sendDanceSync(){
+ if(!isOnline())return;
+ if(isHost()){transmit(hostLobbyMsg());renderRoster(rosterArray());}
+ else toHost({t:"dance",dance:myDance?myDance.id:"",
+  start:myDance?myDance.start:0,until:myDance?myDance.until:0});
+}
+function startDance(id){
+ if(!validDanceId(id))return;
+ var now=Date.now();
+ myDance={id:id,start:now,until:now+DANCE_MS};
+ refreshDancePanel();sendDanceSync();
+}
+function stopDance(){
+ if(!myDance)return;
+ myDance=null;refreshDancePanel();sendDanceSync();
+}
+/* pose da dança: t em segundos desde o início, bx/bz = pódio */
+function poseDance(mesh,id,t,bx,bz){
+ var g=mesh.group,aL=mesh.armL,aR=mesh.armR,lL=mesh.legL,lR=mesh.legR;
+ if(mesh.gun)mesh.gun.visible=false;
+ var S=Math.sin,C=Math.cos,PI=Math.PI;
+ g.position.set(bx,0,bz);g.rotation.set(0,0,0);
+ aL.rotation.set(0,0,.15);aR.rotation.set(0,0,-.15);
+ lL.rotation.set(0,0,.05);lR.rotation.set(0,0,-.05);
+ if(id==="jamal"){
+  /* Passinho do Jamal: passinhos rápidos alternando os pés pra
+     frente/trás e pro lado, joelhos dobrando, corpo balançando
+     no ritmo (150bpm) e braços soltos acompanhando */
+  var p=t*2.5,w=2*PI*p,step=S(w),side=S(w/2);
+  lL.rotation.x=.8*step;lR.rotation.x=-.8*step;
+  lL.rotation.z=.18+.22*Math.max(0,S(w+PI/2));
+  lR.rotation.z=-.18-.22*Math.max(0,S(w-PI/2));
+  g.position.x=bx+.22*side;
+  g.position.y=.1*Math.abs(S(w))+.04*Math.abs(S(w*2));
+  g.rotation.y=.38*side;g.rotation.z=.13*step;g.rotation.x=.1+.06*S(w*2);
+  aL.rotation.x=-.55+.75*S(w+PI);aR.rotation.x=-.55+.75*S(w);
+  aL.rotation.z=.55+.3*S(w);aR.rotation.z=-.55+.3*S(w);
+ }else if(id==="funk"){
+  var w2=2*PI*t*(130/60),b=Math.abs(S(w2/2));
+  g.position.y=.16*b;g.rotation.x=.18+.1*S(w2);
+  g.rotation.z=.16*S(w2/2);g.rotation.y=.3*S(w2/2);
+  lL.rotation.set(.45*S(w2),0,.3);lR.rotation.set(-.45*S(w2),0,-.3);
+  aL.rotation.set(-2.6+1.1*Math.max(0,S(w2)),0,.5);
+  aR.rotation.set(-2.6+1.1*Math.max(0,-S(w2)),0,-.5);
+ }else if(id==="robo"){
+  /* robô: poses travadas em ângulo reto, trocando no tempo */
+  var q=Math.floor(t*4)%4,sg=q%2?1:-1;
+  g.rotation.y=sg*.45;g.rotation.z=(q<2?1:-1)*.08;
+  g.position.y=q%2?.03:0;
+  aL.rotation.set(q===0?-1.57:q===2?0:-.8,0,q===1?1.57:.25);
+  aR.rotation.set(q===2?-1.57:q===0?0:-.8,0,q===3?-1.57:-.25);
+  lL.rotation.set(q%2?.5:0,0,.12);lR.rotation.set(q%2?0:.5,0,-.12);
+ }else if(id==="onda"){
+  var w3=2*PI*t*(96/60);
+  g.rotation.z=.22*S(w3);g.position.x=bx+.18*S(w3);
+  g.position.y=.06*Math.abs(S(w3));
+  aL.rotation.set(0,0,2.7+.55*S(w3));
+  aR.rotation.set(0,0,-2.7+.55*S(w3-1.3));
+  lL.rotation.set(.3*S(w3),0,.22);lR.rotation.set(-.3*S(w3),0,-.22);
+ }else if(id==="macarena"){
+  /* sequência de braços em 8 tempos + quadril balançando */
+  var bt=Math.floor(t*2)%8,sw=S(2*PI*t*(103/60));
+  g.rotation.z=.14*sw;g.position.y=.05*Math.abs(sw);
+  lL.rotation.set(.25*sw,0,.18);lR.rotation.set(-.25*sw,0,-.18);
+  var front=-1.57,up=-3.0;
+  aL.rotation.set(bt===0?front:bt===2?-1.2:bt===4?up:bt===6?-1.2:-.4,0,
+   bt===1?.9:bt===5?1.4:.35);
+  aR.rotation.set(bt===1?front:bt===3?-1.2:bt===5?up:bt===7?-1.2:-.4,0,
+   bt===0?-.9:bt===4?-1.4:-.35);
+  if(bt===6||bt===7)g.rotation.y=.5*S(2*PI*(t*2%1));
+ }else if(id==="girando"){
+  g.rotation.y=t*2*PI*1.1;
+  g.position.y=.22*Math.abs(S(PI*t*2.2));
+  aL.rotation.set(0,0,1.5);aR.rotation.set(0,0,-1.5);
+  lL.rotation.set(.4,0,.25);lR.rotation.set(-.4,0,-.25);
+ }else if(id==="pulando"){
+  var jp=Math.abs(S(PI*t*(140/60)));
+  g.position.y=.5*jp;g.rotation.x=-.12*jp;
+  aL.rotation.set(-2.9*jp,0,.4+.5*jp);
+  aR.rotation.set(-2.9*jp,0,-.4-.5*jp);
+  lL.rotation.set(.5*(1-jp),0,.15+.45*jp);
+  lR.rotation.set(.5*(1-jp),0,-.15-.45*jp);
+ }else if(id==="break"){
+  /* break: corpo baixo e inclinado, girando com pernas abertas */
+  g.position.y=.02+.08*Math.abs(S(2*PI*t*2));
+  g.rotation.set(.35,t*2*PI*.9,.55);
+  aL.rotation.set(.9,0,.9);aR.rotation.set(-2.4,0,-.6);
+  lL.rotation.set(.9,0,.8);lR.rotation.set(-.9,0,-.8);
+ }
+}
+/* batida gerada: sequenciador de 16 passos por dança */
+var danceBeatOn=false,danceBeatId="",danceBeatTimer=null,
+ danceBeatStep=0,danceBeatNext=0,danceBeatCheckAt=0,danceMaster=null;
+function danceNoiseBuf(){
+ if(!danceNoiseBuf.b){
+  var len=AC.sampleRate*.3,b=AC.createBuffer(1,len,AC.sampleRate),
+   d=b.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
+  danceNoiseBuf.b=b;
+ }
+ return danceNoiseBuf.b;
+}
+function danceHit(kind,when,freq,wave){
+ var o,g;
+ if(kind==="kick"){
+  o=AC.createOscillator();g=AC.createGain();
+  o.type="sine";o.frequency.setValueAtTime(150,when);
+  o.frequency.exponentialRampToValueAtTime(45,when+.12);
+  g.gain.setValueAtTime(.55,when);
+  g.gain.exponentialRampToValueAtTime(.001,when+.16);
+  o.connect(g);g.connect(danceMaster);o.start(when);o.stop(when+.18);
+ }else if(kind==="bass"&&freq){
+  o=AC.createOscillator();g=AC.createGain();
+  var f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=420;
+  o.type=wave||"sawtooth";o.frequency.value=freq;
+  g.gain.setValueAtTime(.2,when);
+  g.gain.exponentialRampToValueAtTime(.001,when+.22);
+  o.connect(f);f.connect(g);g.connect(danceMaster);
+  o.start(when);o.stop(when+.24);
+ }else{
+  var src=AC.createBufferSource();src.buffer=danceNoiseBuf();
+  var hp=AC.createBiquadFilter();hp.type="highpass";
+  hp.frequency.value=kind==="hat"?7000:1800;
+  g=AC.createGain();
+  var dur=kind==="hat"?.04:.13;
+  g.gain.setValueAtTime(kind==="hat"?.1:.22,when);
+  g.gain.exponentialRampToValueAtTime(.001,when+dur);
+  src.connect(hp);hp.connect(g);g.connect(danceMaster);
+  src.start(when);src.stop(when+dur+.02);
+ }
+}
+function danceBeatSchedule(){
+ var d=danceDef(danceBeatId);
+ if(!d||!AC)return;
+ var stepDur=60/d.bpm/4;
+ while(danceBeatNext<AC.currentTime+.18){
+  var st=danceBeatStep%16,when=danceBeatNext;
+  if(d.kick.indexOf(st)>=0)danceHit("kick",when);
+  if(d.snare.indexOf(st)>=0)danceHit("snare",when);
+  if(st%d.hat===0)danceHit("hat",when);
+  if(d.bass[st])danceHit("bass",when,d.bass[st],d.wave);
+  danceBeatStep++;danceBeatNext+=stepDur;
+ }
+}
+function setDanceBeat(id){
+ if(id===danceBeatId)return;
+ danceBeatId=id;
+ if(danceBeatTimer){clearInterval(danceBeatTimer);danceBeatTimer=null;}
+ danceBeatOn=!!id;
+ if(!id){updateMusic(true);return;}
+ if(!soundOn||!audio()){danceBeatOn=false;danceBeatId="";return;}
+ if(!danceMaster){
+  danceMaster=AC.createGain();danceMaster.gain.value=.45;
+  danceMaster.connect(AC.destination);
+ }
+ danceBeatStep=0;danceBeatNext=AC.currentTime+.06;
+ danceBeatSchedule();
+ danceBeatTimer=setInterval(danceBeatSchedule,60);
+ stopMusicNow(false); /* música do lobby cala durante a batida */
+}
+/* a batida segue a dança ativa mais recente do lobby (a minha
+   tem prioridade); expirou/parou, a música do lobby volta */
+function syncDanceBeat(entries){
+ var now=Date.now();
+ if(now<danceBeatCheckAt)return;
+ danceBeatCheckAt=now+200;
+ if(myDance&&now>=myDance.until){myDance=null;refreshDancePanel();}
+ var best="",bestStart=-1;
+ (entries||[]).forEach(function(pl){
+  if(!pl)return;
+  var d=pl.me?myDance:(pl.dance?{id:pl.dance,start:pl.danceStart,until:pl.danceUntil}:null);
+  if(d&&d.id&&now<d.until&&(pl.me||d.start>bestStart)){
+   best=d.id;bestStart=pl.me?Infinity:d.start;
+  }
+ });
+ var inLobby=!$("lobbyScreen").classList.contains("hidden");
+ setDanceBeat(inLobby?best:"");
+}
+
 function renderSlotBar(el){
  if(!el)return;
  var entries=slotEntries();
@@ -11121,12 +11382,18 @@ function updateSlotStage(dt){
   else if(remotes[pl.id])mesh=remotes[pl.id].mesh;
   if(!mesh)return;
   mesh.group.visible=true;
-  mesh.group.position.set(SLOT_X[i],
-   Math.abs(Math.sin(G.elapsed*2.2+i*1.3))*.035,SLOT_Z);
-  mesh.group.rotation.set(0,0,0); /* de frente pra câmera */
-  mesh.armL.rotation.x=-1.25+Math.sin(G.elapsed*2.2+i)*.05;
-  mesh.armR.rotation.x=-1.35-Math.sin(G.elapsed*2.2+i)*.05;
-  mesh.legL.rotation.x=0;mesh.legR.rotation.x=0;
+  var dnc=pl.me?myDance:(pl.dance?{id:pl.dance,start:pl.danceStart,until:pl.danceUntil}:null);
+  if(dnc&&dnc.id&&Date.now()<dnc.until){
+   poseDance(mesh,dnc.id,(Date.now()-dnc.start)/1000,SLOT_X[i],SLOT_Z);
+  }else{
+   mesh.group.position.set(SLOT_X[i],
+    Math.abs(Math.sin(G.elapsed*2.2+i*1.3))*.035,SLOT_Z);
+   mesh.group.rotation.set(0,0,0); /* de frente pra câmera */
+   mesh.armL.rotation.set(-1.25+Math.sin(G.elapsed*2.2+i)*.05,0,0);
+   mesh.armR.rotation.set(-1.35-Math.sin(G.elapsed*2.2+i)*.05,0,0);
+   mesh.legL.rotation.set(0,0,0);mesh.legR.rotation.set(0,0,0);
+   if(mesh.gun)mesh.gun.visible=true;
+  }
   /* pet equipado flutuando do lado do boneco, bem menor que ele */
   if(pl.pet)placePet(pl.me?"me":pl.id,pl.pet,SLOT_X[i]+.95,.42,SLOT_Z+.25,
    Math.sin(G.elapsed*.7+i)*.35,i*1.7,dt,true);
@@ -11139,6 +11406,7 @@ function updateSlotStage(dt){
  camera.lookAt(0,.95,SLOT_Z);
  if(Math.abs(camera.fov-44)>.1){camera.fov=44;camera.updateProjectionMatrix();}
  if(inLobby)positionLobbySlots();
+ syncDanceBeat(entries);
  gunGroup.visible=false;
  updateTags(stage.clientWidth,stage.clientHeight);
 }
@@ -13806,6 +14074,13 @@ function hostMessage(topic,msg){
  var guest=remotes[msg.id||msg.from];
  if(!guest)return;
  guest.lastSeen=Date.now();
+ if(msg.t==="dance"){
+  var did=validDanceId(msg.dance);
+  guest.dance=did;guest.danceStart=did?+msg.start||Date.now():0;
+  guest.danceUntil=did?Math.min(+msg.until||0,Date.now()+12000):0;
+  transmit(hostLobbyMsg());renderRoster(rosterArray());
+  return;
+ }
  if(msg.t==="party-invite"){
   var piId=String(msg.inviteId||"").slice(0,80);
   if(piId&&validAccountId(msg.friendId))
@@ -14633,13 +14908,13 @@ $("btnFriendsBack").addEventListener("click",function(){
  else showOnlyScreen("menuScreen");
 });
 $("btnLobbyFriends").addEventListener("click",openInviteFriends);
-$("btnMissions").addEventListener("click",function(){
- audio();renderMissions();showOnlyScreen("missionsScreen");SFX.ui();});
 $("btnHomeMissions").addEventListener("click",function(){
  audio();renderMissions();showOnlyScreen("missionsScreen");SFX.ui();});
 function openInventory(){
  audio();renderMissions();showOnlyScreen("inventoryScreen");SFX.ui();}
-$("btnInventory").addEventListener("click",openInventory);
+$("btnDance").addEventListener("click",function(){
+ audio();toggleDancePanel();SFX.ui();});
+buildDancePanel();
 $("btnHomeInventory").addEventListener("click",openInventory);
 function backToMenuOrLobby(){
  audio();

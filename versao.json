@@ -1,7 +1,7 @@
 {
   "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/apk-v9/arena-lago-azul-v9.apk",
-  "build": 58,
-  "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=58",
-  "novidades": "Correcao da tela deitada gigante e do ping sumindo: layout compacto e ping agora rodam num script inicial independente, antes do jogo, entao girar o celular sempre cabe na tela sem arrastar. Procurar atualizacao ganhou espelho reserva.",
-  "versao": "1.22.25"
+  "build": 59,
+  "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=59",
+  "novidades": "Lobby com botao DANCA no lugar de missoes/inventario (que continuam no menu inicial): 8 dancinhas com animacao no boneco e batida propria gerada no jogo, incluindo Passinho do Jamal. Os outros do lobby veem a danca e ouvem a batida; a musica do lobby abaixa durante a dancinha.",
+  "versao": "1.22.26"
 }
