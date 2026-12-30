@@ -1,7 +1,7 @@
 {
   "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/apk-v9/arena-lago-azul-v9.apk",
-  "build": 62,
-  "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=62",
-  "novidades": "Lista de dancinhas do lobby agora fica bem por cima de tudo (convite, podios, botoes e faixa de voz), com fundo solido, sem misturar com o que esta atras. Ao selecionar uma danca ou PARAR ela continua fechando sozinha.",
-  "versao": "1.22.29"
+  "build": 63,
+  "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=63",
+  "novidades": "Passinho do Jamal bem mais lento (metade do ritmo, 75 BPM), com passos maiores e bem visiveis e a batida acompanhando devagar. Atualizador mais esperto: procura a versao nova em varias fontes ao mesmo tempo e usa a mais nova, pra nao ficar preso em copia velha.",
+  "versao": "1.22.30"
 }
