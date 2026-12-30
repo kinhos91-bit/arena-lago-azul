@@ -1,7 +1,7 @@
 {
   "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/apk-v9/arena-lago-azul-v9.apk",
-  "build": 61,
-  "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=61",
-  "novidades": "Lista de dancas do lobby fecha sozinha ao selecionar uma danca ou tocar PARAR, sem ficar no meio da tela. Para trocar ou parar, toque de novo no botao DANCA. Animacoes, batidas e sincronizacao mantidas.",
-  "versao": "1.22.28"
+  "build": 62,
+  "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=62",
+  "novidades": "Lista de dancinhas do lobby agora fica bem por cima de tudo (convite, podios, botoes e faixa de voz), com fundo solido, sem misturar com o que esta atras. Ao selecionar uma danca ou PARAR ela continua fechando sozinha.",
+  "versao": "1.22.29"
 }
