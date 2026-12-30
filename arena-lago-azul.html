@@ -57,8 +57,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.34";
-var ALA_BUILD=67;
+var ALA_VERSAO="1.22.35";
+var ALA_BUILD=68;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -6107,6 +6107,7 @@ function parseDragonGlb(bytes){
  var url=URL.createObjectURL(new Blob([imgBytes],{type:"image/jpeg"}));
  var tex=new THREE.TextureLoader().load(url,function(){
   URL.revokeObjectURL(url);});
+ tex.flipY=false; /* glTF: UV origem topo, sem flip */
  tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
  dragonPistolGeo=geo;
  dragonPistolMat=new THREE.MeshStandardMaterial({map:tex,
@@ -6283,9 +6284,9 @@ function loadSophiaSkin(cb){
  if(cb)sophiaWaiters.push(cb);
  if(sophiaLoading)return;
  sophiaLoading=true;
- /* qualidade alta: asset em 3 partes, baixa uma vez e cacheia */
- var urls=[1,2,3].map(function(n){
-  return "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/skin-sophia-"+n+".txt?v=2";});
+ /* qualidade original: asset em 6 partes, baixa uma vez e cacheia */
+ var urls=[1,2,3,4,5,6].map(function(n){
+  return "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/skin-sophia-"+n+".txt?v=3";});
  function decode(txt){
   var bin=atob(String(txt).replace(/\s+/g,""));
   var bytes=new Uint8Array(bin.length);
@@ -6298,14 +6299,14 @@ function loadSophiaSkin(cb){
  function tryUrl(i){
   if(i>=urls.length){decode(parts.join(""));return;}
   var req=new Request(urls[i]);
-  var cached=(window.caches?caches.open("ala-assets-v2")
+  var cached=(window.caches?caches.open("ala-assets-v3")
    .then(function(c){return c.match(req);})
    .catch(function(){return null;}):Promise.resolve(null));
   cached.then(function(hit){
    if(hit)return hit.text();
    return fetch(req).then(function(r){
     if(!r.ok)throw new Error("http "+r.status);
-    if(window.caches)caches.open("ala-assets-v2").then(function(c){
+    if(window.caches)caches.open("ala-assets-v3").then(function(c){
      c.put(req,r.clone());}).catch(function(){});
     return r.text();
    });
@@ -6350,6 +6351,7 @@ function parseSophiaGlb(bytes){
   var url=URL.createObjectURL(new Blob([imgBytes],{type:"image/jpeg"}));
   var tex=new THREE.TextureLoader().load(url,function(){
    URL.revokeObjectURL(url);});
+  tex.flipY=false; /* glTF: UV origem topo, sem flip */
   tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
   /* textura ja vem com luz assada do Tripo: material sem luz da
      cena pra nao ficar preta no lobby/partida (1.22.33) */
@@ -11219,6 +11221,7 @@ function loadPetModel(){
    boff+(ibv.byteOffset||0)+ibv.byteLength);
   var url=URL.createObjectURL(new Blob([imgBytes],{type:"image/jpeg"}));
   var tex=new THREE.TextureLoader().load(url,function(){URL.revokeObjectURL(url);});
+  tex.flipY=false; /* glTF: UV origem topo, sem flip */
   tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
   petMat=new THREE.MeshStandardMaterial({map:tex,roughness:.85,
    metalness:.05,side:THREE.DoubleSide});
@@ -11229,6 +11232,7 @@ function loadPetModel(){
    var nUrl=URL.createObjectURL(new Blob([nBytes],{type:"image/jpeg"}));
    petMat.normalMap=new THREE.TextureLoader().load(nUrl,
     function(){URL.revokeObjectURL(nUrl);});
+   petMat.normalMap.flipY=false; /* glTF: UV origem topo, sem flip */
    petMat.normalScale=new THREE.Vector2(.7,.7);
   }
  }catch(e){petGeo=null;}
