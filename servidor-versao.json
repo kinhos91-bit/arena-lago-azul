@@ -4,6 +4,6 @@
   "jogoVersao": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json",
   "novidades": "Novo codigo de resgate da Pistola Lendaria do Dragao (1 por conta) e resposta do resgate com premio/nome para o jogo aplicar e reaplicar apos reinstalar.",
   "servidor": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/servidor.js",
-  "sha256Servidor": "eb240ed737b833f5592380ebfdbd18c051ab09f36868c670e91a2329d1b6a411",
+  "sha256Servidor": "57af1efd657bf110b1e4b873f4182c053319515be472c619590cbb96945da6c8",
   "versaoServidor": "1.6.1"
 }
