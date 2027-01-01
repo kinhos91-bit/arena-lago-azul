@@ -1,1 +1,7 @@
-{"apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/apk-v9/arena-lago-azul-v9.apk", "build": 82, "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=82", "novidades": "Grafico novo em todos os mapas: ruido procedural no chao e nas paredes, mapa de rugosidade com brilho variado, sombra de contato (AO) embaixo de casas/arvores/objetos e nos cantos, HDRI procedural por mapa, sombras suaves, reflexo planar com ondas no rio da selva, no mar e na lava do vulcao, luz atravessando folhas/flores (SSS leve), cor de filme por mapa e skins/armas/pets com anisotropia e luz de ambiente sem perder a qualidade original.", "versao": "1.22.49"}
+{
+ "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/apk-v9/arena-lago-azul-v9.apk",
+ "build": 83,
+ "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=83",
+ "novidades": "1.22.50: capa do Doutor nao atravessa mais o corpo mirando (colisao nova), corrida automatica no celular empurrando o joystick ate o fim, e Mochila Tatica 3D nova na aba MOCHILA do inventario (a caixa verde saiu).",
+ "versao": "1.22.50"
+}
