@@ -57,8 +57,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.47";
-var ALA_BUILD=80;
+var ALA_VERSAO="1.22.48";
+var ALA_BUILD=81;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -8377,8 +8377,13 @@ function ppAnimUpdate(mesh,dt,desired){
  return true;
 }
 function ppAnimIdle(mesh,dt){
- return ppAnimUpdate(mesh,dt,{clip:"idle",upper:null,
+ var r=ppAnimUpdate(mesh,dt,{clip:"idle",upper:null,
   gunVisible:false,gunAim:0});
+ /* capa do Doutor balançando leve também no lobby/personalizar */
+ if(mesh._cape&&mesh.group)
+  updateCape(mesh,dt,{pos:mesh.group.position,
+   y:mesh.group.position.y,yaw:mesh.group.rotation.y});
+ return r;
 }
 /* ===== TRAVA DE CHÃO DOS PÉS (1.22.39) =====
    Medido no modelo: parado a sola fica exata em y=0, mas os
