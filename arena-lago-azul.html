@@ -57,8 +57,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.41";
-var ALA_BUILD=74;
+var ALA_VERSAO="1.22.42";
+var ALA_BUILD=75;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -1760,7 +1760,10 @@ body:not(.touch) .touchOnly{display:none!important}
 .invCard.equipped{border-color:#51e07a;background:rgba(10,52,30,.82)}
 .invCard.locked{opacity:.72}
 .invCard .ic{font-size:34px;line-height:1.1}
+.invCard .dragonFireCv{width:100%;height:92px;display:block;border-radius:10px;
+ background:radial-gradient(120% 140% at 30% 45%,#2a1408 0%,#0a1220 70%)}
 .invCard.locked .ic{filter:grayscale(1) brightness(.45)}
+.invCard.locked .ic.dragonIc{filter:none}
 .invCard .nm2{font-weight:900;font-size:15.5px;margin-top:4px;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.6)}
 .invCard .bf{font-size:12.5px;font-weight:800;color:#7dff9a;line-height:1.35;margin-top:2px}
 .invCard.locked .bf{color:#aeb9c6}
@@ -6031,9 +6034,186 @@ var dragonPistol=null,dragonPistolGeo=null,dragonPistolMat=null,
  dragonPistolLoading=false;
 function dragonEquipped(){
  return typeof SKIN_EQUIPPED!=="undefined"&&SKIN_EQUIPPED==="dragao";}
-function attachDragonToCharacter(mesh){
- if(!mesh||!mesh.gun||!dragonPistolGeo)return;
- var on=dragonEquipped();
+
+/* ===== EFEITO FOGO DA PISTOLA DRAGÃO (1.22.42) =====
+   Pedido do Marco depois da demo aprovada: fogo direto, sempre
+   aceso com a pistola equipada, jato saindo da boca do dragão
+   com brasas e luz tremulante; mirando (ADS) e na prévia do
+   inventário dá pra ver melhor, e o tiro intensifica o jato.
+   Partículas 3D leves em shader (aditivas, sem textura): 260 na
+   arma da 1ª pessoa e 150 em cada boneco (você em 3ª pessoa e
+   os outros jogadores, que veem a skin pelo fio da rede).
+   Só a sua arma tem luz de verdade; a dos outros é só partícula,
+   pra não pesar no Galaxy A16. */
+var dragonFires=[];
+function dragonFireReset(f,i,randomAge){
+ var ember=(i%4===3);
+ f.ember[i]=ember?1:0;
+ f.maxLife[i]=ember?.55+Math.random()*.5:.26+Math.random()*.3;
+ f.life[i]=randomAge?Math.random()*f.maxLife[i]:f.maxLife[i];
+ var a=Math.random()*Math.PI*2,r=Math.random()*.016;
+ f.pos[i*3]=Math.cos(a)*r;
+ f.pos[i*3+1]=Math.sin(a)*r*.8;
+ f.pos[i*3+2]=0;
+ var vm=f.kind==="view";
+ var sp=(ember?.4+Math.random()*.55:.85+Math.random()*.85)*
+  (vm?1.9:1.3)*(1+f.boost*.9);
+ f.vel[i*3]=(Math.random()-.5)*(ember?(vm?.48:.34):(vm?.8:.24));
+ f.vel[i*3+1]=(Math.random()-.35)*(ember?.26:(vm?.34:.15))+.07;
+ f.vel[i*3+2]=f.dir*sp;
+}
+function makeDragonFire(parent,opts){
+ if(!parent)return null;
+ var old=parent.getObjectByName("fogoDragao");
+ if(old){
+  for(var oi=0;oi<dragonFires.length;oi++)
+   if(dragonFires[oi].group===old)return dragonFires[oi];
+  parent.remove(old); /* registro podado: recria limpo */
+ }
+ var n=opts.count||150;
+ var group=new THREE.Group();group.name="fogoDragao";
+ group.position.set(opts.x||0,opts.y||0,opts.z||0);
+ var geo=new THREE.BufferGeometry();
+ geo.userData.shared=true; /* dispose do boneco não apaga */
+ var pos=new Float32Array(n*3),col=new Float32Array(n*3),
+  siz=new Float32Array(n),alp=new Float32Array(n);
+ geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+ geo.setAttribute("aColor",new THREE.BufferAttribute(col,3));
+ geo.setAttribute("aSize",new THREE.BufferAttribute(siz,1));
+ geo.setAttribute("aAlpha",new THREE.BufferAttribute(alp,1));
+ var mat=new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  uniforms:{uPx:{value:(window.devicePixelRatio||1)}},
+  vertexShader:"attribute vec3 aColor;attribute float aSize;"+
+   "attribute float aAlpha;varying vec3 vC;varying float vA;"+
+   "uniform float uPx;"+
+   "void main(){vC=aColor;vA=aAlpha;"+
+   "vec4 mv=modelViewMatrix*vec4(position,1.);"+
+   "gl_PointSize=clamp(aSize*uPx*240./max(.1,-mv.z),1.,90.*uPx);"+
+   "gl_Position=projectionMatrix*mv;}",
+  fragmentShader:"varying vec3 vC;varying float vA;"+
+   "void main(){vec2 d=gl_PointCoord-vec2(.5);"+
+   "float r=length(d)*2.;float a=smoothstep(1.,0.,r);"+
+   "a*=a;gl_FragColor=vec4(vC,vA*a);}"});
+ var points=new THREE.Points(geo,mat);
+ points.frustumCulled=false;points.renderOrder=20;
+ group.add(points);
+ var light=null;
+ if(opts.light){
+  light=new THREE.PointLight(0xff7a1a,0,3.2,1.6);
+  light.position.set(0,.02,(opts.dir||1)*.18);
+  group.add(light);
+ }
+ parent.add(group);
+ var f={group:group,points:points,geo:geo,pos:pos,col:col,siz:siz,
+  alp:alp,vel:new Float32Array(n*3),life:new Float32Array(n),
+  maxLife:new Float32Array(n),ember:new Uint8Array(n),
+  seed:new Float32Array(n),n:n,dir:opts.dir||1,light:light,
+  boost:0,kind:opts.kind||"char",active:false};
+ for(var i=0;i<n;i++){f.seed[i]=Math.random()*20;
+  dragonFireReset(f,i,true);}
+ dragonFires.push(f);
+ return f;
+}
+function dragonFireBoost(kind){
+ dragonFires.forEach(function(f){
+  if(!kind||f.kind===kind)f.boost=1;});
+}
+function dragonFireBoostAt(worldPos){
+ /* tiro de outro jogador: intensifica o fogo mais perto da boca
+    de onde o tiro saiu (só se for a pistola dragão dele) */
+ var best=null,bestD=1.2,tmp=new THREE.Vector3();
+ dragonFires.forEach(function(f){
+  if(f.kind!=="char"||!f.active)return;
+  f.group.getWorldPosition(tmp);
+  var d=tmp.distanceTo(worldPos);
+  if(d<bestD){bestD=d;best=f;}
+ });
+ if(best)best.boost=1;
+}
+function syncDragonOnMesh(mesh,on){
+ if(!mesh||!mesh.gun)return;
+ if(mesh._dragonOn===!!on&&(!on||
+  (mesh.gun.getObjectByName("pistolaDragao")&&
+   mesh.gun.getObjectByName("fogoDragao"))))
+  return;
+ if(on&&!dragonPistolGeo){loadDragonPistol();return;}
+ mesh._dragonOn=!!on;
+ attachDragonToCharacter(mesh,on);
+}
+function updateDragonFires(dt){
+ /* bonecos: você em 3ª pessoa e os outros jogadores com a
+    pistola dragão equipada e na mão (slot da pistola) */
+ if(typeof G!=="undefined"&&G.player&&G.player.mesh)
+  syncDragonOnMesh(G.player.mesh,
+   dragonEquipped()&&G.weapon===1);
+ if(typeof remotes!=="undefined")
+  Object.keys(remotes).forEach(function(id){
+   var r=remotes[id];
+   if(r.skin==="dragao"&&!dragonPistolGeo)loadDragonPistol();
+   syncDragonOnMesh(r.mesh,r.skin==="dragao"&&r.weapon===1);
+  });
+ var t=(typeof performance!=="undefined"?performance.now():0)/1000;
+ for(var fi=dragonFires.length-1;fi>=0;fi--){
+  var f=dragonFires[fi];
+  /* boneco reconstruído (troca de visual): o fogo velho sai */
+  var node=f.group,inScene=false;
+  while(node){if(node===scene){inScene=true;break;}node=node.parent;}
+  /* a arma do boneco nasce fora da cena (vai pra mão quando o
+     esqueleto carrega): só poda depois de órfão por um tempo */
+  if(!inScene){
+   f._orphanT=(f._orphanT||0)+dt;
+   if(f._orphanT>6||!f.group.parent){dragonFires.splice(fi,1);continue;}
+  }else f._orphanT=0;
+  var playing=(typeof G!=="undefined"&&G.state==="playing"&&
+   G.player&&G.player.alive);
+  var active=false;
+  if(f.kind==="view")
+   active=!!(playing&&dragonEquipped()&&G.weapon===1&&
+    typeof gunGroup!=="undefined"&&gunGroup.visible);
+  else
+   active=!!(playing&&inScene&&f.group.parent&&
+    f.group.parent.visible&&f.group.visible);
+  f.active=active;
+  f.points.visible=active;
+  if(f.light)f.light.intensity=active?
+   (1.35+Math.sin(t*31+f.seed[0])*0.4+Math.random()*.35+f.boost*3.4):0;
+  if(!active){f.boost=Math.max(0,f.boost-dt*3);continue;}
+  f.boost=Math.max(0,f.boost-dt*2.6);
+  var grow=1+f.boost*.8;
+  for(var i=0;i<f.n;i++){
+   f.life[i]-=dt;
+   if(f.life[i]<=0)dragonFireReset(f,i,false);
+   var age=1-f.life[i]/f.maxLife[i]; /* 0 nasce, 1 morre */
+   var drag=Math.pow(f.ember[i]?.995:.94,Math.min(3,dt*60));
+   f.vel[i*3]*=drag;f.vel[i*3+2]*=drag;
+   f.vel[i*3+1]+=dt*(f.ember[i]?.25:.55); /* chama sobe */
+   f.pos[i*3]+=f.vel[i*3]*dt*grow+
+    Math.sin(t*17+f.seed[i])*dt*.03*age;
+   f.pos[i*3+1]+=f.vel[i*3+1]*dt;
+   f.pos[i*3+2]+=f.vel[i*3+2]*dt*grow;
+   /* cor: branco-amarelo na boca -> laranja -> vermelho */
+   var rC,gC,bC;
+   if(age<.25){var k=age/.25;rC=1;gC=.92-.35*k;bC=.65-.55*k;}
+   else if(age<.6){var k2=(age-.25)/.35;rC=1;gC=.57-.32*k2;bC=.1-.08*k2;}
+   else{var k3=(age-.6)/.4;rC=1-.45*k3;gC=.25-.18*k3;bC=.02;}
+   if(f.ember[i]){gC*=.55;bC=0;}
+   f.col[i*3]=rC;f.col[i*3+1]=gC;f.col[i*3+2]=bC;
+   var base=f.ember[i]?.018:.075;
+   f.siz[i]=base*(0.55+age*1.7)*grow*(f.kind==="view"?2.05:1.55);
+   f.alp[i]=(f.ember[i]?.95:(f.kind==="view"?.9:.82))*
+    (1-age)*(age<.08?age/.08:1);
+  }
+  f.geo.attributes.position.needsUpdate=true;
+  f.geo.attributes.aColor.needsUpdate=true;
+  f.geo.attributes.aSize.needsUpdate=true;
+  f.geo.attributes.aAlpha.needsUpdate=true;
+ }
+}
+function attachDragonToCharacter(mesh,onOverride){
+ if(!mesh||!mesh.gun)return;
+ var on=(onOverride===undefined)?dragonEquipped():!!onOverride;
+ if(on&&!dragonPistolGeo){loadDragonPistol();return;}
  var old=mesh.gun.getObjectByName("pistolaDragao");
  if(on&&!old){
   var m=new THREE.Mesh(dragonPistolGeo.clone(),dragonPistolMat.clone());
@@ -6041,15 +6221,17 @@ function attachDragonToCharacter(mesh){
   m.rotation.y=Math.PI;m.scale.setScalar(1.55);
   m.position.set(0,.02,.12);mesh.gun.add(m);old=m;
  }
+ if(on)makeDragonFire(mesh.gun,{x:0,y:.07,z:.5,dir:1,count:150,
+  kind:"char"});
  mesh.gun.children.forEach(function(c){
-  c.visible=(c===old)?on:!on;});
+  c.visible=(c===old||c.name==="fogoDragao")?on:!on;});
 }
 function updateDragonPistol(){
  var on=dragonEquipped()&&!!dragonPistol;
  if(dragonPistol)dragonPistol.visible=on;
  if(typeof weaponMeshes!=="undefined"&&weaponMeshes[1])
   weaponMeshes[1].children.forEach(function(c){
-   if(c!==dragonPistol)c.visible=!on;});
+   if(c!==dragonPistol&&c.name!=="fogoDragao")c.visible=!on;});
  if(typeof lobbyMesh!=="undefined"&&lobbyMesh)
   attachDragonToCharacter(lobbyMesh);
  if(typeof previewMesh!=="undefined"&&previewMesh)
@@ -6117,6 +6299,9 @@ function parseDragonGlb(bytes){
  dragonPistol.castShadow=true;dragonPistol.visible=false;
  dragonPistol.position.set(0,0,-.16);
  weaponMeshes[1].add(dragonPistol);
+ /* fogo direto na boca do dragão (1ª pessoa / mirando) */
+ makeDragonFire(weaponMeshes[1],{x:0,y:.055,z:-.42,dir:-1,
+  count:260,kind:"view",light:true});
 }
 function loadDragonPistol(){
  if(dragonPistol||dragonPistolLoading)return;
@@ -8682,6 +8867,7 @@ function playerShoot(target){
   applyLocalHit(h.ent,h.kind,id,h.dmg,h.head,w.label);
  });
  muzzleFlash.visible=true;muzzleFlash.rotation.z=rand(0,6.28);
+ if(G.weapon===1&&dragonEquipped())dragonFireBoost();
  burst(camera.position.x+Math.cos(p.yaw)*.35,camera.position.y-.12,camera.position.z-Math.sin(p.yaw)*.35,2,0xd9a441,1.4,2.2,.45); /* cápsula ejetando */
  muzzleFlash.scale.setScalar(rand(.8,1.3));
  var mw=new THREE.Vector3();muzzleFlash.getWorldPosition(mw);
@@ -11303,13 +11489,13 @@ function rosterArray(){
   dance:myDance?myDance.id:"",danceStart:myDance?myDance.start:0,danceUntil:myDance?myDance.until:0,
   accId:acc?acc.id:"",rk:myRankPts(),
   party:NET.myParty||("q:"+(acc?acc.id:NET.myId)),
-  team:validTeam(NET.myTeam),pet:petWireOf(petEquipped()),
+  team:validTeam(NET.myTeam),pet:petWireOf(petEquipped()),skin:skinWireOf(SKIN_EQUIPPED),
   look:lookToWire(displayLook({baseLook:currentLook(),team:NET.myTeam}))}];
  remoteList().forEach(function(r){
   arr.push({id:r.id,name:r.name,ci:r.colorIdx,ready:!!r.ready,waiting:!!r.waiting,
    dance:r.dance||"",danceStart:r.danceStart||0,danceUntil:r.danceUntil||0,
    accId:r.accId||"",rk:r.rk,party:r.party||("q:"+(acc?acc.id:NET.myId)),
-   team:validTeam(r.team),pet:petWireOf(r.pet),look:lookToWire(displayLook(r))});});
+   team:validTeam(r.team),pet:petWireOf(r.pet),skin:skinWireOf(r.skin),look:lookToWire(displayLook(r))});});
  return arr;
 }
 function lookSummary(wire){
@@ -11399,7 +11585,7 @@ var SKINS=[
  {id:"dourada",icon:"👑",name:"Skin Dourada Real",body:0xd9a441,accent:0xfff0b3,tracer:0xffd60a,
   buff:"Arma toda dourada, traçante de ouro",unlock:"Missão: 100 headshots"},
  {id:"dragao",icon:"🐉",name:"Pistola Lendária do Dragão",body:0x8a5a2b,accent:0xff5a1f,tracer:0xffa726,
-  buff:"Substitui a pistola comum pelo modelo lendário 3D (mesmo dano e recarga)",
+  buff:"🔥 Fogo direto na boca do dragão! Substitui a pistola comum (mesmo dano e recarga)",
   unlock:"Missão lendária: só com código de resgate"}
 ];
 /* roupas: conjunto pronto do personalizar (camisa, calça, chapéu...),
@@ -11423,6 +11609,11 @@ function itemById(list,id){var f=null;list.forEach(function(x){if(x.id===id)f=x;
 function petFromWire(n){n=Math.floor(+n)||0;
  return (n>=1&&n<=PETS.length)?PETS[n-1].id:"";}
 function petWireOf(id){for(var i=0;i<PETS.length;i++)if(PETS[i].id===id)return i+1;return 0;}
+/* skin de arma no fio da rede (1.22.42): os outros jogadores
+   veem a Pistola Dragão com fogo na sua mão, igual ao pet */
+function skinFromWire(n){n=Math.floor(+n)||0;
+ return (n>=1&&n<=SKINS.length)?SKINS[n-1].id:"";}
+function skinWireOf(id){for(var i=0;i<SKINS.length;i++)if(SKINS[i].id===id)return i+1;return 0;}
 /* item liberado? missão dele completa (Ceifador: sem morrer + 100 head) */
 function itemUnlocked(st,type,id){
  if(type==="pet"&&id==="ceifador")
@@ -12026,6 +12217,91 @@ function renderRankFriends(st){
   box.appendChild(hint);
  }
 }
+
+/* prévia da Pistola Dragão no inventário (1.22.42): o fogo direto
+   animado no cartão dela, igual ao da partida. Canvas 2D leve
+   (90 partículas com sprite pronto), só desenha com a tela aberta. */
+var dragonInvCvs=[],dragonInvLoop=false,dragonFireSprite=null;
+function dragonFireSpriteMake(){
+ if(dragonFireSprite)return dragonFireSprite;
+ var c=document.createElement("canvas");c.width=c.height=64;
+ var x=c.getContext("2d");
+ var g=x.createRadialGradient(32,32,2,32,32,30);
+ g.addColorStop(0,"rgba(255,240,190,1)");
+ g.addColorStop(.35,"rgba(255,170,40,.85)");
+ g.addColorStop(.7,"rgba(255,80,10,.4)");
+ g.addColorStop(1,"rgba(180,20,0,0)");
+ x.fillStyle=g;x.fillRect(0,0,64,64);
+ dragonFireSprite=c;return c;
+}
+function dragonInvDraw(cv,t){
+ var x=cv.getContext("2d"),W=cv.width,H=cv.height;
+ x.clearRect(0,0,W,H);
+ var mx=W*.46,my=H*.46; /* boca do dragão */
+ /* jato de fogo pra esquerda + brasas */
+ var spr=dragonFireSpriteMake();
+ x.globalCompositeOperation="lighter";
+ for(var i=0;i<90;i++){
+  var seed=i*37.7;
+  var age=((t*(.55+(i%5)*.09)+seed)%1);
+  var ember=i%4===3;
+  var px=mx-age*(ember?W*.44:W*.4)*(0.8+((i*13)%10)/25);
+  var py=my+Math.sin(seed+t*6)*4*age-age*H*.12+
+   Math.sin(age*9+seed)*3;
+  var sz=(ember?7:30)*(0.4+age*1.6)*(1+Math.sin(t*11+seed)*.15);
+  x.globalAlpha=(1-age)*.95;
+  x.drawImage(spr,px-sz/2,py-sz/2,sz,sz);
+ }
+ x.globalAlpha=1;x.globalCompositeOperation="source-over";
+ /* pistola de perfil: cano dourado, cabeça do dragão, cabo */
+ var gy=my-H*.16;
+ x.fillStyle="#b07a2e";
+ x.beginPath();x.moveTo(mx,gy);x.lineTo(W*.94,gy);
+ x.lineTo(W*.94,gy+H*.17);x.lineTo(mx+W*.34,gy+H*.17);
+ x.lineTo(mx+W*.34,gy+H*.26);x.lineTo(mx,gy+H*.26);
+ x.closePath();x.fill();
+ x.fillStyle="#f0bc4e";x.fillRect(mx+W*.06,gy+2,W*.44,H*.08);
+ x.fillStyle="#2b343c";x.fillRect(mx-W*.015,gy-H*.02,W*.07,H*.3);
+ /* espinhos nas costas */
+ x.fillStyle="#e8c98a";
+ for(var sp=0;sp<4;sp++){
+  var sx=mx+W*(.1+sp*.11);
+  x.beginPath();x.moveTo(sx,gy+2);x.lineTo(sx+W*.03,gy-H*.07);
+  x.lineTo(sx+W*.07,gy+2);x.closePath();x.fill();
+ }
+ /* olho azul do dragão */
+ x.fillStyle="#37c8ff";x.beginPath();
+ x.arc(mx+W*.035,gy+H*.07,Math.max(2.5,H*.045),0,7);x.fill();
+ x.fillStyle="#06283d";x.beginPath();
+ x.arc(mx+W*.035,gy+H*.07,Math.max(1.2,H*.02),0,7);x.fill();
+ /* boca aberta com fogo dentro */
+ x.fillStyle="#ff6a00";x.beginPath();
+ x.ellipse(mx+W*.01,my,W*.035,H*.09,0,0,7);x.fill();
+ x.fillStyle="#ffe9a8";x.beginPath();
+ x.ellipse(mx,my,W*.02,H*.055,0,0,7);x.fill();
+ /* cabo */
+ x.fillStyle="#3d4652";
+ x.beginPath();x.moveTo(W*.76,gy+H*.28);x.lineTo(W*.95,gy+H*.28);
+ x.lineTo(W*.9,H*.96);x.lineTo(W*.74,H*.96);x.closePath();x.fill();
+ x.fillStyle="#d9a441";
+ x.beginPath();x.moveTo(W*.79,gy+H*.34);x.lineTo(W*.92,gy+H*.34);
+ x.lineTo(W*.885,H*.9);x.lineTo(W*.77,H*.9);x.closePath();x.fill();
+ /* gatilho */
+ x.strokeStyle="#cfd8dc";x.lineWidth=2;
+ x.beginPath();x.arc(W*.66,gy+H*.36,H*.09,.2,2.6);x.stroke();
+}
+function dragonInvStart(){
+ if(dragonInvLoop)return;
+ dragonInvLoop=true;
+ function frame(now){
+  dragonInvCvs=dragonInvCvs.filter(function(cv){return cv.isConnected;});
+  if(!dragonInvCvs.length){dragonInvLoop=false;return;}
+  dragonInvCvs.forEach(function(cv){
+   if(cv.offsetParent!==null)dragonInvDraw(cv,now/1000);});
+  requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+}
 /* inventário completo: pets, skins e roupas com equipar/desequipar */
 function renderPetCard(st){
  st=st||loadMissionState();
@@ -12047,7 +12323,13 @@ function renderInventoryInto(box,st){
    var card=document.createElement("div");
    card.className="invCard"+(equipped?" equipped":unlocked?"":" locked");
    var ic=document.createElement("div");ic.className="ic";
-   ic.textContent=it.icon;
+   if(type==="skin"&&it.id==="dragao"){
+    ic.className="ic dragonIc";
+    /* prévia com o fogo direto animado (1.22.42) */
+    var cv=document.createElement("canvas");
+    cv.className="dragonFireCv";cv.width=260;cv.height=110;
+    ic.appendChild(cv);dragonInvCvs.push(cv);dragonInvStart();
+   }else ic.textContent=it.icon;
    var nm=document.createElement("div");nm.className="nm2";
    nm.textContent=it.name+(unlocked?"":" 🔒");
    var bf=document.createElement("div");bf.className="bf";
@@ -13184,7 +13466,7 @@ function becomeHost(state){
   if(pl.accId)r.accId=String(pl.accId);
   if(typeof pl.rk==="number")r.rk=pl.rk;
   if(pl.party)r.party=String(pl.party);
-  r.pet=petFromWire(pl.pet);
+  r.pet=petFromWire(pl.pet);r.skin=skinFromWire(pl.skin);
   var sp=snapIds[pl.id];
   if(sp){
    r.pos.set(+sp.x||0,0,+sp.z||0);r.y=+sp.y||0;
@@ -13560,7 +13842,7 @@ function helloMsg(){
  return {t:"hello",name:NET.myName,team:validTeam(NET.myTeam),
   accId:acc?acc.id:"",rk:myRankPts(),queueParty:NET.queueParty||"",
   queueMode:NET.queueMode,inviteId:NET.inviteId||"",invitedBy:NET.invitedBy||"",
-  look:lookToWire(currentLook()),pet:petWireOf(petEquipped())};
+  look:lookToWire(currentLook()),pet:petWireOf(petEquipped()),skin:skinWireOf(SKIN_EQUIPPED)};
 }
 function connectGuest(brokerIdx,attempt){
  if(!isGuest())return;
@@ -15377,7 +15659,7 @@ function hostMessage(topic,msg){
   }else if(msg.look){
    r.baseLook=lookFromWire(msg.look); /* visual validado por índices */
   }
-  r.name=name;r.lastSeen=Date.now();r.pet=petFromWire(msg.pet);
+  r.name=name;r.lastSeen=Date.now();r.pet=petFromWire(msg.pet);r.skin=skinFromWire(msg.skin);
   /* party: quem está no lobby cai no time do dono do lobby;
      party oponente que veio da fila fica junta no time dela */
   var accId=validAccountId(msg.accId)?String(msg.accId):"";
@@ -15426,6 +15708,7 @@ function hostMessage(topic,msg){
    if(fwall<flen){fb=fa.clone().addScaledVector(fdir,fwall);
     burst(fb.x,fb.y,fb.z,5,0xd9c9a8,1.8,1.2,.4);}}
   tracer(fa,fb,msg.c||0xffe27a);
+  if((msg.w|0)===1)dragonFireBoostAt(fa);
   burst(fa.x,fa.y,fa.z,3,0xffc266,1.2,.4,.2);
   shotSound(clamp(msg.w|0,0,4),fa.x,fa.z);
   return;
@@ -15480,6 +15763,7 @@ function hostMessage(topic,msg){
   guest.animCode=validAnimCode(msg.an);guest.animCodeAt=now;
   guest.targetYaw=(+msg.yaw||0)+Math.PI; /* yaw da camera -> frente do boneco (1.22.15) */guest.pitch=clamp(+msg.pitch||0,-1.35,1.35);
   guest.weapon=clamp(msg.weapon|0,0,4);
+  if(typeof msg.skin!=="undefined")guest.skin=skinFromWire(msg.skin);
   guest.furyT=clamp(+msg.fu||0,0,FURY_TIME); /* aura de fúria do convidado */
  }
  else if(msg.t==="hit"){
@@ -15557,7 +15841,7 @@ function hostMessage(topic,msg){
  /* ping: lastSeen já atualizado */
 }
 function snapshotMsg(){
- var players=[{id:NET.myId,name:NET.myName,ci:0,rk:myRankPts(),pet:petWireOf(petEquipped()),
+ var players=[{id:NET.myId,name:NET.myName,ci:0,rk:myRankPts(),pet:petWireOf(petEquipped()),skin:skinWireOf(SKIN_EQUIPPED),
    team:validTeam(G.player.team),sl:G.player.slot|0,
    dmg:Math.round(G.player.dmg||0),
    look:lookToWire(displayLook({baseLook:currentLook(),team:G.player.team})),
@@ -15570,7 +15854,7 @@ function snapshotMsg(){
    fu:+clamp(G.player.furyT||0,0,FURY_TIME).toFixed(2),
    cl:G.player.climbVis?1:0,an:localAnimCode()}];
  participantRemotes().forEach(function(r){
-  players.push({id:r.id,name:r.name,ci:r.colorIdx,rk:r.rk,pet:petWireOf(r.pet),
+  players.push({id:r.id,name:r.name,ci:r.colorIdx,rk:r.rk,pet:petWireOf(r.pet),skin:skinWireOf(r.skin),
    team:validTeam(r.team),sl:r.slot|0,dmg:Math.round(r.dmg||0),
    look:lookToWire(displayLook(r)),
    x:+r.pos.x.toFixed(2),y:+r.y.toFixed(2),z:+r.pos.z.toFixed(2),
@@ -15838,6 +16122,7 @@ function guestMessage(topic,msg){
   var a=new THREE.Vector3(msg.a[0],msg.a[1],msg.a[2]);
   var b=new THREE.Vector3(msg.b[0],msg.b[1],msg.b[2]);
   tracer(a,b,msg.c||0xff9a7a);
+  if((msg.w|0)===1)dragonFireBoostAt(a);
   burst(a.x,a.y,a.z,3,0xffc266,1.2,.4,.2);
   shotSound(clamp(msg.w|0,0,4),a.x,a.z);
  }
@@ -16026,7 +16311,7 @@ function applySnapshot(msg){
   if(justStarted){r.pos.copy(r.targetPos);r.y=pl.y||0;r.yaw=r.targetYaw;}
   if((pl.hp<r.hp||(typeof pl.ar==="number"&&pl.ar<armorOf(r)))&&r.alive)r.flashT=.12;
    r.hp=pl.hp;r.alive=!!pl.alive;r.kills=pl.kills|0;r.deaths=pl.deaths|0;
-   r.pet=petFromWire(pl.pet);
+   r.pet=petFromWire(pl.pet);r.skin=skinFromWire(pl.skin);
   if(typeof pl.ar==="number")r.armor=clamp(pl.ar,0,75);
   if(typeof pl.sh==="number")r.shieldT=clamp(pl.sh,0,SHIELD_TIME);
   if(typeof pl.fu==="number")r.furyT=clamp(pl.fu,0,FURY_TIME);
@@ -16127,6 +16412,10 @@ function thirdPersonCamera(p,eyeY,dt){
  camera.rotation.z+=Math.sin(G.bobT*.5)*.004;
 }
 function animateFighterMesh(ent,dt,moved){
+ if(ent===G.player)syncDragonOnMesh(ent.mesh,
+  dragonEquipped()&&G.weapon===1);
+ else if(ent.isRemote)syncDragonOnMesh(ent.mesh,
+  ent.skin==="dragao"&&ent.weapon===1);
  var g=ent.mesh.group;
  var useMix=mixamoReady(ent.mesh);
  /* sem sobe-e-desce do grupo: o pé do boneco principal/Sophia
@@ -16311,6 +16600,7 @@ function netTick(dt){
     toHost({t:"input",
      x:+G.player.pos.x.toFixed(2),y:+G.player.y.toFixed(2),z:+G.player.pos.z.toFixed(2),
      yaw:+G.player.yaw.toFixed(3),pitch:+G.player.pitch.toFixed(3),weapon:G.weapon,
+     skin:skinWireOf(SKIN_EQUIPPED),
      fu:+clamp(G.player.furyT||0,0,FURY_TIME).toFixed(2),
      cl:G.player.climbVis?1:0,an:localAnimCode()});
    }
@@ -16928,6 +17218,7 @@ function step(dt){
    if(pp[i*3+1]<0)pp[i*3+1]=12;}
  petalGeo.attributes.position.needsUpdate=true;
  updateParticles(dt);
+ if(typeof updateDragonFires==="function")updateDragonFires(dt);
  tracers.forEach(function(t){if(t.life>0){t.life-=dt;t.line.material.opacity=Math.max(0,t.life/.07)*.9;}});
  rings.forEach(function(r){if(r.life>0){r.life-=dt;
    r.mesh.scale.addScalar(dt*26);r.mesh.material.opacity=Math.max(0,r.life/.35)*.55;
