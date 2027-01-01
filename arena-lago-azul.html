@@ -57,8 +57,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.39";
-var ALA_BUILD=72;
+var ALA_VERSAO="1.22.40";
+var ALA_BUILD=73;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -6271,23 +6271,30 @@ var BOT_DEFS=[
 var GLASS_MIRROR=new THREE.MeshStandardMaterial({color:0x66d9ff,emissive:0x1a6a8a,roughness:.15,metalness:.6});
 function shadeOf(color,f){return new THREE.Color(color).multiplyScalar(f).getHex();}
 
-/* ===== SKIN SOPHIA COWGIRL (1.22.33) =====
-   Modelo do Tripo do Marco em qualidade alta (92.948 faces,
-   texturas ate 2048 clareadas, 5,1 MB, baixa uma vez e cacheia) hospedado como texto no repositório; baixa uma vez, fica
-   em cache e, se falhar, o personagem comum continua no lugar.
-   Sem rig: as pernas (com as botas) balançam ao andar/dançar e o
-   antebraço levantado abaixa pra segurar a arma na partida; no
-   lobby ela fica acenando igual à foto. */
-var sophiaParts=null,sophiaLoading=false,sophiaWaiters=[];
+/* ===== SKIN SOPHIA COWGIRL (1.22.33, esqueleto na 1.22.40) =====
+   Modelo do Tripo do Marco em qualidade original (597.854 faces,
+   texturas originais sem reduzir) hospedado como texto no
+   repositório; baixa uma vez, fica em cache e, se falhar, o
+   personagem comum continua no lugar.
+   Esqueleto (pedido do Marco): auto-rig mixamorig com as mesmas
+   orientações de descanso do personagem principal, então as
+   animações do Mixamo (parado, andar, correr, pular, abaixar,
+   mirar, atirar, granada, cura, morrer, escada e danças) valem
+   pra ela igual, pros outros jogadores também. O braço que
+   acenava na foto foi abaixado na geometria (pose neutra), senão
+   o parado manteria o braço pra cima. Arma na mão direita só na
+   partida; no lobby/menu/personalizar, só a skin, sem arma. */
+var sophiaParts=null,sophiaRig=null,sophiaLoading=false,sophiaWaiters=[];
 function sophiaReady(){return !!sophiaParts;}
 function loadSophiaSkin(cb){
  if(sophiaParts){if(cb)cb();return;}
  if(cb)sophiaWaiters.push(cb);
  if(sophiaLoading)return;
  sophiaLoading=true;
- /* qualidade original: asset em 6 partes, baixa uma vez e cacheia */
- var urls=[1,2,3,4,5,6].map(function(n){
-  return "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/skin-sophia-"+n+".txt?v=3";});
+ /* qualidade original + esqueleto: asset em 8 partes, baixa
+     uma vez e cacheia (v4: phones com a v3 pegam a nova) */
+ var urls=[1,2,3,4,5,6,7,8].map(function(n){
+  return "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/skin-sophia-"+n+".txt?v=4";});
  function decode(txt){
   var bin=atob(String(txt).replace(/\s+/g,""));
   var bytes=new Uint8Array(bin.length);
@@ -6300,14 +6307,14 @@ function loadSophiaSkin(cb){
  function tryUrl(i){
   if(i>=urls.length){decode(parts.join(""));return;}
   var req=new Request(urls[i]);
-  var cached=(window.caches?caches.open("ala-assets-v3")
+  var cached=(window.caches?caches.open("ala-assets-v4")
    .then(function(c){return c.match(req);})
    .catch(function(){return null;}):Promise.resolve(null));
   cached.then(function(hit){
    if(hit)return hit.text();
    return fetch(req).then(function(r){
     if(!r.ok)throw new Error("http "+r.status);
-    if(window.caches)caches.open("ala-assets-v3").then(function(c){
+    if(window.caches)caches.open("ala-assets-v4").then(function(c){
      c.put(req,r.clone());}).catch(function(){});
     return r.text();
    });
@@ -6324,16 +6331,19 @@ function parseSophiaGlb(bytes){
  function acc(i){
   var a=gltf.accessors[i],bv=gltf.bufferViews[a.bufferView];
   var start=boff+(bv.byteOffset||0)+(a.byteOffset||0);
-  var ncomp=a.type==="VEC3"?3:a.type==="VEC2"?2:1;
+  var ncomp=a.type==="MAT4"?16:a.type==="VEC4"?4:a.type==="VEC3"?3:a.type==="VEC2"?2:1;
   var raw=a.componentType===5126?
    new Float32Array(bytes.buffer,bytes.byteOffset+start,a.count*ncomp):
    a.componentType===5125?
    new Uint32Array(bytes.buffer,bytes.byteOffset+start,a.count*ncomp):
    a.componentType===5120?
    new Int8Array(bytes.buffer,bytes.byteOffset+start,a.count*ncomp):
+   a.componentType===5121?
+   new Uint8Array(bytes.buffer,bytes.byteOffset+start,a.count*ncomp):
    new Uint16Array(bytes.buffer,bytes.byteOffset+start,a.count*ncomp);
   if(a.normalized){
-   var out=new Float32Array(raw.length),div=a.componentType===5120?127:65535;
+   var out=new Float32Array(raw.length),
+    div=a.componentType===5120?127:a.componentType===5121?255:65535;
    for(var k=0;k<raw.length;k++){
     var v=Math.max(raw[k]/div,-1);
     if(a.min&&a.max){var c=k%ncomp;v=a.min[c]+v*(a.max[c]-a.min[c]);}
@@ -6369,9 +6379,28 @@ function parseSophiaGlb(bytes){
   geo.setAttribute("uv",
    new THREE.BufferAttribute(acc(prim.attributes.TEXCOORD_0),2));
   geo.setIndex(new THREE.BufferAttribute(acc(prim.indices),1));
+  if(prim.attributes.JOINTS_0!==undefined&&
+     prim.attributes.WEIGHTS_0!==undefined){
+   geo.setAttribute("skinIndex",new THREE.BufferAttribute(
+    acc(prim.attributes.JOINTS_0),4));
+   geo.setAttribute("skinWeight",new THREE.BufferAttribute(
+    acc(prim.attributes.WEIGHTS_0),4));
+  }
   geo.userData.shared=true; /* compartilhada: dispose não apaga */
   return {geo:geo,mat:mats[prim.material]};
  });
+ /* esqueleto mixamorig (1.22.40): nós de osso + skin do GLB */
+ sophiaRig=null;
+ if(gltf.skins&&gltf.skins[0]&&gltf.skins[0].joints){
+  var skin=gltf.skins[0];
+  var ibmRaw=acc(skin.inverseBindMatrices),inverses=[];
+  for(var b=0;b<skin.joints.length;b++){
+   var m=new THREE.Matrix4();
+   m.fromArray(ibmRaw.subarray(b*16,b*16+16));inverses.push(m);
+  }
+  sophiaRig={nodes:gltf.nodes,joints:skin.joints,
+   boneInverses:inverses};
+ }
 }
 /* monta a cowgirl no lugar do boneco de caixas (mesma altura, arma
    na frente). Se o modelo ainda não baixou, monta o comum e troca
@@ -6406,46 +6435,118 @@ function buildSophiaMesh(look,onReady){
   mat(0x7a5c3a,.9));
  packFlap.position.set(0,1.5,-.42);g.add(packFlap);
  var built={group:g,legL:legL,legR:legR,armL:armL,armR:armR,
-  head:head,gun:gun,sophia:true,sophiaLegL:null,sophiaLegR:null,
-  sophiaArm:null,sophiaPose:"wave"};
+  head:head,gun:gun,sophia:true,principal:true,bones:null,
+  ppBody:null,ppPose:"idle",ppLook:look,
+  sophiaLegL:null,sophiaLegR:null,sophiaArm:null,sophiaPose:"wave"};
+ /* mesma interface do personagem principal: o sistema de
+    animação (Mixamo, danças, trava de chão) trata ela igual */
+ built.boneRot=function(name,x,y,z){
+  var b=built.bones&&built.bones[name];if(!b)return;
+  var q=new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));
+  b.quaternion.copy(b.userData.restQ).multiply(q);
+ };
+ built.resetBones=function(){
+  if(!built.bones)return;
+  Object.keys(built.bones).forEach(function(n){
+   var b=built.bones[n];
+   b.quaternion.copy(b.userData.restQ);
+   b.position.copy(b.userData.restP);
+  });
+ };
+ built.setPrincipalPose=function(mode){
+  built.ppPose=mode;
+  gun.visible=(mode==="aim"||mode==="crouch");
+  if(built._ppGunBaseQ)gun.quaternion.copy(built._ppGunBaseQ);
+  if(!built.bones)return;
+  built.resetBones();
+  if(mode==="aim"||mode==="crouch"){
+   built.boneRot("RightArm",-.15,0,-1.25);
+   built.boneRot("RightForeArm",0,0,-.2);
+   built.boneRot("LeftArm",.25,0,-1.05);
+   built.boneRot("LeftForeArm",0,0,-.45);
+   built.boneRot("Spine1",.08,0,0);
+  }
+  if(mode==="crouch"){
+   var hips=built.bones.Hips;
+   if(hips)hips.position.y=hips.userData.restP.y-.08;
+   built.boneRot("LeftUpLeg",0,0,.95);
+   built.boneRot("RightUpLeg",0,0,-.95);
+   built.boneRot("LeftLeg",0,0,-1.25);
+   built.boneRot("RightLeg",0,0,1.25);
+   built.boneRot("Spine",.35,0,0);
+  }
+ };
  built.setSophiaPose=function(mode){
   built.sophiaPose=mode;
   gun.visible=(mode==="aim"); /* lobby/menu: so a skin, sem arma */
-  if(built.sophiaArm)
-   built.sophiaArm.rotation.x=(mode==="aim")?2.0:0;
  };
  function fill(){
   if(!sophiaParts||built._sophiaFilled)return;
   built._sophiaFilled=true;
   var model=new THREE.Group();
   model.scale.setScalar(2.15); /* modelo tem 1 de altura -> 2,15 */
-  g.add(model);
-  /* pivôs no espaço do modelo: pernas+botas e antebraço levantado */
-  var pivots={};
-  function pivotFor(idx){
-   if(idx===13||idx===6)return "legL";
-   if(idx===8||idx===4)return "legR";
-   if(idx===9)return "arm";
-   return null;
+  g.add(model);built.ppBody=model;
+  if(sophiaRig){
+   /* esqueleto mixamorig: hierarquia igual à do GLB */
+   var boneObjs=sophiaRig.nodes.map(function(n){
+    var b=new THREE.Bone();b.name=n.name||"";
+    if(n.translation)b.position.fromArray(n.translation);
+    if(n.rotation)b.quaternion.fromArray(n.rotation);
+    if(n.scale)b.scale.fromArray(n.scale);
+    b.userData.restQ=b.quaternion.clone();
+    b.userData.restP=b.position.clone();
+    return b;
+   });
+   sophiaRig.nodes.forEach(function(n,i){
+    (n.children||[]).forEach(function(c){
+     if(boneObjs[c]&&boneObjs[c].isBone)boneObjs[i].add(boneObjs[c]);});
+   });
+   var rootBone=boneObjs[sophiaRig.joints[0]]; /* Hips */
+   model.add(rootBone);
+   var bones=sophiaRig.joints.map(function(j){return boneObjs[j];});
+   sophiaParts.forEach(function(part){
+    var m=new THREE.SkinnedMesh(part.geo,part.mat);
+    m.castShadow=true;m.frustumCulled=false;
+    model.add(m);
+    m.bind(new THREE.Skeleton(bones,sophiaRig.boneInverses),
+     new THREE.Matrix4());
+   });
+   built.bones={};
+   boneObjs.forEach(function(b){
+    if(b.name)built.bones[b.name.replace("mixamorig:","")]=b;});
+   /* arma na mão direita, igual ao personagem principal */
+   if(built.bones.RightHand){
+    gun.scale.setScalar(1/2.15);
+    gun.position.set(0,.02,.02);
+    gun.rotation.set(-Math.PI/2,Math.PI,Math.PI/2);
+    built._ppGunBaseQ=gun.quaternion.clone();
+    built.bones.RightHand.add(gun);
+   }
+   /* mochila presa nas costas (acompanha abaixar/morrer/dança) */
+   if(look.pack>0&&built.bones.Spine2){
+    g.remove(packMesh);g.remove(packFlap);
+    var big=look.pack===2;
+    var pack=new THREE.Mesh(new THREE.BoxGeometry(
+     big?.17:.13,big?.24:.18,big?.09:.07),
+     mat(lookColor("packC",look.packC),.85));
+    pack.castShadow=true;
+    g.updateMatrixWorld(true);
+    var worldPos=model.localToWorld(new THREE.Vector3(0,.68,-.145));
+    var boneQ=new THREE.Quaternion();
+    built.bones.Spine2.getWorldQuaternion(boneQ);
+    var gQ=new THREE.Quaternion();g.getWorldQuaternion(gQ);
+    built.bones.Spine2.add(pack);
+    pack.position.copy(built.bones.Spine2.worldToLocal(worldPos));
+    pack.quaternion.copy(boneQ.invert().multiply(gQ));
+   }
+   if(typeof loadMixamoAnims==="function")loadMixamoAnims();
+  }else{
+   /* asset antigo sem esqueleto (não deve acontecer): rígida */
+   sophiaParts.forEach(function(part){
+    var m=new THREE.Mesh(part.geo,part.mat);
+    m.castShadow=true;model.add(m);
+   });
   }
-  var pivotPos={legL:[-.06,.47,0],legR:[.06,.47,0],arm:[-.155,.795,.06]};
-  sophiaParts.forEach(function(part,idx){
-   var m=new THREE.Mesh(part.geo,part.mat);
-   m.castShadow=true;
-   var key=pivotFor(idx);
-   if(key){
-    if(!pivots[key]){
-     var pv=new THREE.Group();
-     pv.position.set(pivotPos[key][0],pivotPos[key][1],pivotPos[key][2]);
-     model.add(pv);pivots[key]=pv;
-    }
-    m.position.set(-pivotPos[key][0],-pivotPos[key][1],-pivotPos[key][2]);
-    pivots[key].add(m);
-   }else model.add(m);
-  });
-  built.sophiaLegL=pivots.legL||null;
-  built.sophiaLegR=pivots.legR||null;
-  built.sophiaArm=pivots.arm||null;
   built.setSophiaPose(built.sophiaPose);
   if(onReady)onReady(built);
  }
@@ -7099,23 +7200,30 @@ function ppAnimIdle(mesh,dt){
 var ppShoeIdx=null;
 function ppGroundClamp(mesh,dt,allowLower,wholeBody){
  if(!mesh||!mesh.bones||!mesh.bones.Hips||!mesh.ppBody)return;
- var sm=mesh._ppSkin;
- if(!sm){mesh.ppBody.traverse(function(o){if(o.isSkinnedMesh)sm=o;});
-  mesh._ppSkin=sm;if(!sm)return;}
- var pos=sm.geometry.attributes.position;
- if(!ppShoeIdx){
-  ppShoeIdx=[];
-  for(var i=0;i<pos.count;i+=2)if(pos.getY(i)<.09)ppShoeIdx.push(i);
+ var skins=mesh._ppSkins;
+ if(!skins){
+  skins=[];
+  mesh.ppBody.traverse(function(o){if(o.isSkinnedMesh)skins.push(o);});
+  mesh._ppSkins=skins;
+  /* índices da sola (y<.09 no modelo) por malha, amostrados */
+  mesh._ppShoe=skins.map(function(sm){
+   var pos=sm.geometry.attributes.position,idx=[];
+   var stride=pos.count>20000?8:2;
+   for(var i=0;i<pos.count;i+=stride)if(pos.getY(i)<.09)idx.push(i);
+   return idx;
+  });
+  if(!skins.length)return;
  }
- var si=sm.geometry.attributes.skinIndex,
-     sw=sm.geometry.attributes.skinWeight,
-     bm=sm.skeleton.boneMatrices;
  var v=ppGroundClamp._v||(ppGroundClamp._v=new THREE.Vector3());
  var acc=ppGroundClamp._a||(ppGroundClamp._a=new THREE.Vector3());
  var tmp=ppGroundClamp._t||(ppGroundClamp._t=new THREE.Vector3());
  var m=ppGroundClamp._m||(ppGroundClamp._m=new THREE.Matrix4());
  var minY=1e9;
- function sample(i){
+ function sample(sm,i){
+  var pos=sm.geometry.attributes.position;
+  var si=sm.geometry.attributes.skinIndex,
+      sw=sm.geometry.attributes.skinWeight,
+      bm=sm.skeleton.boneMatrices;
   v.fromBufferAttribute(pos,i).applyMatrix4(sm.bindMatrix);
   acc.set(0,0,0);
   for(var k=0;k<4;k++){
@@ -7129,9 +7237,14 @@ function ppGroundClamp(mesh,dt,allowLower,wholeBody){
  function measure(){
   minY=1e9;
   mesh.group.updateMatrixWorld(true);
-  sm.skeleton.update();
-  if(wholeBody){for(var j=0;j<pos.count;j+=4)sample(j);}
-  else ppShoeIdx.forEach(sample);
+  skins.forEach(function(sm){sm.skeleton.update();});
+  skins.forEach(function(sm,si2){
+   if(wholeBody){
+    var pos=sm.geometry.attributes.position;
+    var stride=pos.count>20000?16:4;
+    for(var j=0;j<pos.count;j+=stride)sample(sm,j);
+   }else mesh._ppShoe[si2].forEach(function(i){sample(sm,i);});
+  });
   return minY-mesh.group.position.y;
  }
  /* sola em relação à origem do grupo = chão/pódio do boneco */
@@ -7153,11 +7266,12 @@ function ppGroundClamp(mesh,dt,allowLower,wholeBody){
   }
  }
 }
-/* Sophia é rígida (sem esqueleto): a caixa dela diz onde está o
-   ponto mais baixo; levanta o grupo o tanto que afundou */
+/* Sophia antiga rígida (sem esqueleto): a caixa dizia onde estava
+   o ponto mais baixo. Com esqueleto (1.22.40) quem cuida é a
+   trava de chão dos ossos; aqui só o caminho legado. */
 var sophiaBox=null;
 function sophiaGroundLift(mesh,groundY){
- if(!mesh||!mesh.sophia)return;
+ if(!mesh||!mesh.sophia||mesh.bones)return;
  if(!sophiaBox)sophiaBox=new THREE.Box3();
  mesh.group.updateMatrixWorld(true);
  sophiaBox.setFromObject(mesh.group);
@@ -16021,10 +16135,8 @@ function animateFighterMesh(ent,dt,moved){
  ent._swingAmp=clamp((ent._swingAmp||0)+((moved>.02?1:0)-(ent._swingAmp||0))*Math.min(1,dt*8),0,1);
  var swing=Math.sin(ent.walkPhase)*.65*ent._swingAmp;
  ent.mesh.legL.rotation.x=swing;ent.mesh.legR.rotation.x=-swing;
- if(ent.mesh.sophia){
+ if(ent.mesh.sophia&&!ent.mesh.bones){
   if(ent.mesh.setSophiaPose)ent.mesh.setSophiaPose("aim");
-  if(ent.mesh.sophiaLegL)ent.mesh.sophiaLegL.rotation.x=swing*.55;
-  if(ent.mesh.sophiaLegR)ent.mesh.sophiaLegR.rotation.x=-swing*.55;
   sophiaGroundLift(ent.mesh,ent.y);
  }
  if(ent.mesh.principal&&ent.mesh.bones&&useMix){
