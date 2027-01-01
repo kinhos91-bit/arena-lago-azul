@@ -57,8 +57,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.43";
-var ALA_BUILD=76;
+var ALA_VERSAO="1.22.44";
+var ALA_BUILD=77;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -1212,6 +1212,43 @@ body.quadMode #stage #score{top:6px}
 .lobbyModes .modeBtn[data-mode="2"]{background:linear-gradient(180deg,#2ea6ff,#1450a0)}
 .lobbyModes .modeBtn[data-mode="3"]{background:linear-gradient(180deg,#b388ff,#6a4c93)}
 .lobbyModes .modeBtn[data-mode="4"]{background:linear-gradient(180deg,#ff9f43,#c1272d)}
+/* SALA DE TREINAMENTO (1.22.44): junto dos modos ao tocar JOGAR,
+   linha inteira embaixo, sempre liberada (sem trava do lobby) */
+.modeBtn.trainingBtn{background:linear-gradient(180deg,#22d3ee,#0369a1)}
+.lobbyModes .modeBtn.trainingBtn{flex:1 1 100%;font-size:19px;padding:12px 18px}
+#modeGrid .modeBtn.trainingBtn{grid-column:1/-1}
+#trainBadge{left:50%;top:calc(8px*var(--ui,1));transform:translateX(-50%);z-index:29;
+ display:none;background:rgba(8,47,73,.88);border:2.5px solid #22d3ee;border-radius:999px;
+ padding:6px 14px;font-size:13.5px;font-weight:900;font-style:italic;color:#e0f2fe;
+ text-shadow:1.5px 1.5px 0 rgba(0,0,0,.6);white-space:nowrap;max-width:96vw}
+body.training:not(.inMenu):not(.paused) #trainBadge{display:block}
+body.training #score,body.training #rankBox{display:none!important}
+#trainDamage{left:50%;top:56%;transform:translate(-50%,-50%);z-index:29;
+ font-size:26px;font-weight:900;font-style:italic;color:#ffe14d;opacity:0;
+ text-shadow:2px 2px 0 rgba(0,0,0,.7),0 0 14px rgba(255,150,0,.8);white-space:nowrap}
+#stage #btnDanceMatch{left:calc(12px*var(--ui));top:calc(256px*var(--ui));
+ width:calc(42px*var(--ui));height:calc(42px*var(--ui));font-size:calc(20px*var(--ui));
+ opacity:.95;z-index:30;display:none}
+body.training:not(.inMenu) #stage #btnDanceMatch{display:flex}
+body.paused #stage #btnDanceMatch{display:none!important}
+#trainDancePanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ z-index:86;display:none;gap:8px;justify-content:center;align-content:center;flex-wrap:wrap;
+ width:fit-content;max-width:min(94%,640px);max-height:92%;overflow-y:auto;
+ background:rgba(34,6,28,.98);border:3px solid #ff5da2;border-radius:18px;padding:12px;
+ box-shadow:0 18px 44px rgba(0,0,0,.65);pointer-events:auto}
+#trainDancePanel.open{display:flex}
+#trainDancePanel .danceBtn{font-family:inherit;font-weight:900;font-style:italic;font-size:15px;
+ color:#fff;background:linear-gradient(180deg,#7c3aed,#4c1d95);border:2.5px solid rgba(255,255,255,.55);
+ border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer}
+#trainDancePanel .danceBtn.stop{background:linear-gradient(180deg,#546e7a,#263238)}
+#stage.rot #trainDancePanel{padding:7px;gap:6px}
+#stage.rot #trainDancePanel .danceBtn{font-size:13px;padding:7px 10px;min-height:38px}
+#stage.rot #trainBadge{font-size:12.5px;padding:4px 10px}
+/* com os modos abertos, os espaços do lobby somem de trás do painel
+   (o botão de treinamento é uma linha a mais e não pode ficar
+   misturado com nome/+ dos espaços) */
+#lobbyScreen.pickerOpen .lobbyStage,
+#lobbyScreen.pickerOpen #lobbySlots{visibility:hidden}
 #lobbyScreen.queueDirect #lobbySlots,#lobbyScreen.queueDirect .roster,#lobbyScreen.queueDirect #lobbyModes,#lobbyScreen.queueDirect #btnLobbyFriends,#lobbyScreen.queueDirect #btnDance{display:none!important}
 #queueStatus{display:none;margin:8px auto 0;max-width:min(640px,94%);background:rgba(8,26,46,.95);border:2.5px solid #2ea6ff;border-radius:14px;padding:10px 14px;font-size:15px;font-weight:900;line-height:1.45;color:#fff;text-align:center;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.6)}
 #queueStatus.on{display:block}
@@ -2693,6 +2730,8 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
  <div class="hud" id="scope"><div class="ring"></div><div class="h"></div><div class="v"></div><div class="cdot"></div></div>
  <div class="hud" id="cross"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="dot"></i></div>
  <div class="hud" id="hitmark"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
+ <div class="hud" id="trainBadge">🎯 TREINAMENTO · sem bots · itens ∞ · ESC/☰ sair</div>
+ <div class="hud" id="trainDamage"></div>
  <div class="hud" id="hpWrap"><div class="hpRow"><span id="hpHeart">♥</span><div id="hpSegs"></div><span id="hpNum">100</span></div><div id="armorRow"><span id="armorIcon">🛡️</span><div id="armorBar"><i id="armorFill"></i></div><span id="armorNum">50</span></div></div>
   <div class="hud" id="specBar"></div>
  <div class="hud" id="score">
@@ -2723,6 +2762,8 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
  <button class="ctl btn" id="btnCam" aria-label="Alternar câmera primeira e terceira pessoa" title="Câmera 1ª/3ª pessoa (tecla B)" style="left:12px;top:112px;width:42px;height:42px;font-size:19px;opacity:.9;z-index:30">👁</button>
   <button class="ctl btn" id="btnPause" aria-label="Menu da partida: continuar ou sair">☰</button>
  <button class="ctl btn" id="btnSticker" aria-label="Figurinhas" title="Figurinhas">💬</button>
+ <button class="ctl btn" id="btnDanceMatch" aria-label="Dançar no treino" title="Dançar">🕺</button>
+ <div id="trainDancePanel" aria-label="Escolher dancinha no treino"></div>
  <button class="ctl btn rightSide" id="btnVoice" aria-label="Microfone: abre sozinho com amigo do time; toque para abrir agora" title="Microfone" style="display:none">🔇</button>
  <div class="hud rightSide" id="voiceTalk"></div>
  <div class="ctl" id="weaponBar">
@@ -2863,6 +2904,7 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
     <button class="modeBtn" id="modeDupla" data-mode="2">👥 DUPLA<small>2 por time</small></button>
     <button class="modeBtn" id="modeTrio" data-mode="3">👨‍👩‍👧 TRIO<small>3 por time</small></button>
     <button class="modeBtn" id="modeSquad" data-mode="4">🪖 SQUAD<small>4 por time</small></button>
+     <button class="modeBtn trainingBtn" id="modeTraining">🎯 SALA DE TREINAMENTO<small>só você no mapa, sem bots · itens infinitos</small></button>
    </div>
    <div class="onlineSub">🎲 Mapa aleatório a cada partida, o mesmo pra todo mundo.</div>
    <div class="onlineBtns">
@@ -2894,7 +2936,8 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
     <button class="modeBtn" data-mode="2">👥 DUPLA</button>
     <button class="modeBtn" data-mode="3">👨‍👩‍👧 TRIO</button>
     <button class="modeBtn" data-mode="4">🪖 SQUAD</button>
-   </div>
+    <button class="modeBtn trainingBtn" id="btnTraining" title="Só você no mapa, sem bots. Sai do lobby e volta pro menu principal ao sair.">🎯 SALA DE TREINAMENTO</button>
+    </div>
    <div id="queueStatus" role="status" aria-live="polite"></div>
    <div class="lobbyStage" aria-hidden="true"></div>
    <div class="slotBar" id="lobbySlots" aria-label="Jogadores na sala"></div>
@@ -8424,7 +8467,7 @@ function botDiff(){
  return DIFFS[G.diff];
 }
 var G={
- state:"menu",diff:1,timeLeft:180,goal:20,shake:0,slowmo:0,gameMode:"quad",quadTeams:[0,1,2,3],
+ state:"menu",diff:1,timeLeft:180,goal:20,shake:0,slowmo:0,gameMode:"quad",quadTeams:[0,1,2,3],training:false,
  round:{num:1,wins:{},phase:"playing",overT:0,winner:null,deadFill:{}},
  specYaw:null,specPitch:null,
  player:{name:"VOCÊ",css:"#ffd60a",id:"local",isRemote:false,pos:new THREE.Vector3(0,0,34),yaw:0,pitch:0,vy:0,y:0,hp:100,armor:50,alive:true,
@@ -8615,15 +8658,15 @@ function updateHUD(){
  setText("timer",Math.floor(t/60)+":"+("0"+(t%60)).slice(-2));
  var w=WEAPONS[G.weapon];
  setText("ammoNow",w.melee?"∞":String(w.ammo));
- setText("ammoRes",w.melee?"∞":String(w.mag));
+ setText("ammoRes",(w.melee||G.training)?"∞":String(w.mag));
  $("ammo").className="hud rightSide"+(!w.melee&&w.ammo<=Math.ceil(w.mag*.25)?" low":"");
  $("reloadHint").style.visibility=G.reloading>0?"visible":"hidden";
- setText("grenCnt",String(p.grenades));
- setText("smokeCnt",String(p.smokes));
- setText("injectCnt",String(p.injection));
- $("btnGren").classList.toggle("empty",p.grenades<=0);
- $("btnSmoke").classList.toggle("empty",p.smokes<=0);
- $("btnInject").classList.toggle("used",p.injection<=0);
+ setText("grenCnt",G.training?"∞":String(p.grenades));
+ setText("smokeCnt",G.training?"∞":String(p.smokes));
+ setText("injectCnt",G.training?"∞":String(p.injection));
+ $("btnGren").classList.toggle("empty",!G.training&&p.grenades<=0);
+ $("btnSmoke").classList.toggle("empty",!G.training&&p.smokes<=0);
+ $("btnInject").classList.toggle("used",!G.training&&p.injection<=0);
  $("btnBat").classList.toggle("held",G.weapon===2);
  var slots=document.querySelectorAll("#weaponBar .slot");
  Array.prototype.forEach.call(slots,function(el,i){el.classList.toggle("sel",i===G.weapon);});
@@ -8662,6 +8705,7 @@ function feedAndBroadcast(kName,kCss,vName,vCss,label){
  if(isHost())transmit({t:"feed",k:kName,kc:kCss,v:vName,vc:vCss,l:label||"▸"});
 }
 function creditKill(attacker,victimName,head,weaponLabel){
+ if(G.training)return; /* treino não credita abate */
  /* crédito simétrico: vale igual pro anfitrião, pro convidado e pros bots */
  if(!attacker)return;
  attacker.kills++;
@@ -8790,9 +8834,11 @@ function damagePlayer(dmg,attacker){
    p.climb=null;p.climbVis=false;
    $("rangeWarn").className="hud";$("cross").classList.remove("lock");
    p.downed=false;p.downT=0;p.reviveT=0;
-   creditKill(attacker,isOnline()?p.name:"VOCÊ",false,"▸");
-   feedAndBroadcast(attacker?attacker.name:"ARENA",attacker?entCss(attacker):"#fff",
-     isOnline()?p.name:"VOCÊ",entCss(p),"▸");
+   if(!G.training){
+    creditKill(attacker,isOnline()?p.name:"VOCÊ",false,"▸");
+    feedAndBroadcast(attacker?attacker.name:"ARENA",attacker?entCss(attacker):"#fff",
+      isOnline()?p.name:"VOCÊ",entCss(p),"▸");
+   }
    if(isOnline()){
     /* morreu, morreu: nada de renascer neste round — câmera de
        espectador no companheiro vivo até o round acabar */
@@ -8800,9 +8846,10 @@ function damagePlayer(dmg,attacker){
     $("respawn").className="hud";$("cross").style.display="none";
     banner("💀 VOCÊ MORREU!","Assistindo seu companheiro — você volta no próximo round");
    }else{
-    p.respawnT=3;$("cross").style.display="block";
+    p.respawnT=G.training?1.2:3;$("cross").style.display="block";
     $("respawn").className="hud on";
-    setText("respawnSub","Renasce na base do seu time em 3…");
+    setText("respawnSub",G.training?"Renasce no treino já já…":
+     "Renasce na base do seu time em 3…");
    }
   burst(p.pos.x,1.3+p.y,p.pos.z,30,0xffd60a,4,3,.8);
   if(!isGuest())checkEnd();
@@ -8837,6 +8884,7 @@ function findAimTarget(){
  bots.forEach(function(b,i){
   if(isQuad()&&b.team===G.player.team)return; /* companheiro de time não é alvo */
   consider(b,"bot","bot"+i);});
+ if(G.training)trainTargets.forEach(function(t,i){consider(t,"target","target"+i);});
  /* online clássico: companheiro nunca é alvo; 4 TIMES: inimigo de outro time é alvo */
  if(!isOnline()||isQuad())remoteList().forEach(function(r){
   if(isQuad()&&(r.team===G.player.team||!r.inMatch))return;
@@ -8878,6 +8926,7 @@ function applyAimAssist(dt){
   if(!b.active)return;
   if(isQuad()&&b.team===p.team)return; /* companheiro de time não puxa */
   consider(b);});
+ if(G.training)trainTargets.forEach(function(t){consider(t);});
  if(!isOnline()||isQuad())remoteList().forEach(function(r){
   if(isQuad()&&(r.team===p.team||!r.inMatch))return;
   consider(r);});
@@ -8901,6 +8950,8 @@ function applyLocalHit(ent,kind,id,dmg,head,label){
   G.player.hits++;if(head){G.player.headshots++;missionProgress("head",1);}
 
   hitmarker(head);SFX.hit(head);
+ }else if(kind==="target"){
+  damageTrainingTarget(ent,dmg,head,label);
  }else if(kind==="bot"){
   damageBot(ent,Math.round(dmg),G.player,head,label);
  }else{
@@ -8948,6 +8999,7 @@ function playerShoot(target){
   bots.forEach(function(b,i){
    if(isQuad()&&b.team===G.player.team)return;
    rayEnt(b,"bot","bot"+i);});
+  if(G.training)trainTargets.forEach(function(t,i){rayEnt(t,"target","target"+i);});
   if(!isOnline()||isQuad())remoteList().forEach(function(r){
    if(isQuad()&&(r.team===G.player.team||!r.inMatch))return;
    rayEnt(r,"remote",r.id);});
@@ -9004,6 +9056,7 @@ function meleeSwing(target){
  bots.forEach(function(b,i){
   if(isQuad()&&b.team===G.player.team)return;
   consider(b,"bot","bot"+i);});
+ if(G.training)trainTargets.forEach(function(t,i){consider(t,"target","target"+i);});
  if(!isOnline()||isQuad())remoteList().forEach(function(r){
   if(isQuad()&&(r.team===G.player.team||!r.inMatch))return;
   consider(r,"remote",r.id);});
@@ -9101,6 +9154,10 @@ function explodeGrenade(gr){
   var d=r.pos.distanceTo(pos);
   if(d<6.5){var bm2=blastMul(pos,r);
    if(bm2>0)damageRemote(r,Math.round(80*(1-d/7.5)*fury*bm2),owner,false,"✸");}});
+ if(G.training)trainTargets.forEach(function(t){
+  if(!t.alive)return;
+  var td=t.pos.distanceTo(pos);
+  if(td<6.5)damageTrainingTarget(t,Math.round(80*(1-td/7.5)*fury),false,"✸");});
  var pd=G.player.pos.distanceTo(pos);
  var pm=(pd<5&&G.player.alive)?blastMul(pos,G.player):0;
  if(pd<5&&G.player.alive&&pm>0&&!grenFriendly(G.player))
@@ -9156,18 +9213,21 @@ function popSmoke(gr){
   grp.add(puff);
  }
  smokeClouds.push({pos:pos,life:9,radius:4.3,group:grp,mat:puffMat});
- if(gr.fromPlayer)banner("SMOKE!","Ninguém enxerga nome nem mira através da fumaça");
+ if(gr.fromPlayer)banner("SMOKE!",G.training?"Smoke infinita no treino!":"Ninguém enxerga nome nem mira através da fumaça");
 }
 function useInjection(){
  var p=G.player;
  if(!p.alive||G.state!=="playing")return;
  if(p.injection<=0){SFX.dry();return;}
- if(p.hp>=100){weaponToast(armorOf(p)<armorMaxOf(p)?
+ if(p.hp>=100&&!G.training){weaponToast(armorOf(p)<armorMaxOf(p)?
    "Vida cheia — a injeção não conserta o colete!":"Vida cheia — guarda a injeção!");return;}
+ if(G.training&&p.hp>=100&&armorOf(p)>=armorMaxOf(p)){
+  weaponToast("💉 Vida e colete cheios — machuca no treino e testa de novo!");return;}
  p.injection--;p.hp=100;SFX.inject(); /* colete continua como está */
+ if(G.training)p.armor=armorMaxOf(p); /* no treino a cura volta tudo, pra testar */
  startAnimOneShot(p,"heal"); /* usar a cura */
  burst(p.pos.x,1.2,p.pos.z,30,0x51e07a,2.2,3.4,.8);
- banner("💉 VIDA TODA DE VOLTA!",isOnline()?"Injeção usada — volta outra no próximo round · colete não volta":"Era a única injeção da partida · colete não volta");
+ banner("💉 VIDA TODA DE VOLTA!",G.training?"Injeção infinita no treino — usa quantas vezes quiser!":isOnline()?"Injeção usada — volta outra no próximo round · colete não volta":"Era a única injeção da partida · colete não volta");
  if(isGuest()){NET.healGraceUntil=Date.now()+1800;toHost({t:"heal"});} /* anfitrião confirma */
  updateHUD();
 }
@@ -10047,17 +10107,208 @@ function respawnBot(b){
 }
 function respawnPlayer(){
  var p=G.player;
- var s=isQuad()?teamSpawnPos(p.team,p.slot||0):
-  pickSafeSpawn(placedFighters(p.team,p));
+ var s=G.training?[0,34]:(isQuad()?teamSpawnPos(p.team,p.slot||0):
+  pickSafeSpawn(placedFighters(p.team,p)));
  p.pos.set(s[0],0,s[1]);p.y=0;p.vy=0;p.climb=null;p.climbVis=false;
  p.grounded=true;p.hp=100;p.armor=armorMaxOf(p);p.alive=true;p.crouch=false;
  p.downed=false;p.downT=0;p.reviveT=0;
- p.yaw=Math.atan2(-s[0],-s[1])+Math.PI;
+ p.yaw=G.training?0:Math.atan2(-s[0],-s[1])+Math.PI;
  $("respawn").className="hud";
  giveShield(p);SFX.shield(); /* domo de invencibilidade ao renascer */
+ if(G.training){p.shieldT=0;p.grenades=3;p.smokes=1;p.injection=1;}
  burst(p.pos.x,1.2,p.pos.z,20,isQuad()?TEAMS[p.team].color:0xffd60a,2.6,2.6,.6);
  burst(p.pos.x,1.2,p.pos.z,16,0xffffff,2.2,2.8,.7);
  updateHUD();
+}
+
+
+/* ============ SALA DE TREINAMENTO (1.22.44) ============
+   Pedido do Marco: ao tocar JOGAR, botão SALA DE TREINAMENTO junto
+   de SOLO/DUPLA/TRIO/SQUAD, pra testar o jogo SOZINHO no mapa:
+   SEM BOT, sem inimigo, sem ninguém atirando. Só ele, o mapa limpo
+   (vila), placas de alvo paradas pra testar mira/dano, itens
+   infinitos e sem fim de partida. Não vale ranked, não mexe em
+   rank, missões nem progresso. Login/conta e servidor continuam
+   obrigatórios pra abrir o jogo; o treino em si é local e solo
+   (entrar sai do lobby; sair volta pro menu principal). */
+var trainTargets=[],trainGroup=null,trainDown=0,trainDmgTimer=null;
+function buildTrainingTargets(){
+ if(trainGroup)return;
+ trainGroup=new THREE.Group();trainGroup.visible=false;scene.add(trainGroup);
+ var spots=[[-7,22],[7,22],[0,14],[-9,2],[9,2],[0,-12]];
+ spots.forEach(function(sp){
+  var g=new THREE.Group();g.position.set(sp[0],0,sp[1]);
+  var pole=new THREE.Mesh(new THREE.BoxGeometry(.14,1.15,.14),mat(0x5d3d22,.8));
+  pole.position.y=.57;pole.castShadow=true;g.add(pole);
+  var base=new THREE.Mesh(new THREE.BoxGeometry(.9,.16,.9),mat(0x37474f,.8));
+  base.position.y=.08;base.castShadow=true;base.receiveShadow=true;g.add(base);
+  var plateMat=new THREE.MeshStandardMaterial({color:0xf5f5f5,roughness:.55,metalness:.05});
+  var plate=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.09,28),plateMat);
+  plate.rotation.x=Math.PI/2;plate.position.y=1.55;plate.castShadow=true;g.add(plate);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(.38,.075,10,32),
+   new THREE.MeshStandardMaterial({color:0xe63946,roughness:.5}));
+  ring.position.set(0,1.55,.06);g.add(ring);
+  var center=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.1,20),
+   new THREE.MeshStandardMaterial({color:0xe63946,roughness:.5}));
+  center.rotation.x=Math.PI/2;center.position.set(0,1.55,.06);g.add(center);
+  trainGroup.add(g);
+  trainTargets.push({name:"ALVO",pos:new THREE.Vector3(sp[0],0,sp[1]),y:0,
+   hp:100,alive:true,active:true,team:-1,group:g,plateMat:plateMat,
+   flashT:0,respawnT:0,shieldT:0});
+ });
+}
+function resetTrainingTargets(){
+ buildTrainingTargets();trainDown=0;
+ trainTargets.forEach(function(t){
+  t.hp=100;t.alive=true;t.flashT=0;t.respawnT=0;
+  t.group.visible=true;t.group.scale.setScalar(1);
+  t.plateMat.emissive.setHex(0x000000);});
+ trainGroup.visible=true;
+ var d=$("trainDamage");if(d)d.style.opacity="0";
+}
+function hideTrainingTargets(){
+ if(trainGroup)trainGroup.visible=false;
+ var d=$("trainDamage");if(d)d.style.opacity="0";
+ var pn=$("trainDancePanel");if(pn)pn.classList.remove("open");
+}
+function showTrainDamage(txt){
+ var el=$("trainDamage");if(!el)return;
+ el.textContent=txt;el.style.transition="none";el.style.opacity="1";
+ if(trainDmgTimer)clearTimeout(trainDmgTimer);
+ trainDmgTimer=setTimeout(function(){
+  el.style.transition="opacity .4s";el.style.opacity="0";},1100);
+}
+function damageTrainingTarget(t,dmg,head,label){
+ if(!G.training||!t||!t.alive)return;
+ dmg=Math.max(1,Math.round(dmg));t.hp-=dmg;t.flashT=.18;
+ G.player.hits++;if(head)G.player.headshots++;
+ hitmarker(head);SFX.hit(head);
+ burst(t.pos.x,1.55,t.pos.z,head?16:10,head?0xffd60a:0xff5964,2.6,1.8,.45);
+ if(t.hp<=0){
+  t.hp=0;t.alive=false;t.respawnT=2;t.group.visible=false;trainDown++;
+  burst(t.pos.x,1.4,t.pos.z,30,0xe63946,4,3,.7);
+  burst(t.pos.x,1.4,t.pos.z,16,0xffffff,3,2.4,.6);
+  showTrainDamage("🎯 ALVO CAIU! -"+dmg+" · volta em 2s · derrubados: "+trainDown);
+  SFX.kill();
+ }else{
+  showTrainDamage("-"+dmg+" DANO"+(head?" NA CABEÇA 🎯":"")+
+   " · alvo "+Math.ceil(t.hp)+"/100");
+ }
+ updateHUD();
+}
+function trainingTick(dt){
+ if(!G.training||G.state!=="playing")return;
+ var p=G.player;
+ G.timeLeft=Math.max(G.timeLeft,9999); /* treino não tem relógio nem fim */
+ p.grenades=Math.max(p.grenades,3);
+ p.smokes=Math.max(p.smokes,1);
+ p.injection=Math.max(p.injection,1);
+ if(p.furyT<=0)p.furyCharge=1; /* fúria sempre pronta pra testar */
+ p.shieldT=0; /* sem domo: atira e testa dano na hora */
+ bots.forEach(function(b){
+  if(b.active){b.active=false;b.team=-1;}
+  b.mesh.group.visible=false;b.tag.style.display="none";});
+ if(p.alive&&G.elapsed-(p.lastHurt||-99)>5){
+  if(p.hp<100)p.hp=Math.min(100,p.hp+18*dt);
+  if(armorOf(p)<armorMaxOf(p))p.armor=Math.min(armorMaxOf(p),armorOf(p)+14*dt);
+ }
+ trainTargets.forEach(function(t){
+  if(!t.alive){
+   t.respawnT-=dt;
+   if(t.respawnT<=0){
+    t.hp=100;t.alive=true;t.flashT=0;t.group.visible=true;
+    burst(t.pos.x,1.4,t.pos.z,14,0x51e07a,2.4,2.4,.5);}
+   return;
+  }
+  if(t.flashT>0){
+   t.flashT=Math.max(0,t.flashT-dt);
+   t.plateMat.emissive.setHex(0x7a1020);
+   t.group.scale.setScalar(1+t.flashT*.7);
+   if(t.flashT<=0){t.plateMat.emissive.setHex(0x000000);
+    t.group.scale.setScalar(1);}
+  }
+ });
+ if(typeof myDance!=="undefined"&&myDance&&Date.now()>=myDance.until){
+  myDance=null;if(typeof refreshDancePanel==="function")refreshDancePanel();}
+ if(typeof setDanceBeat==="function")
+  setDanceBeat((typeof myDance!=="undefined"&&myDance)?myDance.id:"");
+}
+function startTraining(){
+ audio();
+ if(servidorFora()){mostrarServidorFora();return;} /* sem servidor, não joga */
+ if(!myAccount()){
+  pendingAfterAuth="menu";setAuthMode("login");
+  showOnlyScreen("authScreen");return;}
+ if(isOnline())leaveOnline(false); /* treino é solo local: sai do lobby */
+ clearCountdown();stopMusicNow(false);
+ if(typeof stopDance==="function")stopDance();
+ lobbyPickerOpen=false;queueStatusUI("");
+ G.training=true;document.body.classList.add("training");
+ selectedMap="vila";applyMap("vila"); /* mapa limpo e conhecido, com escadas */
+ resetMatch();
+ /* SEM BOT: desliga todos, sem exceção */
+ bots.forEach(function(b){
+  b.active=false;b.team=-1;b.alive=false;
+  b.mesh.group.visible=false;b.tag.style.display="none";});
+ remoteList().forEach(function(r){
+  r.alive=false;r.mesh.group.visible=false;r.tag.style.display="none";});
+ var p=G.player;
+ p.team=0;p.slot=0;p.pos.set(0,0,34);p.yaw=0;p.pitch=0;
+ p.y=0;p.vy=0;p.climb=null;p.climbVis=false;p.grounded=true;
+ p.hp=100;p.armor=armorMaxOf(p);p.alive=true;p.crouch=false;
+ p.grenades=3;p.smokes=1;p.injection=1;p.furyCharge=1;p.furyT=0;
+ p.downed=false;p.downT=0;p.reviveT=0;p.respawnT=0;p.shieldT=0;
+ G.weapon=0;G.ads=false;G.reloading=0;G.firing=false;G.manualHeld=false;
+ G.aimTarget=null;G.timeLeft=9999;G.goal=9999;
+ WEAPONS.forEach(function(w){w.ammo=w.mag;});
+ weaponMeshes.forEach(function(m,i){m.visible=i===0;});
+ resetTrainingTargets();
+ hideOnlineScreens();
+ $("menuScreen").classList.add("hidden");
+ $("endScreen").classList.add("hidden");
+ $("pauseScreen").classList.add("hidden");
+ $("respawn").className="hud";$("cross").style.display="block";
+ G.state="playing";
+ document.body.classList.remove("inMenu","paused");
+ banner("🎯 SALA DE TREINAMENTO",
+  "Só você no mapa, sem bots · itens infinitos · ESC/☰ pra sair");
+ SFX.ui();updateHUD();
+}
+function exitTraining(){
+ if(!G.training)return;
+ G.training=false;document.body.classList.remove("training");
+ hideTrainingTargets();
+ if(typeof stopDance==="function")stopDance();
+ if(typeof setDanceBeat==="function")setDanceBeat("");
+ if(typeof toggleStickerPicker==="function")toggleStickerPicker(false);
+ G.firing=false;G.manualHeld=false;G.ads=false;
+ $("pauseScreen").classList.add("hidden");
+ $("endScreen").classList.add("hidden");
+ document.body.classList.remove("paused");
+ showOnlyScreen("menuScreen"); /* volta pro menu principal */
+ resetMatch();updateHUD();
+}
+function buildTrainDancePanel(){
+ var pn=$("trainDancePanel");
+ if(!pn||pn.children.length||typeof DANCES==="undefined")return;
+ DANCES.forEach(function(d){
+  var b=document.createElement("button");
+  b.className="danceBtn";b.textContent=d.n;b.dataset.dance=d.id;
+  b.addEventListener("click",function(ev){
+   ev.stopPropagation();audio();startDance(d.id);
+   pn.classList.remove("open");});
+  pn.appendChild(b);
+ });
+ var stop=document.createElement("button");
+ stop.className="danceBtn stop";stop.textContent="⏹ PARAR";
+ stop.addEventListener("click",function(ev){
+  ev.stopPropagation();audio();stopDance();pn.classList.remove("open");});
+ pn.appendChild(stop);
+}
+function toggleTrainDancePanel(){
+ if(!G.training)return;
+ buildTrainDancePanel();
+ var pn=$("trainDancePanel");if(pn)pn.classList.toggle("open");
 }
 
 /* ============ PARTIDA ============ */
@@ -10173,6 +10424,8 @@ function resetMatch(){
  hudCache={};updateHUD();
 }
 function startMatch(){
+ if(G.training){G.training=false;document.body.classList.remove("training");
+  hideTrainingTargets();}
  if(servidorFora()){mostrarServidorFora();return;} /* sem servidor, não joga */
  audio();clearCountdown();stopMusicNow(false);
  if(isHost()){
@@ -10347,6 +10600,7 @@ function spectateTarget(){
  return mates.length?mates[0]:null;
 }
 function checkEnd(){
+ if(G.training)return; /* treino não acaba */
  if(G.state!=="playing"||isGuest())return;
  var p=G.player;
  if(isOnline()){checkRoundEnd();return;} /* morreu, morreu: round acaba no time eliminado */
@@ -10370,6 +10624,7 @@ function checkEnd(){
   endMatch(false,bestBot.name+" chegou a "+G.goal+" primeiro.","bot");
 }
 function endMatch(won,reason,winnerId,finalData){
+ if(G.training)return; /* treino: sem fim, sem rank */
  if(won&&!G._missionWinCounted){
   G._missionWinCounted=true;
   if((G.player.deaths|0)===0)missionProgress("winNoDeath",1);
@@ -10440,11 +10695,11 @@ function pauseGame(on){
   }
   return;
  }
- $("pauseTitle").textContent="PAUSADO";
+ $("pauseTitle").textContent=G.training?"🎯 TREINAMENTO PAUSADO":"PAUSADO";
  $("btnResume").textContent="▶ CONTINUAR";
  $("pauseNote").style.display="none";
  $("btnRestart").style.display="";
- $("btnRestart").textContent="↻ REINICIAR PARTIDA";
+ $("btnRestart").textContent=G.training?"↻ REINICIAR TREINO":"↻ REINICIAR PARTIDA";
  if(on&&G.state==="playing"){G.state="paused";document.body.classList.add("paused");G.firing=false;G.manualHeld=false;$("pauseScreen").classList.remove("hidden");
    if(document.exitPointerLock)document.exitPointerLock();}
  else if(!on&&G.state==="paused"){G.state="playing";document.body.classList.remove("paused");$("pauseScreen").classList.add("hidden");}
@@ -10641,6 +10896,7 @@ window.addEventListener("keydown",function(e){
  if(e.code==="KeyF")useInjection();
  if(e.code==="KeyV")useFury();
  if(e.code==="KeyB")toggleCamThird();
+ if(e.code==="KeyT"&&G.training)toggleTrainDancePanel();
 });
 window.addEventListener("keyup",function(e){keys[e.code]=false;});
 /* PC: com o mouse travado, o ESC sai do pointer lock sem keydown;
@@ -11903,6 +12159,7 @@ function updateTrophyUI(){
   pn.textContent.replace(/^\S+\s(?=[A-Z0-9])/,""),lg.pts);
 }
 function missionProgress(key,amount){
+ if(typeof G!=="undefined"&&G&&G.training)return; /* treino não conta missão */
  var related=MISSIONS.filter(function(m){return (m.key||m.id)===key;});
  if(!related.length)return;
  var st=loadMissionState();
@@ -13204,6 +13461,7 @@ function startDance(id){
  if(!validDanceId(id))return;
  var now=Date.now();
  myDance={id:id,start:now,until:now+DANCE_MS};
+ if(typeof G!=="undefined"&&G&&G.training)camThird=true; /* ver a dança no treino */
  refreshDancePanel();sendDanceSync();
 }
 function stopDance(){
@@ -13664,13 +13922,14 @@ function lobbyUI(){
   !isHost()?
   "Você está no lobby do amigo e cai NO TIME dele 🤝 · 🎙️ microfone abre sozinho, 🔊 muta":
   lobbyPickerOpen?(party>1?
-   "Escolha o modo pra procurar partida 👇 Modo menor que o lobby ("+party+" pessoas) fica bloqueado 🔒":
-   "Escolha o modo pra procurar partida 👇 SOLO = cada um em time aleatório 🎲 · DUPLA/TRIO/SQUAD = lobby no mesmo time 🤝"):
+   "Escolha o modo pra procurar partida 👇 Modo menor que o lobby ("+party+" pessoas) fica bloqueado 🔒 · 🎯 TREINAMENTO é só você, sem bots, sempre liberado":
+   "Escolha o modo pra procurar partida 👇 SOLO = cada um em time aleatório 🎲 · DUPLA/TRIO/SQUAD = lobby no mesmo time 🤝 · 🎯 TREINAMENTO = só você, sem bots"):
   NET.queueMode===0?"Amigos do lobby jogam NO SEU TIME 🤝 Toque JOGAR e escolha um modo que caiba no lobby ("+party+" pessoa"+(party>1?"s":"")+")!":
   NET.queueMode===1?"SOLO 🎲 cada jogador cai em um time aleatório — sem precisar entrar no lobby de ninguém!":
   "Amigos do lobby jogam NO SEU TIME 🤝 Toque no + verde ou em CHAMAR AMIGO pra convidar, depois JOGAR!";
  /* modos escondidos no lobby: o painel só abre pelo botão JOGAR do dono */
  $("lobbyModes").classList.toggle("open",lobbyPickerOpen);
+ $("lobbyScreen").classList.toggle("pickerOpen",lobbyPickerOpen);
  refreshModeButtons();
  $("btnLobbyFriends").style.display="";
  if(isHost()){
@@ -13800,11 +14059,11 @@ function showCountdown(onDone){
 function setJoinBusy(busy){
  if(busy){
   Array.prototype.forEach.call(
-   document.querySelectorAll("#modeGrid .modeBtn"),function(b){
+   document.querySelectorAll("#modeGrid .modeBtn[data-mode]"),function(b){
     b.disabled=true;b.style.opacity=.55;});
  }else{
   Array.prototype.forEach.call(
-   document.querySelectorAll("#modeGrid .modeBtn"),function(b){
+   document.querySelectorAll("#modeGrid .modeBtn[data-mode]"),function(b){
     b.style.opacity=1;});
   refreshModeButtons();
  }
@@ -15089,7 +15348,7 @@ function refreshModeButtons(){
  if(typeof NET==="undefined")return;
  clearInvalidModeSelection();
  var party=lobbyPartySize();
- [["#lobbyModes .modeBtn",true],["#modeGrid .modeBtn",false]]
+ [["#lobbyModes .modeBtn[data-mode]",true],["#modeGrid .modeBtn[data-mode]",false]]
  .forEach(function(pair){
   Array.prototype.forEach.call(
    document.querySelectorAll(pair[0]),function(b){
@@ -16900,6 +17159,11 @@ function updateLocalMesh(dt){
  var keepYaw=p.yaw;p.yaw=p.yaw+Math.PI;
  animateFighterMesh(p,dt,moved);
  p.yaw=keepYaw;
+ if(G.training&&typeof myDance!=="undefined"&&myDance&&Date.now()<myDance.until){
+  poseDance(p.mesh,myDance.id,(Date.now()-myDance.start)/1000,p.pos.x,p.pos.z);
+  p.mesh.group.position.y+=p.y;
+  p.mesh.group.rotation.y+=p.yaw+Math.PI;
+ }
 }
 function thirdPersonCamera(p,eyeY,dt){
  var cp=Math.cos(p.pitch),sp=Math.sin(p.pitch);
@@ -17196,12 +17460,12 @@ $("btnOnline").addEventListener("click",function(){
 });
 /* modos SOLO/DUPLA/TRIO/SQUAD: escolheu, já procura partida */
 Array.prototype.forEach.call(
- document.querySelectorAll("#modeGrid .modeBtn"),function(b){
+ document.querySelectorAll("#modeGrid .modeBtn[data-mode]"),function(b){
   b.addEventListener("click",function(){
    chooseMode(+b.getAttribute("data-mode"));});
  });
 Array.prototype.forEach.call(
- document.querySelectorAll("#lobbyModes .modeBtn"),function(b){
+ document.querySelectorAll("#lobbyModes .modeBtn[data-mode]"),function(b){
   b.addEventListener("click",function(){
    selectLobbyMode(+b.getAttribute("data-mode"));});
  });
@@ -17222,6 +17486,10 @@ $("btnFriendsBack").addEventListener("click",function(){
  else showOnlyScreen("menuScreen");
 });
 $("btnLobbyFriends").addEventListener("click",openInviteFriends);
+["btnTraining","modeTraining"].forEach(function(id){
+ var b=$(id);if(b)b.addEventListener("click",function(){startTraining();});});
+$("btnDanceMatch").addEventListener("click",function(ev){
+ ev.stopPropagation();audio();toggleTrainDancePanel();SFX.ui();});
 $("btnHomeMissions").addEventListener("click",function(){
  audio();renderMissions();showOnlyScreen("missionsScreen");SFX.ui();});
 function openInventory(){
@@ -17485,11 +17753,14 @@ $("btnMenu2").addEventListener("click",function(){
  G.state="menu";document.body.classList.add("inMenu");resetMatch();});
 $("btnResume").addEventListener("click",function(){pauseGame(false);});
 $("btnRestart").addEventListener("click",function(){
+ if(G.training){$("pauseScreen").classList.add("hidden");
+  document.body.classList.remove("paused");startTraining();return;}
  if(isGuest())return;
  NET.pausedOverlay=false;$("pauseScreen").classList.add("hidden");
  if(isHost()){backToLobby();return;}
  startMatch();});
 $("btnQuit").addEventListener("click",function(){
+ if(G.training){exitTraining();return;}
  if(isOnline()){leaveOnline(true);return;}
  $("pauseScreen").classList.add("hidden");$("menuScreen").classList.remove("hidden");
  G.state="menu";document.body.classList.add("inMenu");resetMatch();});
@@ -17827,7 +18098,7 @@ function step(dt){
  hideSlotStage();
  gunGroup.visible=p.alive&&!camThird&&!(G.ads&&G.weapon===3);
  G.elapsed+=dt;
- tickShields(dt);
+ tickShields(dt);trainingTick(dt);
  G.timeLeft-=dt;
  if(isGuest())G.timeLeft=Math.max(0,G.timeLeft); /* relógio oficial é o do anfitrião */
  else if(G.timeLeft<=0){
@@ -17943,7 +18214,7 @@ function step(dt){
    G.round.overT=Math.max(0,G.round.overT-dt); /* contagem local entre snapshots */
  }else{
   p.respawnT-=dt;
-  setText("respawnSub",
+  setText("respawnSub",G.training?"Renasce no treino já já…":
    "Renasce na base do seu time em "+Math.max(1,Math.ceil(p.respawnT))+"…");
   if(p.respawnT<=0)respawnPlayer();
  }
