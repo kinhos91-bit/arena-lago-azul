@@ -57,8 +57,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.45";
-var ALA_BUILD=78;
+var ALA_VERSAO="1.22.46";
+var ALA_BUILD=79;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -1106,12 +1106,12 @@ body.quadMode #stage #score{top:6px}
 #hitmark .l{left:0;top:13px;width:9px;height:4px}#hitmark .r{right:0;top:13px;width:9px;height:4px}
 #hitmark.head i{background:#ff2e4d}
 /* luneta */
-#scope{inset:0;display:none;background:radial-gradient(circle at 50% 50%,transparent 0 31vmin,rgba(0,0,0,.92) 32.5vmin)}
+#scope{inset:0;display:none;background:transparent} /* 1.22.46: sem parte escura em volta da lupa (pedido do Marco) */
 #scope.on{display:block}
-#scope .ring{position:absolute;left:50%;top:50%;width:64vmin;height:64vmin;transform:translate(-50%,-50%);border:6px solid #111;border-radius:50%;box-shadow:inset 0 0 60px rgba(0,0,0,.55)}
+#scope .ring{position:absolute;left:50%;top:50%;width:62vmin;height:62vmin;transform:translate(-50%,-50%);border:3px solid rgba(15,25,35,.55);border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 #scope .h,#scope .v{position:absolute;background:rgba(10,10,10,.85)}
-#scope .h{left:50%;top:50%;width:62vmin;height:2px;transform:translate(-50%,-50%)}
-#scope .v{left:50%;top:50%;width:2px;height:62vmin;transform:translate(-50%,-50%)}
+#scope .h{left:50%;top:50%;width:60vmin;height:2px;transform:translate(-50%,-50%)}
+#scope .v{left:50%;top:50%;width:2px;height:60vmin;transform:translate(-50%,-50%)}
 #scope .cdot{position:absolute;left:50%;top:50%;width:6px;height:6px;background:#e63946;border-radius:50%;transform:translate(-50%,-50%)}
 /* dano / banners */
 #dmgVin{inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(230,30,50,.55) 100%);opacity:0}
@@ -2618,6 +2618,62 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
 #stage.rot #menuScreen #homeSlots .slotNick{font-size:calc(12px*var(--ui))}
 #stage.rot #menuScreen #homeSlots .slotPlus{width:calc(34px*var(--ui));height:calc(34px*var(--ui));font-size:calc(23px*var(--ui))}
 
+/* ============ TELA INICIAL COMPACTA (1.22.46) ============
+   Pedido do Marco: logo BEM MENOR no canto superior esquerdo,
+   acima dos botões (personalizar etc.), nada de logo grande no
+   meio; bloco copiar ID / sair / pontos da liga no lado direito
+   em cima, bem menor/compacto. Versão continua no cantinho. */
+#menuScreen .panel{position:relative}
+#menuScreen .studioLine,#menuScreen .tagline{display:none}
+#menuScreen .menuLogo{position:absolute;left:calc(12px*var(--ui,1));
+ top:calc(20px*var(--ui,1));width:calc(128px*var(--ui,1));margin:0;
+ z-index:3;pointer-events:none}
+#menuScreen #btnRedeemHome{position:absolute;left:calc(12px*var(--ui,1));
+ top:calc(84px*var(--ui,1));width:calc(186px*var(--ui,1));margin:0;
+ font-size:calc(13px*var(--ui,1));padding:calc(7px*var(--ui,1)) calc(8px*var(--ui,1));
+ min-height:calc(36px*var(--ui,1));z-index:4}
+#menuScreen #versionLine{position:absolute;left:calc(12px*var(--ui,1));
+ top:calc(6px*var(--ui,1));margin:0;font-size:calc(10px*var(--ui,1));
+ white-space:nowrap;opacity:.9;z-index:4}
+#menuScreen #profileBar{position:absolute;right:calc(12px*var(--ui,1));
+ top:calc(8px*var(--ui,1));margin:0;max-width:calc(262px*var(--ui,1));
+ flex-wrap:wrap;justify-content:flex-end;gap:calc(4px*var(--ui,1));
+ padding:calc(4px*var(--ui,1)) calc(8px*var(--ui,1));
+ font-size:calc(11px*var(--ui,1));white-space:nowrap;z-index:4}
+#menuScreen #profileBar .miniBtn{font-size:calc(10px*var(--ui,1));
+ padding:calc(3px*var(--ui,1)) calc(7px*var(--ui,1));
+ min-height:calc(26px*var(--ui,1))}
+#menuScreen #homeMain{margin-top:auto}
+#menuScreen .homeSide{gap:calc(8px*var(--ui,1))}
+#menuScreen .homeSide .bigBtn{min-height:calc(44px*var(--ui,1));
+ font-size:calc(16px*var(--ui,1));padding:calc(8px*var(--ui,1)) calc(14px*var(--ui,1))}
+#stage.rot #menuScreen .menuLogo{left:calc(12px*var(--ui));top:calc(20px*var(--ui));
+ transform:none;width:calc(104px*var(--ui))}
+#stage.rot #menuScreen #btnRedeemHome{top:calc(72px*var(--ui));
+ width:calc(170px*var(--ui));font-size:calc(11.5px*var(--ui));
+ min-height:calc(34px*var(--ui));padding:calc(5px*var(--ui)) calc(6px*var(--ui))}
+#stage.rot #menuScreen #profileBar{max-width:calc(248px*var(--ui));
+ flex-wrap:wrap;justify-content:flex-end;gap:calc(4px*var(--ui));
+ padding:calc(4px*var(--ui)) calc(7px*var(--ui));
+ font-size:calc(10.5px*var(--ui))}
+#stage.rot #menuScreen #profileBar .miniBtn{font-size:calc(10px*var(--ui));
+ padding:calc(3px*var(--ui)) calc(7px*var(--ui));
+ min-height:calc(26px*var(--ui))}
+#stage.rot #menuScreen .homeSide .bigBtn{min-height:calc(34px*var(--ui))}
+#stage.rot #menuScreen .homeSide{gap:calc(6px*var(--ui))}
+#stage.rot:has(#menuScreen:not(.hidden)) #pingBox{top:calc(78px*var(--ui))}
+@media (max-height:460px){
+ #menuScreen .menuLogo{width:calc(96px*var(--ui,1));
+  top:calc(16px*var(--ui,1))}
+ #menuScreen #btnRedeemHome{top:calc(62px*var(--ui,1));
+  width:calc(168px*var(--ui,1));min-height:calc(32px*var(--ui,1));
+  font-size:calc(12px*var(--ui,1))}
+ #menuScreen .homeSide{gap:calc(6px*var(--ui,1))}
+ #menuScreen .homeSide .bigBtn{min-height:calc(34px*var(--ui,1));
+  font-size:calc(14px*var(--ui,1))}
+ #menuScreen #profileBar{max-width:calc(240px*var(--ui,1))}
+}
+
 /* ============ INVENTÁRIO V2 estilo Fortnite (1.22.43) ============ */
 #stage #inventoryScreen:not(.hidden){display:flex;flex-direction:column;overflow:hidden;
  padding:10px 12px;gap:8px;align-items:stretch;justify-content:flex-start;
@@ -2968,8 +3024,6 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
    <div id="missionsTotal">🏆 0 troféus</div>
    <div id="rankCard"></div>
    <div id="missionsList"></div>
-   <div id="invBox"></div>
-   <div id="rankFriends"></div>
    <div id="missionsLog"></div>
   </div>
   <div class="screenBackBar">
@@ -2994,7 +3048,6 @@ body.quadMode #stage #score{top:calc(6px*var(--ui))}
   </div>
   <div class="inv2Foot">
    <button class="backBtn" id="btnInventoryBack">← VOLTAR</button>
-   <button class="backBtn" id="btnInvMissions">🏆 MISSÕES</button>
    <div class="inv2Hint">Toque numa aba para trocar de categoria · toque num item para ver e equipar</div>
   </div>
  </div>
@@ -6742,7 +6795,10 @@ function attachDragonToCharacter(mesh,onOverride){
  }
  if(on)makeDragonFire(mesh.gun,{x:0,y:.07,z:.5,dir:1,count:150,
   kind:"char"});
- mesh.gun.children.forEach(function(c){
+ mesh._dragonOn=!!on;
+ if(typeof setCharWeapon==="function")
+  setCharWeapon(mesh,mesh._charWeapon||0);
+ else mesh.gun.children.forEach(function(c){
   c.visible=(c===old||c.name==="fogoDragao")?on:!on;});
 }
 function updateDragonPistol(){
@@ -6854,7 +6910,8 @@ function loadDragonPistol(){
  tryHost(0);
 }
 var rifleMesh=weaponMeshes[0],sniperMesh=weaponMeshes[3];
-var GUN_HIP=new THREE.Vector3(.37,-.31,-.8),GUN_ADS=new THREE.Vector3(0,-.20,-.8);
+var GUN_HIP=new THREE.Vector3(.37,-.31,-.8),GUN_ADS=new THREE.Vector3(0,-.20,-.8),
+ GUN_SCOPE=new THREE.Vector3(.20,-.30,-1.35); /* sniper mirando: arma embaixo, fora do centro */
 gunGroup.scale.setScalar(.95);
 gunGroup.position.copy(GUN_HIP);
 var muzzleFlash=new THREE.Mesh(new THREE.ConeGeometry(.09,.3,8),
@@ -7107,6 +7164,143 @@ function parseSophiaGlb(bytes){
    boneInverses:inverses};
  }
 }
+
+/* ===== ARMA NA MÃO DO BONECO + MOCHILA (1.22.46) =====
+   Correção dos prints do Marco: a arma atravessava o braço
+   (parada/andando) e virava uma caixa preta perto da cabeça ao
+   mirar, e a mochila era uma caixa gigante tampando as costas
+   e a tela no ADS. Agora cada arma tem o modelo dela no boneco
+   (fuzil, pistola, bastão, sniper, escopeta; a pistola dragão
+   continua substituindo a pistola), com a empunhadura na origem
+   e o cano apontando pra +Z (frente do boneco). A cada quadro
+   alignCharGun gira a arma pra ficar alinhada ao corpo — cano
+   pra frente, leve inclinação pra baixo fora da mira e reto
+   (acompanhando o pitch) mirando/atirando/abaixado — em vez de
+   pendurar na orientação crua do osso da mão. Vale pra Sophia,
+   personagem principal, bots e outros jogadores (mesmo caminho).
+   A mochila encolheu pra proporção das costas (grande e pequena
+   continuam existindo na personalização, e todo mundo continua
+   com mochila por padrão). */
+function charGunPart(parent,w,h,d,color,x,y,z,rx){
+ var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),gunMetal(color));
+ m.position.set(x,y,z);if(rx)m.rotation.x=rx;m.castShadow=true;
+ parent.add(m);return m;
+}
+function charGunCyl(parent,r,len,color,x,y,z){
+ var m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,10),
+  gunMetal(color));
+ m.rotation.x=Math.PI/2;m.position.set(x,y,z);m.castShadow=true;
+ parent.add(m);return m;
+}
+function makeCharGun(look){
+ var gun=new THREE.Group();gun.visible=false;
+ var body=look.gun===0?0x2b343c:lookColor("gun",look.gun);
+ var dark=0x161d24,acc=0xffc400,variants=[];
+ function variant(){var v=new THREE.Group();v.scale.setScalar(.88);
+  v.visible=false;gun.add(v);variants.push(v);return v;}
+ /* 0 fuzil */
+ var v=variant();
+ charGunPart(v,.085,.13,.62,body,0,0,.18);
+ charGunPart(v,.07,.1,.3,body,0,.01,.56);
+ charGunCyl(v,.026,.26,dark,0,.03,.84);
+ charGunCyl(v,.045,.1,dark,0,.03,1.0);
+ charGunPart(v,.07,.2,.09,0xb03060,0,-.15,.28,.3);
+ charGunPart(v,.06,.16,.07,dark,0,-.13,0,.35);
+ charGunPart(v,.075,.12,.26,dark,0,-.01,-.22);
+ charGunPart(v,.04,.09,.14,dark,0,.11,.12);
+ charGunPart(v,.05,.03,.44,dark,0,.085,.34);
+ /* 1 pistola */
+ v=variant();
+ charGunPart(v,.07,.11,.42,body,0,.04,.16);
+ charGunPart(v,.075,.045,.3,acc,0,.115,.1);
+ charGunCyl(v,.028,.1,dark,0,.04,.42);
+ charGunPart(v,.065,.24,.09,dark,0,-.12,0,.28);
+ charGunPart(v,.02,.06,.02,dark,0,.14,.3);
+ /* 2 bastão: cabo na mão, ponta pra frente e pra cima */
+ v=variant();
+ var bat=new THREE.Mesh(new THREE.CylinderGeometry(.06,.032,1.0,12),
+  mat(0xc98a3d,.65));
+ bat.position.set(0,.3,.3);bat.rotation.x=Math.PI/2-.95;
+ bat.castShadow=true;v.add(bat);
+ var grip=new THREE.Mesh(new THREE.CylinderGeometry(.034,.034,.26,10),
+  gunMetal(dark));
+ grip.position.set(0,.05,.05);grip.rotation.x=Math.PI/2-.95;v.add(grip);
+ charGunPart(v,.13,.05,.05,0xe63946,0,.52,.52); /* anel vermelho na ponta */
+ /* 3 sniper */
+ v=variant();
+ charGunPart(v,.08,.12,.7,body,0,0,.22);
+ charGunCyl(v,.02,.55,dark,0,.03,.88);
+ charGunCyl(v,.04,.14,dark,0,.03,1.18);
+ charGunPart(v,.07,.2,.08,dark,0,-.14,.24,.25);
+ charGunPart(v,.06,.15,.07,dark,0,-.13,0,.35);
+ charGunPart(v,.08,.13,.3,dark,0,-.02,-.26);
+ charGunCyl(v,.045,.34,dark,0,.15,.18); /* luneta */
+ charGunCyl(v,.058,.08,dark,0,.15,.34);
+ /* 4 escopeta 12 */
+ v=variant();
+ charGunPart(v,.09,.14,.6,body,0,0,.2);
+ charGunPart(v,.08,.1,.32,0xb07a3f,0,-.03,.56);
+ charGunCyl(v,.038,.42,dark,0,.045,.82);
+ charGunPart(v,.06,.15,.07,dark,0,-.13,0,.35);
+ charGunPart(v,.08,.12,.26,0xb07a3f,0,-.02,-.24);
+ for(var i=0;i<4;i++)
+  charGunPart(v,.02,.09,.05,0xe63946,.055,-.02,.12-i*.09);
+ gun.userData.variants=variants;
+ variants[0].visible=true;
+ return gun;
+}
+/* mostra no boneco a arma do slot atual (a dragão manda na pistola) */
+function setCharWeapon(mesh,idx){
+ if(!mesh||!mesh.gun)return;
+ idx=Math.max(0,Math.min(4,idx|0));
+ mesh._charWeapon=idx;
+ var vs=mesh.gun.userData.variants;
+ if(!vs)return;
+ var dragon=!!mesh._dragonOn;
+ vs.forEach(function(v,i){v.visible=!dragon&&i===idx;});
+ mesh.gun.children.forEach(function(c){
+  if(c.name==="pistolaDragao"||c.name==="fogoDragao")
+   c.visible=dragon;});
+}
+/* alinha a arma ao corpo: empunhadura na mão direita, cano pra
+   frente. aimW 0 = carregando (ponta levemente pra baixo),
+   1 = mirando/atirando (reto, seguindo o pitch de quem segura) */
+function alignCharGun(mesh,aimW,pitch){
+ if(!mesh||!mesh.gun||!mesh.bones||!mesh.bones.RightHand)return;
+ mesh.group.updateMatrixWorld(true);
+ var hq=new THREE.Quaternion(),gq=new THREE.Quaternion();
+ mesh.bones.RightHand.getWorldQuaternion(hq);
+ mesh.group.getWorldQuaternion(gq);
+ var rel=gq.invert().multiply(hq); /* mão no espaço do boneco */
+ var tilt=.38*(1-aimW)-(pitch||0)*aimW;
+ var desired=new THREE.Quaternion().setFromEuler(
+  new THREE.Euler(tilt,0,0));
+ var relInv=rel.clone().invert();
+ mesh.gun.quaternion.copy(relInv).multiply(desired);
+ /* deslocamento no espaço do boneco (mão -> empunhadura):
+    um pouco pra fora do corpo, pra baixo e pra frente;
+    /2,15 porque o osso vive dentro do modelo escalado */
+ var off=new THREE.Vector3(.04,-.05,.1)
+  .divideScalar(2.15).applyQuaternion(relInv);
+ mesh.gun.position.copy(off);
+}
+/* mochila proporcional às costas, em unidades do modelo
+   (o modelo escala 2,15: grande ≈ 25x35x11 cm no boneco) */
+function makeBackpack(look){
+ var big=look.pack===2;
+ var w=big?.115:.09,h=big?.165:.13,d=big?.052:.042;
+ var c=lookColor("packC",look.packC);
+ var g=new THREE.Group();
+ function part(pw,ph,pd,color,x,y,z){
+  var m=new THREE.Mesh(new THREE.BoxGeometry(pw,ph,pd),
+   mat(color,.85));
+  m.position.set(x,y,z);m.castShadow=true;g.add(m);return m;}
+ part(w,h,d,c,0,0,0);
+ part(w*.82,h*.3,.014,shadeOf(c,.78),0,h*.3,-d/2-.005); /* tampa */
+ part(w*.6,h*.42,.018,shadeOf(c,1.15),0,-h*.18,-d/2-.007); /* bolso */
+ part(w*.4,.018,.02,shadeOf(c,.7),0,h/2+.008,0); /* alça de cima */
+ return g;
+}
 /* monta a cowgirl no lugar do boneco de caixas (mesma altura, arma
    na frente). Se o modelo ainda não baixou, monta o comum e troca
    sozinho quando chegar (quem chamou guarda a referência). */
@@ -7117,28 +7311,13 @@ function buildSophiaMesh(look,onReady){
  var armL=new THREE.Group();armL.position.set(-.4,1.6,0);g.add(armL);
  var armR=new THREE.Group();armR.position.set(.4,1.6,0);g.add(armR);
  var head=new THREE.Group();head.position.set(0,1.94,0);g.add(head);
- var gun=new THREE.Group();gun.position.set(-.34,1.48,.5);gun.visible=false;g.add(gun); /* mao do braco que abaixa pra mirar, fora do tronco */
- var gunC=look.gun===0?0x2b343c:lookColor("gun",look.gun);
- var gb=new THREE.Mesh(new THREE.BoxGeometry(.09,.14,.78),gunMetal(gunC));
- gb.castShadow=true;gun.add(gb);
- var gm=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.22,8),
-  gunMetal(0x11181f));
- gm.rotation.x=Math.PI/2;gm.position.set(0,.03,.48);gun.add(gm);
- var gmag=new THREE.Mesh(new THREE.BoxGeometry(.07,.2,.09),
-  gunMetal(0xb03060));
- gmag.position.set(0,-.15,.08);gmag.rotation.x=.3;gun.add(gmag);
- var gsight=new THREE.Mesh(new THREE.BoxGeometry(.04,.08,.12),
-  gunMetal(0x11181f));
- gsight.position.set(0,.11,-.05);gun.add(gsight);
- var gstock=new THREE.Mesh(new THREE.BoxGeometry(.08,.12,.26),
-  gunMetal(0x222b33));
- gstock.position.set(0,-.02,-.48);gun.add(gstock);
- var packMesh=new THREE.Mesh(new THREE.BoxGeometry(.38,.52,.2),
-  mat(lookColor("packC",look.packC),.85));
- packMesh.position.set(0,1.32,-.3);packMesh.castShadow=true;g.add(packMesh);
- var packFlap=new THREE.Mesh(new THREE.BoxGeometry(.3,.18,.05),
-  mat(0x7a5c3a,.9));
- packFlap.position.set(0,1.5,-.42);g.add(packFlap);
+ var gun=makeCharGun(look);
+ gun.position.set(.3,1.42,.42);g.add(gun); /* vai pra mão direita quando o esqueleto carrega */
+ var packMesh=makeBackpack(look);
+ packMesh.scale.setScalar(2.15);
+ packMesh.position.set(0,1.42,-.26);
+ packMesh.visible=look.pack>0;g.add(packMesh);
+ var packFlap=new THREE.Group();g.add(packFlap);
  var built={group:g,legL:legL,legR:legR,armL:armL,armR:armR,
   head:head,gun:gun,sophia:true,principal:true,bones:null,
   ppBody:null,ppPose:"idle",ppLook:look,
@@ -7161,7 +7340,6 @@ function buildSophiaMesh(look,onReady){
  built.setPrincipalPose=function(mode){
   built.ppPose=mode;
   gun.visible=(mode==="aim"||mode==="crouch");
-  if(built._ppGunBaseQ)gun.quaternion.copy(built._ppGunBaseQ);
   if(!built.bones)return;
   built.resetBones();
   if(mode==="aim"||mode==="crouch"){
@@ -7222,21 +7400,15 @@ function buildSophiaMesh(look,onReady){
    /* arma na mão direita, igual ao personagem principal */
    if(built.bones.RightHand){
     gun.scale.setScalar(1/2.15);
-    gun.position.set(0,.02,.02);
-    gun.rotation.set(-Math.PI/2,Math.PI,Math.PI/2);
-    built._ppGunBaseQ=gun.quaternion.clone();
     built.bones.RightHand.add(gun);
+    alignCharGun(built,0,0);
    }
    /* mochila presa nas costas (acompanha abaixar/morrer/dança) */
    if(look.pack>0&&built.bones.Spine2){
     g.remove(packMesh);g.remove(packFlap);
-    var big=look.pack===2;
-    var pack=new THREE.Mesh(new THREE.BoxGeometry(
-     big?.17:.13,big?.24:.18,big?.09:.07),
-     mat(lookColor("packC",look.packC),.85));
-    pack.castShadow=true;
+    var pack=makeBackpack(look);
     g.updateMatrixWorld(true);
-    var worldPos=model.localToWorld(new THREE.Vector3(0,.68,-.145));
+    var worldPos=model.localToWorld(new THREE.Vector3(0,.66,-.12));
     var boneQ=new THREE.Quaternion();
     built.bones.Spine2.getWorldQuaternion(boneQ);
     var gQ=new THREE.Quaternion();g.getWorldQuaternion(gQ);
@@ -7459,22 +7631,7 @@ function buildPrincipalMesh(look,onReady){
  var armL=new THREE.Group();armL.position.set(-.4,1.6,0);g.add(armL);
  var armR=new THREE.Group();armR.position.set(.4,1.6,0);g.add(armR);
  var head=new THREE.Group();head.position.set(0,1.94,0);g.add(head);
- var gun=new THREE.Group();gun.visible=false; /* vai pra mão direita */
- var gunC=look.gun===0?0x2b343c:lookColor("gun",look.gun);
- var gb=new THREE.Mesh(new THREE.BoxGeometry(.09,.14,.78),gunMetal(gunC));
- gb.castShadow=true;gun.add(gb);
- var gm=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.22,8),
-  gunMetal(0x11181f));
- gm.rotation.x=Math.PI/2;gm.position.set(0,.03,.48);gun.add(gm);
- var gmag=new THREE.Mesh(new THREE.BoxGeometry(.07,.2,.09),
-  gunMetal(0xb03060));
- gmag.position.set(0,-.15,.08);gmag.rotation.x=.3;gun.add(gmag);
- var gsight=new THREE.Mesh(new THREE.BoxGeometry(.04,.08,.12),
-  gunMetal(0x11181f));
- gsight.position.set(0,.11,-.05);gun.add(gsight);
- var gstock=new THREE.Mesh(new THREE.BoxGeometry(.08,.12,.26),
-  gunMetal(0x222b33));
- gstock.position.set(0,-.02,-.48);gun.add(gstock);
+ var gun=makeCharGun(look); /* vai pra mão direita */
  var built={group:g,legL:legL,legR:legR,armL:armL,armR:armR,
   head:head,gun:gun,principal:true,bones:null,ppBody:null,
   ppPose:"idle",ppLook:look};
@@ -7495,7 +7652,6 @@ function buildPrincipalMesh(look,onReady){
  built.setPrincipalPose=function(mode){
   built.ppPose=mode;
   gun.visible=(mode==="aim"||mode==="crouch");
-  if(built._ppGunBaseQ)gun.quaternion.copy(built._ppGunBaseQ);
   if(!built.bones)return;
   built.resetBones();
   if(mode==="aim"||mode==="crouch"){ /* atirar: braços na arma */
@@ -7548,11 +7704,9 @@ function buildPrincipalMesh(look,onReady){
   /* arma na mão direita (escala compensa o modelo) */
   if(built.bones.RightHand){
    gun.scale.setScalar(1/2.15);
-   gun.position.set(0,.02,.02);
-   gun.rotation.set(-Math.PI/2,Math.PI,Math.PI/2);
-   built._ppGunBaseQ=gun.quaternion.clone();
    built.bones.RightHand.add(gun);
-  }else{g.add(gun);gun.position.set(.16,1.44,.58);}
+   alignCharGun(built,0,0);
+  }else{g.add(gun);gun.position.set(.3,1.42,.42);}
 
   /* acessórios da personalização presos aos ossos (cabeça e
      costas), pra acompanharem abaixar, morrer, escada e dança
@@ -7583,12 +7737,7 @@ function buildPrincipalMesh(look,onReady){
    attachToBone(hatG,"Head",0,.985,.005);
   }
   if(look.pack>0&&built.bones.Spine2){
-   var big=look.pack===2;
-   var pack=new THREE.Mesh(new THREE.BoxGeometry(
-    big?.17:.13,big?.24:.18,big?.09:.07),
-    mat(lookColor("packC",look.packC),.85));
-   pack.castShadow=true;
-   attachToBone(pack,"Spine2",0,.68,-.145);
+   attachToBone(makeBackpack(look),"Spine2",0,.66,-.12);
   }
   built.setPrincipalPose(built.ppPose);
   if(onReady)onReady(built);
@@ -7596,6 +7745,7 @@ function buildPrincipalMesh(look,onReady){
  if(principalData)fill();
  else loadPrincipal(fill);
  loadMixamoAnims(); /* animações do Mixamo, uma vez, com cache */
+ loadTripoAnims(); /* animações Tripo do modelo novo (1.22.46) */
  return built;
 }
 /* ===== ANIMAÇÕES MIXAMO DO PERSONAGEM PRINCIPAL (1.22.37) =====
@@ -7646,7 +7796,7 @@ var MIXAMO_CFG={
  crouch:{loop:true},aim:{loop:true},fire:{loop:true},
  grenade:{loop:false,start:.9,speed:2.2},
  heal:{loop:false,start:2.6,end:5.6,speed:1.7},
- death:{loop:false},ladder:{loop:true,speed:1.15}};
+ death:{loop:false,speed:1.1},ladder:{loop:true,speed:1.15}};
 function mixamoReady(mesh){
  return !!(mixamoClips&&mesh&&mesh.principal&&mesh.bones&&
   mesh.bones.Hips&&mesh.bones.RightHand);
@@ -7777,8 +7927,106 @@ function ppRetarget(mesh){
  mesh._ppRetarget={wtRest:wtRest};
  return mesh._ppRetarget;
 }
+
+/* ===== ANIMAÇÕES TRIPO DO PERSONAGEM PRINCIPAL (1.22.46) =====
+   Modelo novo que o Marco mandou (Personagem_principal_1.glb):
+   mesma geometria e texturas 2048 do personagem principal atual
+   (conferido por hash), com 4 animações embutidas — run (correr),
+   fire (atirar em pé), shoot (atirar agachado; usado o trecho já
+   agachado, 2,0–4,0s do clipe) e fall (cair ao morrer). Os clipes
+   foram extraídos só nos ossos que o jogo usa pra
+   animacoes-tripo.txt (~64 KB em base64 gzip, cache igual ao
+   Mixamo). Como são nativos deste esqueleto, a rotação local de
+   cada osso entra direto, sem retarget. Valem só pro personagem
+   principal (você, bots e outros jogadores); a Sophia continua
+   com os clipes do Mixamo, e os estados sem equivalente Tripo
+   (parado, andar, pular, mirar, granada, cura, escada, danças)
+   também. Sem o asset, tudo volta pro Mixamo sozinho. */
+var tripoClips=null,tripoLoading=false,tripoFailed=false;
+function loadTripoAnims(){
+ if(tripoClips||tripoLoading||tripoFailed)return;
+ tripoLoading=true;
+ var urls=[
+  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/animacoes-tripo.txt?v=1",
+  "https://cdn.jsdelivr.net/gh/kinhos91-bit/arena-lago-azul@main/animacoes-tripo.txt"];
+ function decode(txt){
+  var bin=atob(String(txt).replace(/\s+/g,""));
+  var bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  if(typeof DecompressionStream==="undefined")
+   throw new Error("sem DecompressionStream");
+  var body=new Response(bytes).body;
+  if(!body||!body.pipeThrough)throw new Error("sem stream");
+  return new Response(body.pipeThrough(
+   new DecompressionStream("gzip"))).text().then(function(json){
+   var data=JSON.parse(json),clips={};
+   ["run","fire","crouch","death"].forEach(function(name){
+    var raw=data[name];
+    if(!raw||!raw.tracks||!raw.hips||!(raw.duration>0))
+     throw new Error("clipe Tripo inválido: "+name);
+    for(var i=0;i<MIXAMO_ORDER.length;i++)
+     if(!raw.tracks[MIXAMO_ORDER[i]])
+      throw new Error("clipe Tripo sem osso: "+name);
+    raw.native=true;clips[name]=raw;
+   });
+   tripoClips=clips;tripoLoading=false;
+  });
+ }
+ function tryUrl(i){
+  if(i>=urls.length){tripoLoading=false;tripoFailed=true;return;}
+  var req=new Request(urls[i]);
+  var cached=(window.caches?caches.open("ala-assets-v3")
+   .then(function(c){return c.match(req);})
+   .catch(function(){return null;}):Promise.resolve(null));
+  cached.then(function(hit){
+   if(hit)return hit.text();
+   return fetch(req).then(function(r){
+    if(!r.ok)throw new Error("http "+r.status);
+    if(window.caches)caches.open("ala-assets-v3").then(function(c){
+     c.put(req,r.clone());}).catch(function(){});
+    return r.text();
+   });
+  }).then(decode).catch(function(){
+   if(window.caches)caches.open("ala-assets-v3").then(function(c){
+    c.delete(req);}).catch(function(){});
+   tryUrl(i+1);
+  });
+ }
+ tryUrl(0);
+}
+/* clipe que vale pra este boneco/estado: Tripo nos 4 estados do
+   personagem principal, Mixamo no resto (e na Sophia) */
+function clipFor(mesh,clipName){
+ if(tripoClips&&mesh&&!mesh.sophia&&tripoClips[clipName])
+  return tripoClips[clipName];
+ return mixamoClips[clipName];
+}
+function tripoHipsY(clip,t){
+ var track=clip.hips,times=track.times,vals=track.values;
+ var n=times.length;
+ if(t<=times[0])return vals[1];
+ if(t>=times[n-1])return vals[(n-1)*3+1];
+ var lo=0,hi=n-1;
+ while(hi-lo>1){var mid=(lo+hi)>>1;
+  if(times[mid]<=t)lo=mid;else hi=mid;}
+ var span=times[hi]-times[lo],f=span>0?(t-times[lo])/span:0;
+ return vals[lo*3+1]+(vals[hi*3+1]-vals[lo*3+1])*f;
+}
 function mixamoPoseClip(mesh,clipName,t){
- var clip=mixamoClips[clipName],rt=ppRetarget(mesh);
+ var clip=clipFor(mesh,clipName),rt=ppRetarget(mesh);
+ if(clip.native){
+  /* clipe Tripo nativo deste esqueleto: rotação local direta,
+     quadril na altura do clipe (sem root motion XZ) */
+  var nq={},nwt={};
+  MIXAMO_ORDER.forEach(function(n){
+   var parent=MIXAMO_PARENT[n];
+   var src=new THREE.Quaternion();
+   mixamoSampleQ(clip.tracks[n],t,src);
+   nq[n]=src;
+   nwt[n]=parent?nwt[parent].clone().multiply(src):src.clone();
+  });
+  return {q:nq,hipsY:tripoHipsY(clip,t),handWorld:nwt.RightHand};
+ }
  var q={},wt={},ws={};
  var flip=clipName==="ladder"
   ?new THREE.Quaternion().setFromAxisAngle(
@@ -7835,7 +8083,7 @@ function ppAnimUpdate(mesh,dt,desired){
  }
  st.t+=dt*(desired.speed||1)*(cfg.speed||1);
  var start=cfg.start||0;
- var end=cfg.end||mixamoClips[desired.clip].duration;
+ var end=cfg.end||clipFor(mesh,desired.clip).duration;
  if(desired.airborne&&desired.clip==="jump"&&st.t>1.3)st.t=1.3;
  if(st.t>=end)st.t=cfg.loop
   ?start+(st.t-end)%Math.max(.01,end-start):end;
@@ -7843,7 +8091,7 @@ function ppAnimUpdate(mesh,dt,desired){
   var ucfg=MIXAMO_CFG[upper];
   st.upperT+=dt*(desired.upperSpeed||1)*(ucfg.speed||1);
   var us=ucfg.start||0;
-  var ue=ucfg.end||mixamoClips[upper].duration;
+  var ue=ucfg.end||clipFor(mesh,upper).duration;
   if(st.upperT>=ue)st.upperT=ucfg.loop
    ?us+(st.upperT-ue)%Math.max(.01,ue-us):ue;
  }
@@ -7867,13 +8115,10 @@ function ppAnimUpdate(mesh,dt,desired){
   mesh.gun.visible=!!desired.gunVisible;
   st.gunAimW+=((desired.gunAim?1:0)-st.gunAimW)
    *Math.min(1,dt*12);
-  if(mesh._ppGunBaseQ&&pose.handWorld){
-   /* mirando/atirando a arma aponta pra frente, na mão direita;
-      andando/parado ela volta a pendurar na mão */
-   var aimQ=pose.handWorld.clone().invert();
-   mesh.gun.quaternion.copy(mesh._ppGunBaseQ)
-    .slerp(aimQ,st.gunAimW);
-  }
+  /* 1.22.46: arma sempre na mão direita apontando pra frente
+     (antes pendurava atravessada no braço e, ao mirar, virava
+     caixa preta perto da cabeça) */
+  alignCharGun(mesh,st.gunAimW,desired.gunPitch||0);
  }
  /* pé no chão: clipe parado/abaixar/mirando também desce se
     flutuar; andando/correndo/morrendo só levanta o que afundou.
@@ -12569,8 +12814,10 @@ function renderMissions(){
  updateTrophyUI();
  updateRedeemRemaining();
  renderRankCards(st);
- renderPetCard(st);
- renderRankFriends(st);
+ /* 1.22.46 (pedido do Marco): missões só com troféus/missões —
+    sem categorias de pets, skins/roupa, skin 3D nem ranking dos
+    amigos aqui. Os itens continuam no inventário/jogo e nada do
+    progresso ou dos troféus já ganhos é apagado. */
  var list=$("missionsList");list.innerHTML="";
  MISSIONS.forEach(function(m){
   var prog=Math.min(m.goal,st.progress[m.key||m.id]|0),done=!!st.claimed[m.id];
@@ -12587,14 +12834,8 @@ function renderMissions(){
   fill.style.width=Math.round(prog/m.goal*100)+"%";
   bar.appendChild(fill);
   var pr=document.createElement("div");pr.className="missionProg";
-  var itemTxt="";
-  if(m.item){
-   var pp=m.item.split(":"),it2=pp[0]==="pet"?itemById(PETS,pp[1]):
-    pp[0]==="skin"?itemById(SKINS,pp[1]):itemById(OUTFITS,pp[1]);
-   if(it2)itemTxt=" · "+(done?"🎁 ":"🎁 libera ")+it2.icon+" "+it2.name;
-  }
-  pr.textContent=(done?"Completa! Troféus já na sua conta.":
-   ("Progresso: "+prog+" de "+m.goal))+itemTxt;
+  pr.textContent=done?"Completa! Troféus já na sua conta.":
+   ("Progresso: "+prog+" de "+m.goal);
   item.appendChild(top);item.appendChild(bar);item.appendChild(pr);
   list.appendChild(item);
  });
@@ -13040,8 +13281,8 @@ function dragonInvStart(){
 /* inventário completo: pets, skins e roupas com equipar/desequipar */
 function renderPetCard(st){
  st=st||loadMissionState();
- renderInventoryInto($("invBox"),st);    /* dentro das missões (compacto) */
- if(typeof renderInventoryV2==="function")renderInventoryV2(st); /* tela nova */
+ /* 1.22.46: pets/skins/roupas só no 🎒 INVENTÁRIO, não nas missões */
+ if(typeof renderInventoryV2==="function")renderInventoryV2(st);
 }
 function renderInventoryInto(box,st){
  if(!box)return;
@@ -17535,7 +17776,7 @@ function thirdPersonCamera(p,eyeY,dt){
  var fwd=new THREE.Vector3(-Math.sin(p.yaw)*cp,sp,-Math.cos(p.yaw)*cp);
  var right=new THREE.Vector3(Math.cos(p.yaw),0,-Math.sin(p.yaw));
  var head=new THREE.Vector3(p.pos.x,eyeY,p.pos.z);
- var dist=G.ads?2.3:4.3,shoulder=G.ads?.8:.55;
+ var dist=G.ads?2.55:4.3,shoulder=G.ads?.85:.55;
  var desired=head.clone()
   .addScaledVector(fwd,-dist)
   .addScaledVector(right,shoulder);
@@ -17579,12 +17820,19 @@ function animateFighterMesh(ent,dt,moved){
   if(ent.mesh.setSophiaPose)ent.mesh.setSophiaPose("aim");
   sophiaGroundLift(ent.mesh,ent.y);
  }
+ /* arma do slot atual no boneco (você, bots e outros jogadores) */
+ setCharWeapon(ent.mesh,ent===G.player?G.weapon:
+  (ent.weapon!==undefined?ent.weapon:(ent.weaponIdx||0)));
  if(ent.mesh.principal&&ent.mesh.bones&&useMix){
   var _far=typeof camera!=="undefined"&&camera&&
    Math.hypot(ent.pos.x-camera.position.x,ent.pos.z-camera.position.z)>60;
   ent._lodSkip=!ent._lodSkip;
-  if(!_far||!ent._lodSkip)
-   ppAnimUpdate(ent.mesh,_far?dt*2:dt,principalDesired(ent,dt,moved));
+  if(!_far||!ent._lodSkip){
+   var _desired=principalDesired(ent,dt,moved);
+   _desired.gunPitch=(ent===G.player?G.player.pitch:
+    (ent.pitch||0));
+   ppAnimUpdate(ent.mesh,_far?dt*2:dt,_desired);
+  }
  }else if(ent.mesh.principal&&ent.mesh.bones){
   var pp=ent.mesh;
   if(ent.crouch){ /* abaixar (e andar abaixado) */
@@ -17607,6 +17855,8 @@ function animateFighterMesh(ent,dt,moved){
    pp.boneRot("Spine",.08+clamp((spd-4.5)*.04,0,.2),0,0); /* correr inclina */
   }
   ppGroundClamp(pp,dt,ent.y<.05&&!ent.crouch,false);
+  if(pp.gun)pp.gun.visible=true;
+  alignCharGun(pp,1,ent===G.player?G.player.pitch:(ent.pitch||0));
  }
  if(ent.climbVis){
   ent.mesh.armL.rotation.x=-2.7+Math.sin(ent.walkPhase*1.6)*.5;
@@ -17858,7 +18108,7 @@ $("btnDanceMatch").addEventListener("click",function(ev){
 $("btnHomeMissions").addEventListener("click",function(){
  audio();renderMissions();showOnlyScreen("missionsScreen");SFX.ui();});
 function openInventory(){
- audio();invSel={};invMsg="";renderMissions();showOnlyScreen("inventoryScreen");SFX.ui();}
+ audio();invSel={};invMsg="";renderPetCard(loadMissionState());showOnlyScreen("inventoryScreen");SFX.ui();}
 $("btnDance").addEventListener("click",function(){
  audio();toggleDancePanel();SFX.ui();});
 buildDancePanel();
@@ -17883,8 +18133,6 @@ $("redeemCode").addEventListener("keydown",function(e){
  if(e.key==="Enter")handleRedeem("redeemCode","redeemStatus");});
 $("btnMissionsBack").addEventListener("click",backToMenuOrLobby);
 $("btnInventoryBack").addEventListener("click",backToMenuOrLobby);
-$("btnInvMissions").addEventListener("click",function(){
- audio();renderMissions();showOnlyScreen("missionsScreen");SFX.ui();});
 $("btnRewardOk").addEventListener("click",function(){
  audio();SFX.ui();
  if(rewardTimer)clearTimeout(rewardTimer);
@@ -18461,7 +18709,7 @@ function step(dt){
  }
  if(G.state!=="playing")return;
  hideSlotStage();
- gunGroup.visible=p.alive&&!camThird&&!(G.ads&&G.weapon===3);
+ gunGroup.visible=p.alive&&(!camThird||(G.ads&&G.weapon===3)); /* sniper mirando mostra a arma em 1ª pessoa */
  G.elapsed+=dt;
  tickShields(dt);trainingTick(dt);
  G.timeLeft-=dt;
@@ -18642,7 +18890,9 @@ function step(dt){
   camera.position.lerp(new THREE.Vector3(Math.sin(oAng)*32,17,Math.cos(oAng)*32),
    Math.min(1,dt*3));
   camera.lookAt(0,1,0);
- }else if(camThird&&p.alive){
+ }else if(camThird&&p.alive&&!(G.ads&&G.weapon===3)){
+  /* mirando de sniper é 1ª pessoa clara (zoom + arma embaixo),
+     mesmo com a câmera em 3ª pessoa ligada */
   updateLocalMesh(dt);thirdPersonCamera(p,eyeY,dt);
   camera.rotation.y+=rand(-1,1)*G.shake*.03;
   camera.rotation.x+=G.recoil+rand(-1,1)*G.shake*.03;
@@ -18658,11 +18908,12 @@ function step(dt){
  if(Math.abs(camera.fov-targetFov)>.2){
   camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*14);camera.updateProjectionMatrix();}
  /* arma: balanço, recuo, luneta */
- var gunTarget=G.ads?GUN_ADS:GUN_HIP;
+ var gunTarget=G.ads?(G.weapon===3?GUN_SCOPE:GUN_ADS):GUN_HIP;
  gunGroup.position.lerp(gunTarget,Math.min(1,dt*13));
  gunGroup.position.y+=Math.sin(G.bobT)*.012-(G.swapT>0?.16:0);
  gunGroup.position.z+=G.recoil*1.6;
  gunGroup.rotation.x=G.recoil*2.4;
+ gunGroup.rotation.y=(G.ads&&G.weapon===3)?-.10:0;
  gunGroup.rotation.z=Math.sin(G.bobT*.5)*.02;
  /* recarga: carregador desce e volta; escopeta: pump vai e volta */
  (function(){
