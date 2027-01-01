@@ -57,8 +57,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.50";
-var ALA_BUILD=83;
+var ALA_VERSAO="1.22.51";
+var ALA_BUILD=84;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -14937,20 +14937,48 @@ function poseDance(mesh,id,t,bx,bz){
  aL.rotation.set(0,0,.15);aR.rotation.set(0,0,-.15);
  lL.rotation.set(0,0,.05);lR.rotation.set(0,0,-.05);
  if(id==="jamal"){
-  /* Passinho do Jamal BEM lento (pedido do Marco, 1.22.30):
-     metade do ritmo (75bpm), passinhos alternando os pés pra
-     frente/trás e pro lado devagar, cada passo bem visível,
-     joelhos dobrando, corpo balançando e braços soltos */
-  var p=t*1.25,w=2*PI*p,step=S(w),side=S(w/2);
-  lL.rotation.x=.95*step;lR.rotation.x=-.95*step;
-  lL.rotation.z=.2+.3*Math.max(0,S(w+PI/2));
-  lR.rotation.z=-.2-.3*Math.max(0,S(w-PI/2));
-  g.position.x=bx+.3*side;
-  g.position.y=PODIUM_TOP+.14*Math.abs(S(w))+.05*Math.abs(S(w*2));
-  g.rotation.y=.45*side;g.rotation.z=.16*step;g.rotation.x=.12+.07*S(w*2);
-  aL.rotation.x=-.55+.85*S(w+PI);aR.rotation.x=-.55+.85*S(w);
-  aL.rotation.z=.6+.35*S(w);aR.rotation.z=-.6+.35*S(w);
- }else if(id==="funk"){
+  /* Passinho do Jamal montado a mao (1.22.51), a partir de
+     tutoriais publicos do passo: tres passinhos no lugar
+     ("mata barata"/marcha) e o quarto pro lado, alternando.
+     O braco contrario a perna que pisa cruza o peito com o
+     punho perto do ombro oposto, o outro fica baixo e solto
+     pro lado, os antebracos rolam na troca de lado, joelhos
+     sempre dobrados quicando no tempo, quadril indo pro mesmo
+     lado da perna que pisa e tronco levemente inclinado.
+     75 BPM: um passo por tempo (0,8s), ciclo de 8 tempos
+     (vai pra um lado e volta), igual a batida gerada do jogo
+     (sem musica de terceiros). Pose deterministica no tempo
+     desde o inicio, entao sincroniza igual pra todo mundo. */
+  var beat=t*1.25; /* 75bpm */
+  var k=Math.floor(beat),f=beat-k;
+  var sideBeat=(k%4===3);
+  var lift=Math.pow(Math.max(0,S(PI*Math.min(1,f*1.12))),1.2);
+  var stomp=Math.pow(1-f,3);
+  var sway=C(PI*beat); /* +1 pe direito pisa, -1 pe esquerdo */
+  var crossL=(1+sway)/2,crossR=(1-sway)/2;
+  var roll=S(2*PI*beat); /* rolagem dos antebracos na troca */
+  var travel=-.30*S(PI*beat/4); /* vai pro lado e volta */
+  var hipX=travel+.09*sway;
+  var bounce=.055*Math.abs(S(PI*beat))+.02*stomp;
+  mesh._jamal={beat:beat,k:k,f:f,sideBeat:sideBeat,lift:lift,
+   stomp:stomp,sway:sway,crossL:crossL,crossR:crossR,roll:roll,
+   hipX:hipX,bounce:bounce};
+  /* boneco de blocos (fallback sem esqueleto) */
+  var stepR=Math.max(0,sway)*lift,stepL=Math.max(0,-sway)*lift;
+  lL.rotation.x=-.62*stepL+.20*stepR-.10;
+  lR.rotation.x=-.62*stepR+.20*stepL-.10;
+  lL.rotation.z=.14+(sideBeat?.42*stepL:.10*stepL);
+  lR.rotation.z=-.14-(sideBeat?.42*stepR:.10*stepR);
+  g.position.x=bx+hipX;
+  g.position.y=PODIUM_TOP+bounce;
+  g.rotation.y=-.20*sway;
+  g.rotation.z=.13*sway;
+  g.rotation.x=.14+.05*S(2*PI*beat);
+  aL.rotation.x=-.95*crossL+.38*crossR;
+  aR.rotation.x=-.95*crossR+.38*crossL;
+  aL.rotation.z=.95*crossL-.55*crossR;
+  aR.rotation.z=-.95*crossR+.55*crossL;
+ }else if(id==="funk"){ }else if(id==="funk"){
   var w2=2*PI*t*(130/60),b=Math.abs(S(w2/2));
   g.position.y=PODIUM_TOP+.16*b;g.rotation.x=.18+.1*S(w2);
   g.rotation.z=.16*S(w2/2);g.rotation.y=.3*S(w2/2);
@@ -15010,12 +15038,59 @@ function poseDance(mesh,id,t,bx,bz){
   sophiaGroundLift(mesh,PODIUM_TOP);
  }
  if(mesh.principal&&mesh.bones){
-  mesh.boneRot("LeftUpLeg",0,0,-lL.rotation.x*.8);
-  mesh.boneRot("RightUpLeg",0,0,-lR.rotation.x*.8);
-  mesh.boneRot("LeftLeg",0,0,-Math.max(0,-lL.rotation.x)*.6);
-  mesh.boneRot("RightLeg",0,0,Math.max(0,-lR.rotation.x)*.6);
-  mesh.boneRot("LeftArm",0,0,-aL.rotation.x*.75+aL.rotation.z*.4);
-  mesh.boneRot("RightArm",0,0,aR.rotation.x*.75+aR.rotation.z*.4);
+  if(id==="jamal"&&mesh._jamal){
+   /* esqueleto mixamorig (principal, Sophia e Doutor):
+      convencao dos ossos do jogo: coxa pra frente e
+      LeftUpLeg z+/RightUpLeg z-, joelho LeftLeg z-/
+      RightLeg z+, braco pra frente z-, braco cruzando
+      o peito x-/x+ (esq/dir) e abrindo pro lado o
+      contrario, perna abrindo pro lado x+/x-. */
+   var J=mesh._jamal;
+   var sR=Math.max(0,J.sway)*J.lift,sL=Math.max(0,-J.sway)*J.lift;
+   var fwd=J.sideBeat?.30:.78;
+   mesh.boneRot("LeftUpLeg",(J.sideBeat?.58:.16)*sL-.05,0,
+    fwd*sL-.20*sR+.10);
+   mesh.boneRot("RightUpLeg",-(J.sideBeat?.58:.16)*sR+.05,0,
+    -(fwd*sR-.20*sL+.10));
+   mesh.boneRot("LeftLeg",0,0,-(.26+.48*sL+.20*sR));
+   mesh.boneRot("RightLeg",0,0,.26+.48*sR+.20*sL);
+   mesh.boneRot("LeftFoot",0,0,.38*sL-.12);
+   mesh.boneRot("RightFoot",0,0,-.38*sR+.12);
+   /* braco que cruza o peito + braco baixo solto */
+   mesh.boneRot("LeftArm",-1.28*J.crossL+.58*J.crossR,
+    .18*J.roll*J.crossL,-.22*J.crossL+.34*J.crossR);
+   mesh.boneRot("RightArm",1.28*J.crossR-.58*J.crossL,
+    -.18*J.roll*J.crossR,-.22*J.crossR+.34*J.crossL);
+   /* antebraco dobrado com punho no ombro oposto e
+      rolagem na troca de lado */
+   mesh.boneRot("LeftForeArm",-.55*J.crossL+.10*J.crossR,
+    .75*J.roll*J.crossL,-.72*J.crossL-.28*J.crossR);
+   mesh.boneRot("RightForeArm",.55*J.crossR-.10*J.crossL,
+    -.75*J.roll*J.crossR,-.72*J.crossR-.28*J.crossL);
+   mesh.boneRot("LeftHand",0,.55*J.roll*J.crossL,-.20*J.crossL);
+   mesh.boneRot("RightHand",0,-.55*J.roll*J.crossR,-.20*J.crossR);
+   mesh.boneRot("LeftShoulder",-.12*J.crossL,0,-.10*J.crossL);
+   mesh.boneRot("RightShoulder",-.12*J.crossR,0,-.10*J.crossR);
+   /* quadril pro lado da perna que pisa, tronco e cabeca */
+   mesh.boneRot("Hips",0,-.16*J.sway,.07*J.sway);
+   mesh.boneRot("Spine",0,.14*J.sway,.10);
+   mesh.boneRot("Spine1",0,.16*J.sway,.08);
+   mesh.boneRot("Spine2",0,.12*J.sway,.05);
+   mesh.boneRot("Neck",0,-.10*J.sway,-.04);
+   mesh.boneRot("Head",0,-.14*J.sway,-.06);
+   var hips=mesh.bones.Hips;
+   if(hips&&hips.userData.restP){
+    hips.position.x=hips.userData.restP.x+J.hipX*.05;
+    hips.position.y=hips.userData.restP.y-.018+J.bounce*.10;
+   }
+  }else{
+   mesh.boneRot("LeftUpLeg",0,0,-lL.rotation.x*.8);
+   mesh.boneRot("RightUpLeg",0,0,-lR.rotation.x*.8);
+   mesh.boneRot("LeftLeg",0,0,-Math.max(0,-lL.rotation.x)*.6);
+   mesh.boneRot("RightLeg",0,0,Math.max(0,-lR.rotation.x)*.6);
+   mesh.boneRot("LeftArm",0,0,-aL.rotation.x*.75+aL.rotation.z*.4);
+   mesh.boneRot("RightArm",0,0,aR.rotation.x*.75+aR.rotation.z*.4);
+  }
   ppGroundClamp(mesh,1/60,false,false);
  }
 }

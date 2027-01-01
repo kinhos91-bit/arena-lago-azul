@@ -1,7 +1,7 @@
 {
  "apk": "https://github.com/kinhos91-bit/arena-lago-azul/releases/download/apk-v9/arena-lago-azul-v9.apk",
- "build": 83,
- "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=83",
- "novidades": "1.22.50: capa do Doutor nao atravessa mais o corpo mirando (colisao nova), corrida automatica no celular empurrando o joystick ate o fim, e Mochila Tatica 3D nova na aba MOCHILA do inventario (a caixa verde saiu).",
- "versao": "1.22.50"
+ "build": 84,
+ "html": "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/arena-lago-azul.html?build=84",
+ "novidades": "1.22.51: Passinho do Jamal refeito a mao nos ossos de todas as skins (tres passinhos no lugar e um pro lado, braco contrario cruzando o peito, antebracos rolando na troca, joelhos quicando a 75 BPM), sincronizado no lobby e no treino, com a batida gerada do jogo.",
+ "versao": "1.22.51"
 }
