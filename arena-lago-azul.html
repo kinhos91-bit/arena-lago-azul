@@ -57,8 +57,8 @@ var ALA_NOME="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAG0CAMAAADKJL5X
    publique o HTML único + versao.json com o MESMO build. */
 (function(){
 "use strict";
-var ALA_VERSAO="1.22.40";
-var ALA_BUILD=73;
+var ALA_VERSAO="1.22.41";
+var ALA_BUILD=74;
 var ALA_UPDATE_URL="https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/versao.json";
 var META_KEY="ala_update_meta_v1",HTML_KEY="ala_update_html_v1";
 var DEFAULT_APK="https://github.com/kinhos91-bit/arena-lago-azul/releases";
@@ -6109,7 +6109,7 @@ function parseDragonGlb(bytes){
  var tex=new THREE.TextureLoader().load(url,function(){
   URL.revokeObjectURL(url);});
  tex.flipY=false; /* glTF: UV origem topo, sem flip */
- tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+ tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
  dragonPistolGeo=geo;
  dragonPistolMat=new THREE.MeshStandardMaterial({map:tex,
   roughness:.32,metalness:.65,side:THREE.DoubleSide});
@@ -6121,32 +6121,33 @@ function parseDragonGlb(bytes){
 function loadDragonPistol(){
  if(dragonPistol||dragonPistolLoading)return;
  dragonPistolLoading=true;
- var urls=[
-  "https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main/pistola-dragao.txt",
-  "https://cdn.jsdelivr.net/gh/kinhos91-bit/arena-lago-azul@main/pistola-dragao.txt"];
- function decode(txt){
-  var bin=atob(String(txt).replace(/\s+/g,""));
-  var bytes=new Uint8Array(bin.length);
-  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-  parseDragonGlb(bytes);updateDragonPistol();
- }
- function tryUrl(i){
-  if(i>=urls.length){dragonPistolLoading=false;return;}
-  var req=new Request(urls[i]);
-  var cached=(window.caches?caches.open("ala-assets-v1")
-   .then(function(c){return c.match(req);})
-   .catch(function(){return null;}):Promise.resolve(null));
-  cached.then(function(hit){
+ /* qualidade original do Tripo: GLB sem degradar (textura 4096), em 2 partes */
+ function partUrl(host,n){return host+"/pistola-dragao-"+n+".txt?v=2";}
+ var hosts=["https://raw.githubusercontent.com/kinhos91-bit/arena-lago-azul/main",
+  "https://cdn.jsdelivr.net/gh/kinhos91-bit/arena-lago-azul@main"];
+ function fetchPart(n,hi){
+  var req=new Request(partUrl(hosts[hi],n));
+  var cached=(window.caches?caches.open("ala-assets-v5")
+   .then(function(c){return c.match(req);}).catch(function(){return null;})
+   :Promise.resolve(null));
+  return cached.then(function(hit){
    if(hit)return hit.text();
    return fetch(req).then(function(r){
     if(!r.ok)throw new Error("http "+r.status);
-    if(window.caches)caches.open("ala-assets-v1").then(function(c){
+    if(window.caches)caches.open("ala-assets-v5").then(function(c){
      c.put(req,r.clone());}).catch(function(){});
-    return r.text();
-   });
-  }).then(decode).catch(function(){tryUrl(i+1);});
+    return r.text();});});
  }
- tryUrl(0);
+ function tryHost(hi){
+  if(hi>=hosts.length){dragonPistolLoading=false;return;}
+  Promise.all([fetchPart(1,hi),fetchPart(2,hi)]).then(function(parts){
+   var bin=atob(parts.join("").replace(/\s+/g,""));
+   var bytes=new Uint8Array(bin.length);
+   for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+   parseDragonGlb(bytes);updateDragonPistol();
+  }).catch(function(){tryHost(hi+1);});
+ }
+ tryHost(0);
 }
 var rifleMesh=weaponMeshes[0],sniperMesh=weaponMeshes[3];
 var GUN_HIP=new THREE.Vector3(.37,-.31,-.8),GUN_ADS=new THREE.Vector3(0,-.20,-.8);
